@@ -93,21 +93,25 @@ export function useGameState(topic: Topic, educationLevel: EducationLevel) {
         const newDistance = Math.min(prev.distanceTraveled + kmGained, prev.totalDistance);
         const newScore = prev.score + Math.round(Math.abs(prev.question.answer) * 10);
         const newStreak = prev.streak + 1;
-        const complete = newDistance >= prev.totalDistance;
         const newCorrectSince = prev.correctSinceLevel + 1;
         let newLevel = prev.level;
         let showLevelUp = false;
+        let complete = newDistance >= prev.totalDistance;
 
-        if (newCorrectSince >= questionsForLevel(prev.level) && prev.level < MAX_LEVEL) {
-          newLevel = prev.level + 1;
-          showLevelUp = true;
+        // Completing the required questions for a level also completes the journey
+        if (newCorrectSince >= questionsForLevel(prev.level)) {
+          complete = true;
+          if (prev.level < MAX_LEVEL) {
+            newLevel = prev.level + 1;
+            showLevelUp = true;
+          }
         }
 
         const topics = LEVEL_TOPICS[prev.educationLevel];
 
         return {
           ...prev,
-          distanceTraveled: newDistance,
+          distanceTraveled: complete ? prev.totalDistance : newDistance,
           score: newScore,
           level: newLevel,
           streak: newStreak,
