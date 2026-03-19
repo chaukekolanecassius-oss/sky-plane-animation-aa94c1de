@@ -35,7 +35,7 @@ function interpolate(
   if (t >= 1) {
     const last = points[points.length - 1];
     const prev = points[points.length - 2];
-    const angle = (Math.atan2(last.lng - prev.lng, last.lat - prev.lat) * 180) / Math.PI;
+    const angle = (Math.atan2(last.lat - prev.lat, last.lng - prev.lng) * 180) / Math.PI;
     return { lat: last.lat, lng: last.lng, angle };
   }
 
@@ -52,8 +52,8 @@ function interpolate(
       const lat = points[i - 1].lat + segT * (points[i].lat - points[i - 1].lat);
       const lng = points[i - 1].lng + segT * (points[i].lng - points[i - 1].lng);
       const angle = (Math.atan2(
-        points[i].lng - points[i - 1].lng,
-        points[i].lat - points[i - 1].lat
+        points[i].lat - points[i - 1].lat,
+        points[i].lng - points[i - 1].lng
       ) * 180) / Math.PI;
       return { lat, lng, angle };
     }
@@ -197,7 +197,7 @@ export function GameMap({
     if (el) {
       const inner = el.querySelector("div") as HTMLElement | null;
       if (inner) {
-        const rotation = 90 - pos.angle;
+        const rotation = -pos.angle;
         inner.style.transform = `rotate(${rotation}deg)`;
         inner.style.transition = "transform 0.7s ease-out";
       }
