@@ -116,12 +116,14 @@ export function useGameState(topic: Topic, educationLevel: EducationLevel) {
           question: complete ? prev.question : generateQuestion(prev.topic, newLevel, usedKeys.current, topics),
         };
       } else {
+        const penalty = Math.min(prev.distanceTraveled, 200);
         const topics = LEVEL_TOPICS[prev.educationLevel];
         return {
           ...prev,
+          distanceTraveled: prev.distanceTraveled - penalty,
           streak: 0,
           showLevelUp: false,
-          feedback: { type: "wrong", message: `Answer: ${prev.question.answer}` },
+          feedback: { type: "wrong", message: "" },
           question: generateQuestion(prev.topic, prev.level, usedKeys.current, topics),
         };
       }
