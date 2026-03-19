@@ -273,7 +273,7 @@ function generateProbability(level: number): MathQuestion {
   switch (level) {
     case 1: {
       const fav = randInt(1, 5), total = fav + randInt(1, 10);
-      answer = round2(fav / total);
+      answer = round3(fav / total);
       text = `P(event) if ${fav} favorable out of ${total}`;
       break;
     }
