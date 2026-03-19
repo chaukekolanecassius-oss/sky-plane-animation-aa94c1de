@@ -2,7 +2,7 @@ import { useState, useEffect } from "react";
 import { Plane, GraduationCap, School, BookOpen, ChevronRight } from "lucide-react";
 import type { EducationLevel } from "@/lib/education-levels";
 import { EDUCATION_LABELS, EDUCATION_DESCRIPTIONS } from "@/lib/education-levels";
-import mathBg from "@/assets/math-chalkboard-bg.jpg";
+import { BackgroundSlideshow } from "./BackgroundSlideshow";
 
 interface Props {
   onSelect: (level: EducationLevel) => void;
@@ -91,8 +91,8 @@ function TypewriterTitle() {
 
 export function LevelSelect({ onSelect }: Props) {
   return (
-    <div className="min-h-screen w-full fixed inset-0 overflow-auto" style={{ backgroundImage: `url(${mathBg})`, backgroundSize: "cover", backgroundPosition: "center" }}>
-      <div className="absolute inset-0 bg-background/30" />
+    <div className="min-h-screen w-full fixed inset-0 overflow-auto">
+      <BackgroundSlideshow />
       <div className="relative z-10 flex flex-col items-center justify-center min-h-screen px-5 py-12 max-w-md mx-auto gap-10 animate-fade-in">
 
       <div className="text-center space-y-4">
