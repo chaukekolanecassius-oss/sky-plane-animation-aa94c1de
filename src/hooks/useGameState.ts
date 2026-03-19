@@ -117,14 +117,21 @@ export function useGameState(topic: Topic, educationLevel: EducationLevel) {
         };
       } else {
         const penalty = Math.min(prev.distanceTraveled, 200);
-        const topics = LEVEL_TOPICS[prev.educationLevel];
+        const answer = prev.question.answer;
+        let hint = "";
+        if (userAnswer < answer) {
+          hint = "Too low — try higher";
+        } else if (userAnswer > answer) {
+          hint = "Too high — try lower";
+        } else {
+          hint = "Very close — check your decimals";
+        }
         return {
           ...prev,
           distanceTraveled: prev.distanceTraveled - penalty,
           streak: 0,
           showLevelUp: false,
-          feedback: { type: "wrong", message: "" },
-          question: generateQuestion(prev.topic, prev.level, usedKeys.current, topics),
+          feedback: { type: "wrong", message: hint },
         };
       }
     });

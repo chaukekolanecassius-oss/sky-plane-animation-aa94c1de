@@ -62,6 +62,12 @@ export function MathQuestion({
         <p className="text-4xl md:text-5xl font-bold font-mono-game text-foreground tracking-wider text-glow-primary">
           {questionText} = ?
         </p>
+
+        {feedback?.type === "wrong" && feedback.message && (
+          <p className="mt-3 text-sm font-mono-game text-destructive animate-fade-in">
+            💡 {feedback.message}
+          </p>
+        )}
       </div>
 
       <form onSubmit={handleSubmit} className="flex gap-3">
