@@ -29,7 +29,7 @@ interface GameState {
   educationLevel: EducationLevel;
 }
 
-const COUNTRIES: Country[] = [
+export const COUNTRIES: Country[] = [
   { name: "South Africa", x: 55, y: 82, lat: -30.56, lng: 22.94 },
   { name: "Egypt", x: 57, y: 38, lat: 26.82, lng: 30.80 },
   { name: "France", x: 47, y: 30, lat: 46.60, lng: 1.89 },
