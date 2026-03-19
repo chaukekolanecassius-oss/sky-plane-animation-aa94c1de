@@ -26,6 +26,21 @@ function GameScreen({ topic, educationLevel, onBack }: GameScreenProps) {
   const [tripHistory, setTripHistory] = useState<TripRecord[]>(loadTripHistory);
   const [savedThisJourney, setSavedThisJourney] = useState(false);
   const [showStartOverlay, setShowStartOverlay] = useState(true);
+  const [showAllComplete, setShowAllComplete] = useState(false);
+
+  const TOTAL_COUNTRIES = COUNTRIES.length;
+
+  const visitedCountries = useMemo(() => {
+    const names = new Set<string>();
+    tripHistory.forEach((trip) => {
+      names.add(trip.originName);
+      names.add(trip.destName);
+    });
+    return names;
+  }, [tripHistory]);
+
+  const visitedCount = visitedCountries.size;
+  const remainingCount = TOTAL_COUNTRIES - visitedCount;
 
   // Save trip when journey completes
   useEffect(() => {
