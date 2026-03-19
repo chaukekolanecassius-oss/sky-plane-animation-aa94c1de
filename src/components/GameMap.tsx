@@ -1,4 +1,4 @@
-import { useEffect, useRef, useMemo } from "react";
+import { useEffect, useRef, useMemo, useState } from "react";
 import L from "leaflet";
 import "leaflet/dist/leaflet.css";
 
@@ -13,20 +13,25 @@ interface GameMapProps {
   destLat: number;
   destLng: number;
   tripHistory?: TripRecord[];
+  feedback?: { type: "correct" | "wrong"; message: string } | null;
+  level?: number;
 }
 
-const PLANE_SIZE = 128;
+const PLANE_SIZE = 100;
 
-const PLANE_ICON = L.divIcon({
-  html: `<div style="position:relative;width:${PLANE_SIZE}px;height:${PLANE_SIZE}px;display:flex;align-items:center;justify-content:center;transform-origin:center center;">
-    <div style="width:8px;height:8px;background:hsl(0,60%,50%);border-radius:50%;position:absolute;top:50%;left:50%;transform:translate(-50%,-180%);z-index:10;animation:blink 800ms ease-in-out infinite alternate;"></div>
-    <img src="https://images.vexels.com/media/users/3/145795/isolated/preview/05cd33059a006bf49006097af4ccba98-plane-in-flight-by-vexels.png" style="width:110px;height:110px;display:block;object-fit:contain;filter:drop-shadow(0 0 12px hsl(230,65%,60%));" />
-  </div>
-  <style>@keyframes blink{0%{opacity:0}100%{opacity:1}}</style>`,
-  className: "",
-  iconSize: [PLANE_SIZE, PLANE_SIZE],
-  iconAnchor: [PLANE_SIZE / 2, PLANE_SIZE / 2],
-});
+function makePlaneIcon() {
+  return L.divIcon({
+    html: `<div class="game-plane-wrapper">
+      <div class="game-plane-glow"></div>
+      <svg class="game-plane-svg" viewBox="0 0 512 512" width="48" height="48">
+        <path d="M505.4 308.3L296 212.2V54.5c0-30.2-24.5-54.5-40-54.5S216 24.3 216 54.5v157.7L6.6 308.3c-4.2 2-6.6 6.3-6.6 10.9v31.7c0 6.4 5.8 11.2 12 9.9L216 320v96l-48 36v28c0 4.8 3.7 8.9 8.4 9.8l79.6 17.8 79.6-17.8c4.7-.9 8.4-5 8.4-9.8v-28l-48-36v-96l204 40.8c6.2 1.2 12-3.5 12-9.9v-31.7c0-4.6-2.4-8.9-6.6-10.9z" fill="white" stroke="hsl(210,80%,65%)" stroke-width="8"/>
+      </svg>
+    </div>`,
+    className: "",
+    iconSize: [PLANE_SIZE, PLANE_SIZE],
+    iconAnchor: [PLANE_SIZE / 2, PLANE_SIZE / 2],
+  });
+}
 
 function interpolateAlongCurve(
   points: L.LatLng[],
@@ -35,35 +40,27 @@ function interpolateAlongCurve(
   if (points.length < 2 || t <= 0) {
     return { lat: points[0].lat, lng: points[0].lng, angle: 0 };
   }
-
   if (t >= 1) {
     const last = points[points.length - 1];
     const prev = points[points.length - 2];
     const angle = (Math.atan2(last.lat - prev.lat, last.lng - prev.lng) * 180) / Math.PI;
     return { lat: last.lat, lng: last.lng, angle };
   }
-
   const distances: number[] = [0];
   for (let i = 1; i < points.length; i++) {
     distances.push(distances[i - 1] + points[i].distanceTo(points[i - 1]));
   }
-
   const target = t * distances[distances.length - 1];
-
   for (let i = 1; i < distances.length; i++) {
     if (target <= distances[i]) {
       const segmentLength = distances[i] - distances[i - 1];
       const segmentProgress = segmentLength > 0 ? (target - distances[i - 1]) / segmentLength : 0;
       const lat = points[i - 1].lat + segmentProgress * (points[i].lat - points[i - 1].lat);
       const lng = points[i - 1].lng + segmentProgress * (points[i].lng - points[i - 1].lng);
-      const angle = (Math.atan2(
-        points[i].lat - points[i - 1].lat,
-        points[i].lng - points[i - 1].lng
-      ) * 180) / Math.PI;
+      const angle = (Math.atan2(points[i].lat - points[i - 1].lat, points[i].lng - points[i - 1].lng) * 180) / Math.PI;
       return { lat, lng, angle };
     }
   }
-
   const last = points[points.length - 1];
   return { lat: last.lat, lng: last.lng, angle: 0 };
 }
@@ -73,7 +70,6 @@ function buildFlightCurve(start: L.LatLng, end: L.LatLng, steps = 60): L.LatLng[
   const midLng = (start.lng + end.lng) / 2;
   const arcHeight = Math.abs(end.lng - start.lng) * 0.15 + 5;
   const controlLat = midLat + arcHeight;
-
   const points: L.LatLng[] = [];
   for (let i = 0; i <= steps; i++) {
     const t = i / steps;
@@ -84,6 +80,15 @@ function buildFlightCurve(start: L.LatLng, end: L.LatLng, steps = 60): L.LatLng[
   return points;
 }
 
+// Level-based color themes
+const LEVEL_COLORS = [
+  { trail: "hsl(200, 70%, 55%)", glow: "hsla(200, 70%, 55%, 0.4)", origin: "hsl(155, 55%, 50%)", dest: "hsl(340, 60%, 55%)" },
+  { trail: "hsl(170, 65%, 50%)", glow: "hsla(170, 65%, 50%, 0.4)", origin: "hsl(140, 60%, 50%)", dest: "hsl(30, 80%, 55%)" },
+  { trail: "hsl(260, 65%, 60%)", glow: "hsla(260, 65%, 60%, 0.4)", origin: "hsl(120, 55%, 50%)", dest: "hsl(350, 70%, 55%)" },
+  { trail: "hsl(45, 85%, 55%)", glow: "hsla(45, 85%, 55%, 0.4)", origin: "hsl(170, 60%, 45%)", dest: "hsl(280, 65%, 55%)" },
+  { trail: "hsl(330, 75%, 58%)", glow: "hsla(330, 75%, 58%, 0.4)", origin: "hsl(80, 60%, 50%)", dest: "hsl(200, 70%, 55%)" },
+];
+
 export function GameMap({
   progress,
   originName,
@@ -93,25 +98,43 @@ export function GameMap({
   destLat,
   destLng,
   tripHistory = [],
+  feedback,
+  level = 1,
 }: GameMapProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const mapRef = useRef<L.Map | null>(null);
   const planeMarker = useRef<L.Marker | null>(null);
   const routeLine = useRef<L.Polyline | null>(null);
   const progressLine = useRef<L.Polyline | null>(null);
+  const trailLine = useRef<L.Polyline | null>(null);
   const flightCurve = useRef<L.LatLng[]>([]);
   const locationMarkers = useRef<L.Marker[]>([]);
   const nextPointMarker = useRef<L.Marker | null>(null);
   const animFrameRef = useRef<number | null>(null);
   const currentPos = useRef<{ lat: number; lng: number; angle: number } | null>(null);
   const historyLines = useRef<L.Polyline[]>([]);
+  const [floatingText, setFloatingText] = useState<{ text: string; type: "correct" | "wrong" } | null>(null);
 
+  const colors = LEVEL_COLORS[Math.min(level - 1, LEVEL_COLORS.length - 1)];
   const start = useMemo(() => L.latLng(originLat, originLng), [originLat, originLng]);
   const end = useMemo(() => L.latLng(destLat, destLng), [destLat, destLng]);
 
+  // Show floating feedback text
+  useEffect(() => {
+    if (!feedback) return;
+    if (feedback.type === "correct") {
+      const km = Math.round(Math.random() * 300 + 100);
+      setFloatingText({ text: `+${km} km ✈️`, type: "correct" });
+    } else {
+      setFloatingText({ text: "-200 km", type: "wrong" });
+    }
+    const timer = setTimeout(() => setFloatingText(null), 1500);
+    return () => clearTimeout(timer);
+  }, [feedback]);
+
+  // Init map
   useEffect(() => {
     if (!containerRef.current || mapRef.current) return;
-
     const map = L.map(containerRef.current, {
       center: [10, 20],
       zoom: 2,
@@ -121,45 +144,40 @@ export function GameMap({
       attributionControl: false,
     });
 
-    L.tileLayer("https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png", {
+    // Colorful map tiles - Stamen Watercolor style with labels
+    L.tileLayer("https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png", {
       subdomains: "abcd",
       maxZoom: 19,
     }).addTo(map);
 
     mapRef.current = map;
-
     return () => {
       map.remove();
       mapRef.current = null;
     };
   }, []);
 
-  // Draw previous trip history as red lines
+  // Draw previous trip history
   useEffect(() => {
     const map = mapRef.current;
     if (!map) return;
-
     historyLines.current.forEach((l) => l.remove());
     historyLines.current = [];
-
     tripHistory.forEach((trip) => {
       const path = trip.path.map(([lat, lng]) => L.latLng(lat, lng));
       const line = L.polyline(path, {
-        color: "hsl(0, 70%, 55%)",
-        weight: 3,
+        color: "hsl(340, 75%, 55%)",
+        weight: 2.5,
         opacity: 0,
-        dashArray: "5 10",
+        dashArray: "6 8",
       }).addTo(map);
-
-      // Fade-in animation
       let opacity = 0;
       const fadeIn = () => {
-        opacity = Math.min(opacity + 0.05, 0.7);
+        opacity = Math.min(opacity + 0.05, 0.6);
         line.setStyle({ opacity });
-        if (opacity < 0.7) requestAnimationFrame(fadeIn);
+        if (opacity < 0.6) requestAnimationFrame(fadeIn);
       };
       requestAnimationFrame(fadeIn);
-
       historyLines.current.push(line);
     });
   }, [tripHistory, start, end]);
@@ -168,11 +186,11 @@ export function GameMap({
   useEffect(() => {
     const map = mapRef.current;
     if (!map) return;
-
     locationMarkers.current.forEach((m) => m.remove());
     locationMarkers.current = [];
     routeLine.current?.remove();
     progressLine.current?.remove();
+    trailLine.current?.remove();
     planeMarker.current?.remove();
     nextPointMarker.current?.remove();
     currentPos.current = null;
@@ -180,70 +198,90 @@ export function GameMap({
     const curve = buildFlightCurve(start, end);
     flightCurve.current = curve;
 
+    // Dashed route preview
     routeLine.current = L.polyline(curve, {
-      color: "hsl(210, 70%, 55%)",
+      color: colors.trail,
       weight: 2,
-      dashArray: "6 5",
-      opacity: 0.4,
+      dashArray: "8 6",
+      opacity: 0.3,
     }).addTo(map);
 
+    // Glowing progress line
     progressLine.current = L.polyline([], {
-      color: "hsl(210, 80%, 60%)",
-      weight: 3,
+      color: colors.trail,
+      weight: 4,
       opacity: 0.9,
     }).addTo(map);
 
-    const originMarker = L.circleMarker(start, {
-      radius: 6,
-      fillColor: "hsl(155, 55%, 42%)",
-      color: "hsl(155, 55%, 55%)",
-      weight: 2,
-      fillOpacity: 0.9,
-    })
-      .bindTooltip(originName, { permanent: true, direction: "bottom", className: "map-label" })
+    // Trail glow (wider, transparent)
+    trailLine.current = L.polyline([], {
+      color: colors.glow,
+      weight: 10,
+      opacity: 0.3,
+    }).addTo(map);
+
+    // Origin marker with pulsing ring
+    const originIcon = L.divIcon({
+      html: `<div class="map-origin-marker">
+        <div class="map-marker-pulse" style="background:${colors.origin}"></div>
+        <div class="map-marker-dot" style="background:${colors.origin}"></div>
+      </div>`,
+      className: "",
+      iconSize: [24, 24],
+      iconAnchor: [12, 12],
+    });
+
+    const destIcon = L.divIcon({
+      html: `<div class="map-dest-marker">
+        <div class="map-marker-pulse" style="background:${colors.dest}"></div>
+        <div class="map-marker-dot" style="background:${colors.dest}"></div>
+        <div class="map-marker-flag">🏁</div>
+      </div>`,
+      className: "",
+      iconSize: [24, 24],
+      iconAnchor: [12, 12],
+    });
+
+    const originM = L.marker(start, { icon: originIcon, zIndexOffset: 500 })
+      .bindTooltip(originName, { permanent: true, direction: "bottom", className: "map-label map-label-origin" })
       .addTo(map);
 
-    const destMarker = L.circleMarker(end, {
-      radius: 6,
-      fillColor: "hsl(0, 60%, 50%)",
-      color: "hsl(0, 60%, 65%)",
-      weight: 2,
-      fillOpacity: 0.9,
-    })
-      .bindTooltip(destName, { permanent: true, direction: "bottom", className: "map-label" })
+    const destM = L.marker(end, { icon: destIcon, zIndexOffset: 500 })
+      .bindTooltip(destName, { permanent: true, direction: "bottom", className: "map-label map-label-dest" })
       .addTo(map);
 
-    locationMarkers.current = [originMarker as any, destMarker as any];
-    planeMarker.current = L.marker(start, { icon: PLANE_ICON, zIndexOffset: 1000 }).addTo(map);
+    locationMarkers.current = [originM, destM];
+    planeMarker.current = L.marker(start, { icon: makePlaneIcon(), zIndexOffset: 1000 }).addTo(map);
     map.fitBounds(L.latLngBounds(start, end).pad(0.15), { maxZoom: 6 });
-  }, [start, end, originName, destName]);
+  }, [start, end, originName, destName, colors]);
 
+  // Animate plane
   useEffect(() => {
     const curve = flightCurve.current;
-    if (!curve.length || !planeMarker.current || !progressLine.current) return;
+    if (!curve.length || !planeMarker.current || !progressLine.current || !trailLine.current) return;
 
     const targetT = progress / 100;
     const prev = currentPos.current;
     const target = interpolateAlongCurve(curve, targetT);
 
-    // Place the beating dot at the target position FIRST so the plane flies toward it
     updateNextPoint(curve, targetT);
 
     if (!prev) {
       currentPos.current = target;
       planeMarker.current.setLatLng([target.lat, target.lng]);
       const curveIndex = Math.round(targetT * (curve.length - 1));
-      progressLine.current.setLatLngs(curve.slice(0, curveIndex + 1));
+      const slice = curve.slice(0, curveIndex + 1);
+      progressLine.current.setLatLngs(slice);
+      trailLine.current.setLatLngs(slice);
       return;
     }
 
-    // Animate smoothly from current to target (the beating dot)
     if (animFrameRef.current) cancelAnimationFrame(animFrameRef.current);
 
     const startLat = prev.lat;
     const startLng = prev.lng;
     const startAngle = prev.angle;
-    const duration = 700;
+    const duration = feedback?.type === "correct" ? 500 : 700;
     const startTime = performance.now();
 
     const animate = (now: number) => {
@@ -259,49 +297,44 @@ export function GameMap({
 
       const el = planeMarker.current?.getElement();
       if (el) {
-        const inner = el.querySelector("div") as HTMLElement | null;
+        const inner = el.querySelector(".game-plane-wrapper") as HTMLElement | null;
         if (inner) {
-          inner.style.transformOrigin = "center center";
-          inner.style.transform = `rotate(${-angle}deg)`;
+          const tilt = feedback?.type === "correct" ? Math.sin(p * Math.PI) * 8 : 0;
+          inner.style.transform = `rotate(${-angle}deg) skewY(${tilt}deg)`;
         }
       }
 
       const curveIndex = Math.round(targetT * (curve.length - 1));
-      progressLine.current?.setLatLngs(curve.slice(0, curveIndex + 1));
+      const slice = curve.slice(0, curveIndex + 1);
+      progressLine.current?.setLatLngs(slice);
+      trailLine.current?.setLatLngs(slice);
 
       if (p < 1) {
         animFrameRef.current = requestAnimationFrame(animate);
       } else {
         currentPos.current = target;
-        // Hide the dot once the plane lands on it
         nextPointMarker.current?.remove();
       }
     };
 
     animFrameRef.current = requestAnimationFrame(animate);
-
     return () => {
       if (animFrameRef.current) cancelAnimationFrame(animFrameRef.current);
     };
-  }, [progress]);
+  }, [progress, feedback]);
 
   function updateNextPoint(curve: L.LatLng[], targetT: number) {
     const map = mapRef.current;
     if (!map) return;
-
     nextPointMarker.current?.remove();
-
-    if (targetT >= 1) return; // no next point at destination
-
+    if (targetT >= 1) return;
     const nextPos = interpolateAlongCurve(curve, targetT);
-
     const beatingIcon = L.divIcon({
       html: `<div class="map-next-point"></div>`,
       className: "",
       iconSize: [20, 20],
       iconAnchor: [10, 10],
     });
-
     nextPointMarker.current = L.marker([nextPos.lat, nextPos.lng], {
       icon: beatingIcon,
       zIndexOffset: 900,
@@ -312,22 +345,100 @@ export function GameMap({
     <>
       <style>{`
         .map-label {
-          background: hsl(225, 14%, 10%) !important;
-          color: hsl(210, 20%, 95%) !important;
-          border: 1px solid hsl(225, 10%, 20%) !important;
-          border-radius: 8px !important;
-          padding: 3px 10px !important;
+          background: hsl(220, 20%, 98%) !important;
+          color: hsl(220, 25%, 15%) !important;
+          border: 1px solid hsl(220, 15%, 88%) !important;
+          border-radius: 10px !important;
+          padding: 4px 12px !important;
           font-family: var(--font-mono) !important;
           font-size: 11px !important;
-          font-weight: 500 !important;
-          box-shadow: 0 2px 8px rgba(0,0,0,0.35) !important;
+          font-weight: 600 !important;
+          box-shadow: 0 2px 12px rgba(0,0,0,0.12) !important;
+          letter-spacing: 0.02em;
         }
-        .map-label::before {
-          border-bottom-color: hsl(225, 10%, 20%) !important;
+        .map-label-origin::before {
+          border-bottom-color: hsl(220, 15%, 88%) !important;
+        }
+        .map-label-dest::before {
+          border-bottom-color: hsl(220, 15%, 88%) !important;
         }
         .leaflet-container {
-          background: hsl(225, 15%, 6%) !important;
+          background: hsl(205, 55%, 82%) !important;
         }
+
+        /* Origin/Dest markers */
+        .map-origin-marker, .map-dest-marker {
+          position: relative;
+          width: 24px;
+          height: 24px;
+        }
+        .map-marker-dot {
+          position: absolute;
+          top: 50%;
+          left: 50%;
+          transform: translate(-50%, -50%);
+          width: 10px;
+          height: 10px;
+          border-radius: 50%;
+          border: 2px solid white;
+          box-shadow: 0 0 8px rgba(0,0,0,0.2);
+          z-index: 2;
+        }
+        .map-marker-pulse {
+          position: absolute;
+          top: 50%;
+          left: 50%;
+          transform: translate(-50%, -50%);
+          width: 24px;
+          height: 24px;
+          border-radius: 50%;
+          opacity: 0.4;
+          animation: marker-pulse 2s ease-out infinite;
+        }
+        .map-marker-flag {
+          position: absolute;
+          top: -18px;
+          left: 50%;
+          transform: translateX(-50%);
+          font-size: 16px;
+          filter: drop-shadow(0 1px 2px rgba(0,0,0,0.3));
+        }
+        @keyframes marker-pulse {
+          0% { transform: translate(-50%, -50%) scale(1); opacity: 0.5; }
+          100% { transform: translate(-50%, -50%) scale(2.5); opacity: 0; }
+        }
+
+        /* Plane */
+        .game-plane-wrapper {
+          position: relative;
+          width: ${PLANE_SIZE}px;
+          height: ${PLANE_SIZE}px;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          transform-origin: center center;
+          transition: transform 0.1s ease-out;
+        }
+        .game-plane-glow {
+          position: absolute;
+          width: 40px;
+          height: 40px;
+          border-radius: 50%;
+          background: radial-gradient(circle, hsla(210, 80%, 65%, 0.5) 0%, transparent 70%);
+          animation: plane-glow 2s ease-in-out infinite alternate;
+        }
+        .game-plane-svg {
+          position: relative;
+          z-index: 2;
+          filter: drop-shadow(0 0 10px hsla(210, 80%, 65%, 0.6)) drop-shadow(0 2px 4px rgba(0,0,0,0.3));
+          transform: rotate(-45deg);
+        }
+        @keyframes plane-glow {
+          0% { transform: scale(0.8); opacity: 0.5; }
+          100% { transform: scale(1.4); opacity: 0.9; }
+        }
+
+        /* Next point */
         .map-next-point {
           width: 14px;
           height: 14px;
@@ -340,12 +451,74 @@ export function GameMap({
           0%, 100% { transform: scale(0.7); box-shadow: 0 0 0 0 hsla(175, 55%, 50%, 0.6); }
           50% { transform: scale(1.2); box-shadow: 0 0 0 8px hsla(175, 55%, 50%, 0); }
         }
+
+        /* Floating text */
+        .map-floating-text {
+          position: absolute;
+          top: 50%;
+          left: 50%;
+          transform: translate(-50%, -50%);
+          z-index: 1000;
+          pointer-events: none;
+          animation: float-up 1.5s ease-out forwards;
+        }
+        @keyframes float-up {
+          0% { opacity: 1; transform: translate(-50%, -50%) scale(0.8); }
+          30% { opacity: 1; transform: translate(-50%, -80%) scale(1.1); }
+          100% { opacity: 0; transform: translate(-50%, -140%) scale(0.9); }
+        }
+
+        /* Correct answer burst on map */
+        .map-burst {
+          position: absolute;
+          top: 50%;
+          left: 50%;
+          width: 120px;
+          height: 120px;
+          transform: translate(-50%, -50%);
+          border-radius: 50%;
+          z-index: 999;
+          pointer-events: none;
+          animation: burst 0.8s ease-out forwards;
+        }
+        @keyframes burst {
+          0% { transform: translate(-50%, -50%) scale(0); opacity: 0.8; }
+          100% { transform: translate(-50%, -50%) scale(3); opacity: 0; }
+        }
       `}</style>
-      <div
-        ref={containerRef}
-        className="relative isolate z-0 w-full rounded-2xl overflow-hidden border border-border"
-        style={{ height: 480 }}
-      />
+      <div className="relative">
+        <div
+          ref={containerRef}
+          className="relative isolate z-0 w-full rounded-2xl overflow-hidden border border-border shadow-lg"
+          style={{ height: 480 }}
+        />
+
+        {/* Floating feedback text */}
+        {floatingText && (
+          <div className="map-floating-text">
+            <span
+              className="font-mono-game font-bold text-2xl px-4 py-2 rounded-full backdrop-blur-sm"
+              style={{
+                color: floatingText.type === "correct" ? "hsl(152, 65%, 55%)" : "hsl(0, 65%, 60%)",
+                background: floatingText.type === "correct" ? "hsla(152, 65%, 55%, 0.15)" : "hsla(0, 65%, 60%, 0.15)",
+                textShadow: floatingText.type === "correct"
+                  ? "0 0 20px hsla(152, 65%, 55%, 0.5)"
+                  : "0 0 20px hsla(0, 65%, 60%, 0.3)",
+              }}
+            >
+              {floatingText.text}
+            </span>
+          </div>
+        )}
+
+        {/* Burst effect on correct */}
+        {feedback?.type === "correct" && (
+          <div
+            className="map-burst"
+            style={{ background: `radial-gradient(circle, hsla(152, 65%, 55%, 0.3) 0%, transparent 70%)` }}
+          />
+        )}
+      </div>
     </>
   );
 }
