@@ -58,14 +58,14 @@ export function useGameState(topic: Topic, educationLevel: EducationLevel) {
   const availableTopics = LEVEL_TOPICS[educationLevel];
 
   const [state, setState] = useState<GameState>(() => {
-    const dest = getRandomDestination();
+    const { origin, destination } = getRandomPair();
     return {
       score: 0,
       level: 1,
       distanceTraveled: 0,
       totalDistance: TOTAL_DISTANCE,
-      origin: ORIGIN,
-      destination: dest,
+      origin,
+      destination,
       question: generateQuestion(topic, 1, usedKeys.current, availableTopics),
       feedback: null,
       journeyComplete: false,
