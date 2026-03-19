@@ -44,8 +44,8 @@ const COUNTRIES: Country[] = [
   { name: "Thailand", x: 78, y: 48, lat: 15.87, lng: 100.99 },
 ];
 
-const TOTAL_DISTANCE = 5000;
-const LEVEL_UP_EVERY = 4;
+const TOTAL_DISTANCE = 8000;
+const LEVEL_UP_EVERY = 10;
 const MAX_LEVEL = 5;
 
 function getRandomPair(): { origin: Country; destination: Country } {
@@ -85,7 +85,7 @@ export function useGameState(topic: Topic, educationLevel: EducationLevel) {
       const correct = Math.abs(userAnswer - prev.question.answer) < 0.001;
 
       if (correct) {
-        const kmGained = Math.max(Math.abs(prev.question.answer) * 50, 100);
+        const kmGained = Math.min(Math.max(Math.abs(prev.question.answer) * 20, 80), 400);
         const newDistance = Math.min(prev.distanceTraveled + kmGained, prev.totalDistance);
         const newScore = prev.score + Math.round(Math.abs(prev.question.answer) * 10);
         const newStreak = prev.streak + 1;
