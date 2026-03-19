@@ -44,8 +44,8 @@ const COUNTRIES: Country[] = [
   { name: "Thailand", x: 78, y: 48, lat: 15.87, lng: 100.99 },
 ];
 
-const TOTAL_DISTANCE = 5000;
-const LEVEL_UP_EVERY = 4;
+const TOTAL_DISTANCE = 8000;
+const LEVEL_UP_EVERY = 10;
 const MAX_LEVEL = 5;
 
 function getRandomPair(): { origin: Country; destination: Country } {
