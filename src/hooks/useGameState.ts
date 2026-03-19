@@ -85,7 +85,7 @@ export function useGameState(topic: Topic, educationLevel: EducationLevel) {
       const correct = Math.abs(userAnswer - prev.question.answer) < 0.001;
 
       if (correct) {
-        const kmGained = Math.max(Math.abs(prev.question.answer) * 50, 100);
+        const kmGained = Math.min(Math.max(Math.abs(prev.question.answer) * 20, 80), 400);
         const newDistance = Math.min(prev.distanceTraveled + kmGained, prev.totalDistance);
         const newScore = prev.score + Math.round(Math.abs(prev.question.answer) * 10);
         const newStreak = prev.streak + 1;
