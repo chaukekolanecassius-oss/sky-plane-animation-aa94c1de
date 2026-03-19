@@ -53,19 +53,10 @@ export function MathQuestion({
         {feedback && (
           <div
             className={`absolute inset-0 z-10 ${
-              feedback.type === "correct"
-                ? "bg-success/15"
-                : "bg-destructive/10 flex items-center justify-center"
+              feedback.type === "correct" ? "bg-success/15" : "bg-destructive/15"
             }`}
             style={{ animation: "success-pop 0.4s ease-out" }}
-          >
-            {feedback.type === "wrong" && (
-              <div className="flex items-center gap-2 text-lg font-semibold">
-                <XCircle className="w-6 h-6 text-destructive" />
-                <span className="text-destructive">{feedback.message}</span>
-              </div>
-            )}
-          </div>
+          />
         )}
 
         <p className="text-4xl md:text-5xl font-bold font-mono-game text-foreground tracking-wider text-glow-primary">
