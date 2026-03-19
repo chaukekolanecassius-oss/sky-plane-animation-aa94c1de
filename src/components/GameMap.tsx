@@ -195,8 +195,12 @@ export function GameMap({
 
     const el = planeRef.current.getElement();
     if (el) {
-      el.style.transform += ` rotate(${90 - pos.angle}deg)`;
-      el.style.transition = "all 0.7s ease-out";
+      // The plane image points right (east). atan2 gives 0° for north, 90° for east.
+      // So we rotate by (90 - angle) to align the nose toward the destination.
+      const rotation = 90 - pos.angle;
+      el.style.transformOrigin = "center center";
+      el.style.transform = `translate3d(${-32}px, ${-32}px, 0) rotate(${rotation}deg)`;
+      el.style.transition = "transform 0.7s ease-out";
     }
 
     // Update progress polyline
