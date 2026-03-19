@@ -1,6 +1,7 @@
 import { Plane, GraduationCap, School, BookOpen, ChevronRight } from "lucide-react";
 import type { EducationLevel } from "@/lib/education-levels";
 import { EDUCATION_LABELS, EDUCATION_DESCRIPTIONS } from "@/lib/education-levels";
+import mathBg from "@/assets/math-chalkboard-bg.jpg";
 
 interface Props {
   onSelect: (level: EducationLevel) => void;
@@ -14,8 +15,17 @@ const LEVEL_CONFIG: { level: EducationLevel; icon: React.ReactNode; accent: stri
 
 export function LevelSelect({ onSelect }: Props) {
   return (
-    <div className="min-h-screen flex flex-col items-center justify-center px-5 py-12 max-w-md mx-auto gap-10 animate-fade-in">
-      <div className="text-center space-y-4">
+    <div
+      className="min-h-screen flex flex-col items-center justify-center px-5 py-12 max-w-md mx-auto gap-10 animate-fade-in relative"
+      style={{
+        backgroundImage: `url(${mathBg})`,
+        backgroundSize: "cover",
+        backgroundPosition: "center",
+      }}
+    >
+      <div className="absolute inset-0 bg-background/80 backdrop-blur-sm" />
+
+      <div className="text-center space-y-4 relative z-10">
         <div className="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-primary/10 mb-2">
           <Plane className="w-8 h-8 text-primary" />
         </div>
@@ -27,7 +37,7 @@ export function LevelSelect({ onSelect }: Props) {
         </p>
       </div>
 
-      <div className="w-full space-y-3">
+      <div className="w-full space-y-3 relative z-10">
         <p className="text-xs font-mono-game text-muted-foreground uppercase tracking-widest px-1">
           Choose your level
         </p>
