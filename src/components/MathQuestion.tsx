@@ -52,29 +52,19 @@ export function MathQuestion({
       <div className="glass rounded-2xl p-6 md:p-8 text-center relative overflow-hidden">
         {feedback && (
           <div
-            className={`absolute inset-0 flex items-center justify-center z-10 ${
+            className={`absolute inset-0 z-10 ${
               feedback.type === "correct"
-                ? "bg-success/10"
-                : "bg-destructive/10"
+                ? "bg-success/15"
+                : "bg-destructive/10 flex items-center justify-center"
             }`}
             style={{ animation: "success-pop 0.4s ease-out" }}
           >
-            <div className="flex items-center gap-2 text-lg font-semibold">
-              {feedback.type === "correct" ? (
-                <CheckCircle className="w-6 h-6 text-success" />
-              ) : (
+            {feedback.type === "wrong" && (
+              <div className="flex items-center gap-2 text-lg font-semibold">
                 <XCircle className="w-6 h-6 text-destructive" />
-              )}
-              <span
-                className={
-                  feedback.type === "correct"
-                    ? "text-success"
-                    : "text-destructive"
-                }
-              >
-                {feedback.message}
-              </span>
-            </div>
+                <span className="text-destructive">{feedback.message}</span>
+              </div>
+            )}
           </div>
         )}
 
