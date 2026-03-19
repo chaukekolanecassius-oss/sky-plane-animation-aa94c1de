@@ -15,15 +15,9 @@ const LEVEL_CONFIG: { level: EducationLevel; icon: React.ReactNode; accent: stri
 
 export function LevelSelect({ onSelect }: Props) {
   return (
-    <div
-      className="min-h-screen flex flex-col items-center justify-center px-5 py-12 max-w-md mx-auto gap-10 animate-fade-in relative"
-      style={{
-        backgroundImage: `url(${mathBg})`,
-        backgroundSize: "cover",
-        backgroundPosition: "center",
-      }}
-    >
-      <div className="absolute inset-0 bg-background/80 backdrop-blur-sm" />
+    <div className="min-h-screen w-full fixed inset-0 overflow-auto" style={{ backgroundImage: `url(${mathBg})`, backgroundSize: "cover", backgroundPosition: "center" }}>
+      <div className="absolute inset-0 bg-background/75 backdrop-blur-sm" />
+      <div className="relative z-10 flex flex-col items-center justify-center min-h-screen px-5 py-12 max-w-md mx-auto gap-10 animate-fade-in">
 
       <div className="text-center space-y-4 relative z-10">
         <div className="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-primary/10 mb-2">
