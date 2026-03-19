@@ -4,7 +4,7 @@ import {
 } from "lucide-react";
 import type { Topic, EducationLevel } from "@/lib/education-levels";
 import { TOPIC_LABELS, LEVEL_TOPICS, EDUCATION_LABELS } from "@/lib/education-levels";
-import mathBg from "@/assets/math-chalkboard-bg.jpg";
+import { BackgroundSlideshow } from "./BackgroundSlideshow";
 
 interface Props {
   educationLevel: EducationLevel;
