@@ -1,16 +1,20 @@
-import { Plane, Trophy, RotateCcw, Sparkles } from "lucide-react";
+import { Plane, Trophy, RotateCcw, Sparkles, ArrowRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
 interface Props {
   destination: string;
   score: number;
   totalCorrect: number;
+  level: number;
   onNewJourney: () => void;
 }
 
-export function DestinationReached({ destination, score, totalCorrect, onNewJourney }: Props) {
+export function DestinationReached({ destination, score, totalCorrect, level, onNewJourney }: Props) {
+  const nextLevel = Math.min(level + 1, 5);
+  const isMaxLevel = level >= 5;
+
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-background/80 backdrop-blur-md animate-fade-in">
+    <div className="fixed inset-0 flex items-center justify-center bg-background/80 backdrop-blur-md animate-fade-in" style={{ zIndex: 9999 }}>
       <div className="glass rounded-3xl p-8 md:p-12 max-w-md w-full mx-4 text-center space-y-6 animate-scale-in">
         <div className="relative inline-flex items-center justify-center">
           <div className="w-20 h-20 rounded-full bg-success/20 flex items-center justify-center glow-success">
@@ -42,13 +46,22 @@ export function DestinationReached({ destination, score, totalCorrect, onNewJour
           </div>
         </div>
 
+        {!isMaxLevel && (
+          <div className="glass rounded-xl p-3">
+            <p className="text-sm font-mono-game text-accent">
+              <ArrowRight className="w-4 h-4 inline mr-1" />
+              Moving to Level {nextLevel} — harder questions ahead!
+            </p>
+          </div>
+        )}
+
         <Button
           onClick={onNewJourney}
           size="lg"
           className="w-full glow-primary text-base"
         >
           <RotateCcw className="w-4 h-4 mr-2" />
-          New Journey
+          {isMaxLevel ? "New Journey" : `Start Level ${nextLevel} Journey`}
         </Button>
       </div>
     </div>

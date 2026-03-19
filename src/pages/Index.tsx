@@ -57,6 +57,7 @@ function GameScreen({ topic, onBack }: { topic: Topic; onBack: () => void }) {
           destination={game.destination.name}
           score={game.score}
           totalCorrect={game.totalCorrect}
+          level={game.level}
           onNewJourney={game.startNewJourney}
         />
       )}

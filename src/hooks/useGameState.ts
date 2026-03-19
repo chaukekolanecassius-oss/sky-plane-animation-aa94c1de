@@ -131,14 +131,16 @@ export function useGameState(topic: Topic) {
   const startNewJourney = useCallback(() => {
     usedKeys.current.clear();
     const dest = getRandomDestination();
-    setState((prev) => ({
+    setState((prev) => {
+      const nextLevel = Math.min(prev.level + 1, MAX_LEVEL);
+      return {
       score: prev.score,
-      level: prev.level,
+      level: nextLevel,
       distanceTraveled: 0,
       totalDistance: TOTAL_DISTANCE,
       origin: ORIGIN,
       destination: dest,
-      question: generateQuestion(prev.topic, prev.level, usedKeys.current),
+      question: generateQuestion(prev.topic, nextLevel, usedKeys.current),
       feedback: null,
       journeyComplete: false,
       totalCorrect: prev.totalCorrect,
@@ -146,7 +148,8 @@ export function useGameState(topic: Topic) {
       correctSinceLevel: 0,
       showLevelUp: false,
       topic: prev.topic,
-    }));
+    };
+    });
   }, []);
 
   const progress = useMemo(
