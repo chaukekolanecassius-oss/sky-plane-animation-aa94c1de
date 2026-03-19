@@ -279,7 +279,7 @@ function generateProbability(level: number): MathQuestion {
     }
     case 2: {
       const die = randInt(1, 6);
-      answer = round2(1 / 6);
+      answer = round3(1 / 6);
       text = `P(rolling a ${die} on a die)`;
       break;
     }
