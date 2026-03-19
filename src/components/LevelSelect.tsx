@@ -106,7 +106,7 @@ export function LevelSelect({ onSelect }: Props) {
       </div>
 
       <div className="w-full space-y-3">
-        <p className="text-sm font-mono-game text-white/80 uppercase tracking-widest px-1">
+        <p className="text-lg font-mono-game text-white uppercase tracking-widest px-1">
           Choose your level
         </p>
         <div className="space-y-2.5">
