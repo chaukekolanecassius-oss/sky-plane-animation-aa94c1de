@@ -17,9 +17,9 @@ interface MapProps {
 }
 
 const PLANE_ICON = L.divIcon({
-  html: `<div style="position:relative;width:64px;height:64px;">
-    <div style="width:8px;height:8px;background:red;border-radius:50%;position:absolute;top:2px;left:26px;z-index:10;animation:blink 800ms ease-in-out infinite alternate;"></div>
-    <img src="https://images.vexels.com/media/users/3/145795/isolated/preview/05cd33059a006bf49006097af4ccba98-plane-in-flight-by-vexels.png" style="width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 0 8px hsl(200,90%,55%));" />
+  html: `<div style="position:relative;width:64px;height:64px;display:flex;align-items:center;justify-content:center;transform-origin:center center;">
+    <div style="width:8px;height:8px;background:red;border-radius:50%;position:absolute;top:6px;left:29px;z-index:10;animation:blink 800ms ease-in-out infinite alternate;"></div>
+    <img src="https://images.vexels.com/media/users/3/145795/isolated/preview/05cd33059a006bf49006097af4ccba98-plane-in-flight-by-vexels.png" style="width:56px;height:56px;display:block;object-fit:contain;transform:translateY(-1px);filter:drop-shadow(0 0 8px hsl(200,90%,55%));" />
   </div>
   <style>@keyframes blink{0%{opacity:0}100%{opacity:1}}</style>`,
   className: "",
@@ -102,7 +102,6 @@ export function GameMap({
   const start = useMemo(() => L.latLng(originLat, originLng), [originLat, originLng]);
   const end = useMemo(() => L.latLng(destLat, destLng), [destLat, destLng]);
 
-  // Init map
   useEffect(() => {
     if (!containerRef.current || mapRef.current) return;
 
@@ -128,12 +127,10 @@ export function GameMap({
     };
   }, []);
 
-  // Update route when origin/dest changes
   useEffect(() => {
     const map = mapRef.current;
     if (!map) return;
 
-    // Clean up old layers
     markersRef.current.forEach((m) => m.remove());
     markersRef.current = [];
     routeRef.current?.remove();
@@ -183,7 +180,6 @@ export function GameMap({
     map.fitBounds(L.latLngBounds(start, end).pad(0.3));
   }, [start, end, originName, destName]);
 
-  // Update plane position on progress change
   useEffect(() => {
     const curve = curveRef.current;
     if (!curve.length || !planeRef.current || !progressLineRef.current) return;
@@ -197,13 +193,12 @@ export function GameMap({
     if (el) {
       const inner = el.querySelector("div") as HTMLElement | null;
       if (inner) {
-        const rotation = -pos.angle;
-        inner.style.transform = `rotate(${rotation}deg)`;
+        inner.style.transformOrigin = "center center";
+        inner.style.transform = `rotate(${pos.angle}deg)`;
         inner.style.transition = "transform 0.7s ease-out";
       }
     }
 
-    // Update progress polyline
     const idx = Math.round(t * (curve.length - 1));
     progressLineRef.current.setLatLngs(curve.slice(0, idx + 1));
   }, [progress]);
@@ -230,7 +225,7 @@ export function GameMap({
       `}</style>
       <div
         ref={containerRef}
-        className="w-full rounded-2xl overflow-hidden border border-border"
+        className="relative isolate z-0 w-full rounded-2xl overflow-hidden border border-border"
         style={{ height: 380 }}
       />
     </>
