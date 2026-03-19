@@ -1,14 +1,10 @@
-import { useState, useCallback, useMemo } from "react";
+import { useState, useCallback, useMemo, useRef } from "react";
+import { generateQuestion, type Topic, type MathQuestion } from "@/lib/questions";
 
 interface Country {
   name: string;
   x: number;
   y: number;
-}
-
-interface MathQuestion {
-  text: string;
-  answer: number;
 }
 
 interface GameState {
@@ -23,6 +19,9 @@ interface GameState {
   journeyComplete: boolean;
   totalCorrect: number;
   streak: number;
+  correctSinceLevel: number;
+  showLevelUp: boolean;
+  topic: Topic;
 }
 
 const COUNTRIES: Country[] = [
@@ -41,65 +40,18 @@ const COUNTRIES: Country[] = [
 ];
 
 const ORIGIN: Country = { name: "South Africa", x: 55, y: 82 };
-
-function generateQuestion(level: number): MathQuestion {
-  let a: number, b: number, text: string, answer: number;
-
-  if (level === 1) {
-    a = Math.floor(Math.random() * 20) + 1;
-    b = Math.floor(Math.random() * 15) + 1;
-    if (Math.random() > 0.5) {
-      text = `${a} + ${b}`;
-      answer = a + b;
-    } else {
-      if (a < b) [a, b] = [b, a];
-      text = `${a} − ${b}`;
-      answer = a - b;
-    }
-  } else if (level === 2) {
-    a = Math.floor(Math.random() * 12) + 2;
-    b = Math.floor(Math.random() * 12) + 2;
-    text = `${a} × ${b}`;
-    answer = a * b;
-  } else {
-    const type = Math.floor(Math.random() * 3);
-    if (type === 0) {
-      b = Math.floor(Math.random() * 12) + 2;
-      answer = Math.floor(Math.random() * 12) + 2;
-      a = b * answer;
-      text = `${a} ÷ ${b}`;
-    } else if (type === 1) {
-      a = Math.floor(Math.random() * 15) + 5;
-      b = Math.floor(Math.random() * 15) + 5;
-      const c = Math.floor(Math.random() * 10) + 1;
-      text = `${a} + ${b} − ${c}`;
-      answer = a + b - c;
-    } else {
-      a = Math.floor(Math.random() * 10) + 2;
-      b = Math.floor(Math.random() * 10) + 2;
-      const c = Math.floor(Math.random() * 5) + 1;
-      text = `${a} × ${b} + ${c}`;
-      answer = a * b + c;
-    }
-  }
-
-  return { text: text!, answer: answer! };
-}
+const TOTAL_DISTANCE = 5000;
+const LEVEL_UP_EVERY = 4;
+const MAX_LEVEL = 5;
 
 function getRandomDestination(): Country {
   const destinations = COUNTRIES.filter((c) => c.name !== ORIGIN.name);
   return destinations[Math.floor(Math.random() * destinations.length)];
 }
 
-function getLevel(score: number): number {
-  if (score >= 500) return 3;
-  if (score >= 200) return 2;
-  return 1;
-}
+export function useGameState(topic: Topic) {
+  const usedKeys = useRef(new Set<string>());
 
-const TOTAL_DISTANCE = 5000;
-
-export function useGameState() {
   const [state, setState] = useState<GameState>(() => {
     const dest = getRandomDestination();
     return {
@@ -109,11 +61,14 @@ export function useGameState() {
       totalDistance: TOTAL_DISTANCE,
       origin: ORIGIN,
       destination: dest,
-      question: generateQuestion(1),
+      question: generateQuestion(topic, 1, usedKeys.current),
       feedback: null,
       journeyComplete: false,
       totalCorrect: 0,
       streak: 0,
+      correctSinceLevel: 0,
+      showLevelUp: false,
+      topic,
     };
   });
 
@@ -121,13 +76,22 @@ export function useGameState() {
     setState((prev) => {
       if (prev.journeyComplete) return prev;
 
-      if (userAnswer === prev.question.answer) {
+      const correct = Math.abs(userAnswer - prev.question.answer) < 0.01;
+
+      if (correct) {
         const kmGained = Math.max(prev.question.answer * 50, 100);
         const newDistance = Math.min(prev.distanceTraveled + kmGained, prev.totalDistance);
-        const newScore = prev.score + prev.question.answer * 10;
-        const newLevel = getLevel(newScore);
+        const newScore = prev.score + Math.round(prev.question.answer * 10);
         const newStreak = prev.streak + 1;
         const complete = newDistance >= prev.totalDistance;
+        const newCorrectSince = prev.correctSinceLevel + 1;
+        let newLevel = prev.level;
+        let showLevelUp = false;
+
+        if (newCorrectSince >= LEVEL_UP_EVERY && prev.level < MAX_LEVEL) {
+          newLevel = prev.level + 1;
+          showLevelUp = true;
+        }
 
         return {
           ...prev,
@@ -136,22 +100,19 @@ export function useGameState() {
           level: newLevel,
           streak: newStreak,
           totalCorrect: prev.totalCorrect + 1,
-          feedback: {
-            type: "correct",
-            message: `+${kmGained} km!`,
-          },
+          correctSinceLevel: showLevelUp ? 0 : newCorrectSince,
+          showLevelUp,
+          feedback: { type: "correct", message: `+${Math.round(kmGained)} km!` },
           journeyComplete: complete,
-          question: complete ? prev.question : generateQuestion(newLevel),
+          question: complete ? prev.question : generateQuestion(prev.topic, newLevel, usedKeys.current),
         };
       } else {
         return {
           ...prev,
           streak: 0,
-          feedback: {
-            type: "wrong",
-            message: `The answer was ${prev.question.answer}`,
-          },
-          question: generateQuestion(prev.level),
+          showLevelUp: false,
+          feedback: { type: "wrong", message: `Answer: ${prev.question.answer}` },
+          question: generateQuestion(prev.topic, prev.level, usedKeys.current),
         };
       }
     });
@@ -161,7 +122,12 @@ export function useGameState() {
     setState((prev) => ({ ...prev, feedback: null }));
   }, []);
 
+  const clearLevelUp = useCallback(() => {
+    setState((prev) => ({ ...prev, showLevelUp: false }));
+  }, []);
+
   const startNewJourney = useCallback(() => {
+    usedKeys.current.clear();
     const dest = getRandomDestination();
     setState((prev) => ({
       score: prev.score,
@@ -170,11 +136,14 @@ export function useGameState() {
       totalDistance: TOTAL_DISTANCE,
       origin: ORIGIN,
       destination: dest,
-      question: generateQuestion(prev.level),
+      question: generateQuestion(prev.topic, prev.level, usedKeys.current),
       feedback: null,
       journeyComplete: false,
       totalCorrect: prev.totalCorrect,
       streak: 0,
+      correctSinceLevel: 0,
+      showLevelUp: false,
+      topic: prev.topic,
     }));
   }, []);
 
@@ -183,5 +152,5 @@ export function useGameState() {
     [state.distanceTraveled, state.totalDistance]
   );
 
-  return { ...state, progress, submitAnswer, clearFeedback, startNewJourney };
+  return { ...state, progress, submitAnswer, clearFeedback, clearLevelUp, startNewJourney };
 }
