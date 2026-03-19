@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef } from "react";
-import { Send, CheckCircle, XCircle } from "lucide-react";
+import { Send } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 
@@ -8,7 +8,7 @@ interface MathQuestionProps {
   onSubmit: (answer: number) => void;
   feedback: { type: "correct" | "wrong"; message: string } | null;
   onClearFeedback: () => void;
-  level: number;
+  currentLevel: number;
 }
 
 export function MathQuestion({
@@ -16,16 +16,15 @@ export function MathQuestion({
   onSubmit,
   feedback,
   onClearFeedback,
-  level,
+  currentLevel,
 }: MathQuestionProps) {
   const [value, setValue] = useState("");
   const inputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
-    if (feedback) {
-      const t = setTimeout(onClearFeedback, 1800);
-      return () => clearTimeout(t);
-    }
+    if (!feedback) return;
+    const timer = setTimeout(onClearFeedback, 1800);
+    return () => clearTimeout(timer);
   }, [feedback, onClearFeedback]);
 
   useEffect(() => {
@@ -35,9 +34,9 @@ export function MathQuestion({
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    const num = Number(value);
-    if (value.trim() === "" || isNaN(num)) return;
-    onSubmit(num);
+    const parsed = Number(value);
+    if (value.trim() === "" || isNaN(parsed)) return;
+    onSubmit(parsed);
     setValue("");
   };
 
@@ -45,7 +44,7 @@ export function MathQuestion({
     <div className="w-full space-y-4 animate-fade-in">
       <div className="text-center">
         <span className="text-xs font-mono-game text-muted-foreground uppercase tracking-widest">
-          Level {level}
+          Level {currentLevel}
         </span>
       </div>
 

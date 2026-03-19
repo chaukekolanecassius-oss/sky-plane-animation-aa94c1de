@@ -1,12 +1,12 @@
 import { Plane, MapPin, Trophy, Zap, ArrowLeft } from "lucide-react";
 
-interface HeaderProps {
+interface GameHeaderProps {
   score: number;
   level: number;
   streak: number;
   origin: string;
   destination: string;
-  distanceTraveled: number;
+  distanceTravelled: number;
   totalDistance: number;
   progress: number;
   topicLabel: string;
@@ -19,12 +19,12 @@ export function GameHeader({
   streak,
   origin,
   destination,
-  distanceTraveled,
+  distanceTravelled,
   totalDistance,
   progress,
   topicLabel,
   onBack,
-}: HeaderProps) {
+}: GameHeaderProps) {
   return (
     <div className="w-full space-y-4 animate-fade-in">
       <div className="flex items-center justify-between flex-wrap gap-3">
@@ -84,7 +84,7 @@ export function GameHeader({
       </div>
 
       <p className="text-xs text-muted-foreground text-center font-mono-game">
-        {distanceTraveled.toLocaleString()} / {totalDistance.toLocaleString()} km
+        {distanceTravelled.toLocaleString()} / {totalDistance.toLocaleString()} km
       </p>
     </div>
   );

@@ -10,7 +10,13 @@ import { LevelUpOverlay } from "@/components/LevelUpOverlay";
 import { TOPIC_LABELS } from "@/lib/education-levels";
 import type { Topic, EducationLevel } from "@/lib/education-levels";
 
-function GameScreen({ topic, educationLevel, onBack }: { topic: Topic; educationLevel: EducationLevel; onBack: () => void }) {
+interface GameScreenProps {
+  topic: Topic;
+  educationLevel: EducationLevel;
+  onBack: () => void;
+}
+
+function GameScreen({ topic, educationLevel, onBack }: GameScreenProps) {
   const game = useGameState(topic, educationLevel);
 
   return (
@@ -21,7 +27,7 @@ function GameScreen({ topic, educationLevel, onBack }: { topic: Topic; education
         streak={game.streak}
         origin={game.origin.name}
         destination={game.destination.name}
-        distanceTraveled={game.distanceTraveled}
+        distanceTravelled={game.distanceTraveled}
         totalDistance={game.totalDistance}
         progress={game.progress}
         topicLabel={TOPIC_LABELS[topic]}
@@ -29,10 +35,6 @@ function GameScreen({ topic, educationLevel, onBack }: { topic: Topic; education
       />
 
       <GameMap
-        originX={game.origin.x}
-        originY={game.origin.y}
-        destX={game.destination.x}
-        destY={game.destination.y}
         progress={game.progress}
         originName={game.origin.name}
         destName={game.destination.name}
@@ -47,11 +49,11 @@ function GameScreen({ topic, educationLevel, onBack }: { topic: Topic; education
         onSubmit={game.submitAnswer}
         feedback={game.feedback}
         onClearFeedback={game.clearFeedback}
-        level={game.level}
+        currentLevel={game.level}
       />
 
       {game.showLevelUp && (
-        <LevelUpOverlay level={game.level} onDone={game.clearLevelUp} />
+        <LevelUpOverlay level={game.level} onDismiss={game.clearLevelUp} />
       )}
 
       {game.journeyComplete && (
@@ -59,7 +61,7 @@ function GameScreen({ topic, educationLevel, onBack }: { topic: Topic; education
           destination={game.destination.name}
           score={game.score}
           totalCorrect={game.totalCorrect}
-          level={game.level}
+          currentLevel={game.level}
           onNewJourney={game.startNewJourney}
         />
       )}
@@ -67,7 +69,7 @@ function GameScreen({ topic, educationLevel, onBack }: { topic: Topic; education
   );
 }
 
-const Index = () => {
+export default function Index() {
   const [educationLevel, setEducationLevel] = useState<EducationLevel | null>(null);
   const [topic, setTopic] = useState<Topic | null>(null);
 
@@ -92,6 +94,4 @@ const Index = () => {
       onBack={() => setTopic(null)}
     />
   );
-};
-
-export default Index;
+}

@@ -1,17 +1,25 @@
 import { Plane, Trophy, RotateCcw, Sparkles, ArrowRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
-interface Props {
+interface DestinationReachedProps {
   destination: string;
   score: number;
   totalCorrect: number;
-  level: number;
+  currentLevel: number;
   onNewJourney: () => void;
 }
 
-export function DestinationReached({ destination, score, totalCorrect, level, onNewJourney }: Props) {
-  const nextLevel = Math.min(level + 1, 5);
-  const isMaxLevel = level >= 5;
+const MAX_LEVEL = 5;
+
+export function DestinationReached({
+  destination,
+  score,
+  totalCorrect,
+  currentLevel,
+  onNewJourney,
+}: DestinationReachedProps) {
+  const nextLevel = Math.min(currentLevel + 1, MAX_LEVEL);
+  const isMaxLevel = currentLevel >= MAX_LEVEL;
 
   return (
     <div className="fixed inset-0 flex items-center justify-center bg-background/80 backdrop-blur-md animate-fade-in" style={{ zIndex: 9999 }}>
@@ -55,11 +63,7 @@ export function DestinationReached({ destination, score, totalCorrect, level, on
           </div>
         )}
 
-        <Button
-          onClick={onNewJourney}
-          size="lg"
-          className="w-full glow-primary text-base"
-        >
+        <Button onClick={onNewJourney} size="lg" className="w-full glow-primary text-base">
           <RotateCcw className="w-4 h-4 mr-2" />
           {isMaxLevel ? "New Journey" : `Start Level ${nextLevel} Journey`}
         </Button>

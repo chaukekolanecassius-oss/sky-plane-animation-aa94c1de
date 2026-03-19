@@ -1,21 +1,21 @@
 import { Zap } from "lucide-react";
 import { useEffect, useState } from "react";
 
-interface Props {
+interface LevelUpOverlayProps {
   level: number;
-  onDone: () => void;
+  onDismiss: () => void;
 }
 
-export function LevelUpOverlay({ level, onDone }: Props) {
+export function LevelUpOverlay({ level, onDismiss }: LevelUpOverlayProps) {
   const [visible, setVisible] = useState(true);
 
   useEffect(() => {
-    const t = setTimeout(() => {
+    const timer = setTimeout(() => {
       setVisible(false);
-      onDone();
+      onDismiss();
     }, 2000);
-    return () => clearTimeout(t);
-  }, [onDone]);
+    return () => clearTimeout(timer);
+  }, [onDismiss]);
 
   if (!visible) return null;
 
