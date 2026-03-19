@@ -110,6 +110,8 @@ function GameScreen({ topic, educationLevel, onBack }: GameScreenProps) {
           destLat={game.destination.lat}
           destLng={game.destination.lng}
           tripHistory={tripHistory}
+          feedback={game.feedback}
+          level={game.level}
         />
 
         {/* Legend & stats overlay */}
