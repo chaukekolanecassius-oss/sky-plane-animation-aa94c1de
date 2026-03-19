@@ -1,11 +1,15 @@
+import { useState } from "react";
 import { useGameState } from "@/hooks/useGameState";
 import { GameHeader } from "@/components/GameHeader";
 import { GameMap } from "@/components/GameMap";
 import { MathQuestion } from "@/components/MathQuestion";
 import { DestinationReached } from "@/components/DestinationReached";
+import { TopicSelect } from "@/components/TopicSelect";
+import { LevelUpOverlay } from "@/components/LevelUpOverlay";
+import { TOPIC_LABELS, type Topic } from "@/lib/questions";
 
-const Index = () => {
-  const game = useGameState();
+function GameScreen({ topic, onBack }: { topic: Topic; onBack: () => void }) {
+  const game = useGameState(topic);
 
   return (
     <div className="min-h-screen flex flex-col items-center px-4 py-6 md:py-10 max-w-3xl mx-auto gap-5">
@@ -18,6 +22,8 @@ const Index = () => {
         distanceTraveled={game.distanceTraveled}
         totalDistance={game.totalDistance}
         progress={game.progress}
+        topicLabel={TOPIC_LABELS[topic]}
+        onBack={onBack}
       />
 
       <GameMap
@@ -38,6 +44,10 @@ const Index = () => {
         level={game.level}
       />
 
+      {game.showLevelUp && (
+        <LevelUpOverlay level={game.level} onDone={game.clearLevelUp} />
+      )}
+
       {game.journeyComplete && (
         <DestinationReached
           destination={game.destination.name}
@@ -48,6 +58,16 @@ const Index = () => {
       )}
     </div>
   );
+}
+
+const Index = () => {
+  const [topic, setTopic] = useState<Topic | null>(null);
+
+  if (!topic) {
+    return <TopicSelect onSelect={setTopic} />;
+  }
+
+  return <GameScreen topic={topic} onBack={() => setTopic(null)} />;
 };
 
 export default Index;

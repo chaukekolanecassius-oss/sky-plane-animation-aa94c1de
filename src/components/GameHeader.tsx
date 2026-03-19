@@ -1,4 +1,4 @@
-import { Plane, MapPin, Trophy, Zap } from "lucide-react";
+import { Plane, MapPin, Trophy, Zap, ArrowLeft } from "lucide-react";
 
 interface HeaderProps {
   score: number;
@@ -9,6 +9,8 @@ interface HeaderProps {
   distanceTraveled: number;
   totalDistance: number;
   progress: number;
+  topicLabel: string;
+  onBack: () => void;
 }
 
 export function GameHeader({
@@ -20,11 +22,16 @@ export function GameHeader({
   distanceTraveled,
   totalDistance,
   progress,
+  topicLabel,
+  onBack,
 }: HeaderProps) {
   return (
     <div className="w-full space-y-4 animate-fade-in">
       <div className="flex items-center justify-between flex-wrap gap-3">
         <div className="flex items-center gap-2">
+          <button onClick={onBack} className="text-muted-foreground hover:text-foreground transition-colors">
+            <ArrowLeft className="w-5 h-5" />
+          </button>
           <Plane className="w-6 h-6 text-accent" />
           <h1 className="text-2xl md:text-3xl font-bold font-display text-glow-accent">
             Math Journey
@@ -47,6 +54,12 @@ export function GameHeader({
             </div>
           )}
         </div>
+      </div>
+
+      <div className="text-center">
+        <span className="text-xs font-mono-game text-muted-foreground uppercase tracking-widest">
+          {topicLabel}
+        </span>
       </div>
 
       <div className="flex items-center gap-2 text-sm">

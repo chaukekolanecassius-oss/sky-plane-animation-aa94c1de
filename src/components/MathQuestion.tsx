@@ -11,12 +11,6 @@ interface MathQuestionProps {
   level: number;
 }
 
-const LEVEL_LABELS: Record<number, string> = {
-  1: "Addition & Subtraction",
-  2: "Multiplication",
-  3: "Advanced",
-};
-
 export function MathQuestion({
   questionText,
   onSubmit,
@@ -51,15 +45,14 @@ export function MathQuestion({
     <div className="w-full space-y-4 animate-fade-in">
       <div className="text-center">
         <span className="text-xs font-mono-game text-muted-foreground uppercase tracking-widest">
-          {LEVEL_LABELS[level] ?? `Level ${level}`}
+          Level {level}
         </span>
       </div>
 
       <div className="glass rounded-2xl p-6 md:p-8 text-center relative overflow-hidden">
-        {/* Feedback overlay */}
         {feedback && (
           <div
-            className={`absolute inset-0 flex items-center justify-center z-10 animate-success-pop ${
+            className={`absolute inset-0 flex items-center justify-center z-10 ${
               feedback.type === "correct"
                 ? "bg-success/10"
                 : "bg-destructive/10"
@@ -94,6 +87,7 @@ export function MathQuestion({
         <Input
           ref={inputRef}
           type="number"
+          step="any"
           value={value}
           onChange={(e) => setValue(e.target.value)}
           placeholder="Your answer..."
