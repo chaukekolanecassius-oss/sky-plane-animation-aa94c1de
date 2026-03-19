@@ -215,7 +215,7 @@ function generateTrigonometry(level: number): MathQuestion {
     case 4: {
       const e = validEntries[randInt(0, validEntries.length - 1)];
       const m = randInt(2, 4);
-      answer = round2(m * e.sin);
+      answer = round3(m * e.sin);
       text = `${m} × sin(${e.angle}°)`;
       break;
     }
