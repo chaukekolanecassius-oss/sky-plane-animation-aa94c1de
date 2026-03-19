@@ -295,9 +295,8 @@ function generateProbability(level: number): MathQuestion {
       break;
     }
     default: {
-      const p1 = round2(randInt(2, 6) / 10), p2 = round2(randInt(2, 6) / 10);
-      answer = round2(p1 + p2 - p1 * p2);
-      text = `P(A) = ${p1}, P(B) = ${p2}, P(A or B) if independent`;
+      const p1 = round3(randInt(2, 6) / 10), p2 = round3(randInt(2, 6) / 10);
+      answer = round3(p1 + p2 - p1 * p2);
     }
   }
   return { text: text!, answer: answer!, topic: "probability", level };
