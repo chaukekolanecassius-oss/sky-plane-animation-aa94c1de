@@ -17,14 +17,14 @@ interface MapProps {
 }
 
 const PLANE_ICON = L.divIcon({
-  html: `<div style="position:relative;width:40px;height:40px;">
-    <div style="width:6px;height:6px;background:red;border-radius:50%;position:absolute;top:0;left:16px;z-index:10;animation:blink 800ms ease-in-out infinite alternate;"></div>
-    <img src="https://images.vexels.com/media/users/3/145795/isolated/preview/05cd33059a006bf49006097af4ccba98-plane-in-flight-by-vexels.png" style="width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 0 6px hsl(200,90%,55%));" />
+  html: `<div style="position:relative;width:64px;height:64px;">
+    <div style="width:8px;height:8px;background:red;border-radius:50%;position:absolute;top:2px;left:26px;z-index:10;animation:blink 800ms ease-in-out infinite alternate;"></div>
+    <img src="https://images.vexels.com/media/users/3/145795/isolated/preview/05cd33059a006bf49006097af4ccba98-plane-in-flight-by-vexels.png" style="width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 0 8px hsl(200,90%,55%));" />
   </div>
   <style>@keyframes blink{0%{opacity:0}100%{opacity:1}}</style>`,
   className: "",
-  iconSize: [40, 40],
-  iconAnchor: [20, 20],
+  iconSize: [64, 64],
+  iconAnchor: [32, 32],
 });
 
 function interpolate(
@@ -195,8 +195,12 @@ export function GameMap({
 
     const el = planeRef.current.getElement();
     if (el) {
-      el.style.transform += ` rotate(${90 - pos.angle}deg)`;
-      el.style.transition = "all 0.7s ease-out";
+      // The plane image points right (east). atan2 gives 0° for north, 90° for east.
+      // So we rotate by (90 - angle) to align the nose toward the destination.
+      const rotation = 90 - pos.angle;
+      el.style.transformOrigin = "center center";
+      el.style.transform = `translate3d(${-32}px, ${-32}px, 0) rotate(${rotation}deg)`;
+      el.style.transition = "transform 0.7s ease-out";
     }
 
     // Update progress polyline
