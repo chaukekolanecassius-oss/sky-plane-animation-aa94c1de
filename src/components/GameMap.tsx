@@ -2,6 +2,8 @@ import { useEffect, useRef, useMemo } from "react";
 import L from "leaflet";
 import "leaflet/dist/leaflet.css";
 
+import type { TripRecord } from "@/lib/trip-history";
+
 interface GameMapProps {
   progress: number;
   originName: string;
@@ -10,6 +12,7 @@ interface GameMapProps {
   originLng: number;
   destLat: number;
   destLng: number;
+  tripHistory?: TripRecord[];
 }
 
 const PLANE_SIZE = 128;
@@ -89,6 +92,7 @@ export function GameMap({
   originLng,
   destLat,
   destLng,
+  tripHistory = [],
 }: GameMapProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const mapRef = useRef<L.Map | null>(null);
@@ -100,6 +104,7 @@ export function GameMap({
   const nextPointMarker = useRef<L.Marker | null>(null);
   const animFrameRef = useRef<number | null>(null);
   const currentPos = useRef<{ lat: number; lng: number; angle: number } | null>(null);
+  const historyLines = useRef<L.Polyline[]>([]);
 
   const start = useMemo(() => L.latLng(originLat, originLng), [originLat, originLng]);
   const end = useMemo(() => L.latLng(destLat, destLng), [destLat, destLng]);
@@ -129,6 +134,37 @@ export function GameMap({
     };
   }, []);
 
+  // Draw previous trip history as red lines
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!map) return;
+
+    historyLines.current.forEach((l) => l.remove());
+    historyLines.current = [];
+
+    tripHistory.forEach((trip) => {
+      const path = trip.path.map(([lat, lng]) => L.latLng(lat, lng));
+      const line = L.polyline(path, {
+        color: "hsl(0, 70%, 55%)",
+        weight: 3,
+        opacity: 0,
+        dashArray: "5 10",
+      }).addTo(map);
+
+      // Fade-in animation
+      let opacity = 0;
+      const fadeIn = () => {
+        opacity = Math.min(opacity + 0.05, 0.7);
+        line.setStyle({ opacity });
+        if (opacity < 0.7) requestAnimationFrame(fadeIn);
+      };
+      requestAnimationFrame(fadeIn);
+
+      historyLines.current.push(line);
+    });
+  }, [tripHistory, start, end]);
+
+  // Set up current route
   useEffect(() => {
     const map = mapRef.current;
     if (!map) return;
@@ -145,16 +181,16 @@ export function GameMap({
     flightCurve.current = curve;
 
     routeLine.current = L.polyline(curve, {
-      color: "hsl(230, 40%, 45%)",
+      color: "hsl(210, 70%, 55%)",
       weight: 2,
       dashArray: "6 5",
       opacity: 0.4,
     }).addTo(map);
 
     progressLine.current = L.polyline([], {
-      color: "hsl(175, 55%, 50%)",
+      color: "hsl(210, 80%, 60%)",
       weight: 3,
-      opacity: 0.8,
+      opacity: 0.9,
     }).addTo(map);
 
     const originMarker = L.circleMarker(start, {
