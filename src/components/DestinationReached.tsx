@@ -1,4 +1,4 @@
-import { Plane, Trophy, RotateCcw, Sparkles, ArrowRight } from "lucide-react";
+import { Plane, Trophy, RotateCcw, ArrowRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
 interface DestinationReachedProps {
@@ -22,27 +22,27 @@ export function DestinationReached({
   const isMaxLevel = currentLevel >= MAX_LEVEL;
 
   return (
-    <div className="fixed inset-0 flex items-center justify-center bg-background/80 backdrop-blur-md animate-fade-in" style={{ zIndex: 9999 }}>
-      <div className="glass rounded-3xl p-8 md:p-12 max-w-md w-full mx-4 text-center space-y-6 animate-scale-in">
-        <div className="relative inline-flex items-center justify-center">
-          <div className="w-20 h-20 rounded-full bg-success/20 flex items-center justify-center glow-success">
-            <Plane className="w-10 h-10 text-success" />
-          </div>
-          <Sparkles className="absolute -top-2 -right-2 w-6 h-6 text-gold animate-pulse-glow" />
+    <div
+      className="fixed inset-0 flex items-center justify-center bg-background/80 backdrop-blur-md animate-fade-in"
+      style={{ zIndex: 9999 }}
+    >
+      <div className="surface-elevated rounded-2xl p-8 md:p-10 max-w-sm w-full mx-4 text-center space-y-6 animate-scale-in">
+        <div className="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-success/15">
+          <Plane className="w-8 h-8 text-success" />
         </div>
 
-        <div>
-          <h2 className="text-2xl md:text-3xl font-bold text-foreground">
-            Destination Reached!
+        <div className="space-y-1">
+          <h2 className="text-2xl font-bold tracking-tight">
+            Destination Reached
           </h2>
-          <p className="text-muted-foreground mt-1">
-            You've arrived in <span className="text-accent font-semibold">{destination}</span>
+          <p className="text-muted-foreground">
+            You arrived in <span className="text-accent font-semibold">{destination}</span>
           </p>
         </div>
 
-        <div className="flex justify-center gap-6">
+        <div className="flex justify-center gap-8">
           <div className="text-center">
-            <div className="flex items-center gap-1 text-gold">
+            <div className="flex items-center justify-center gap-1.5 text-gold">
               <Trophy className="w-4 h-4" />
               <span className="text-xl font-bold font-mono-game">{score}</span>
             </div>
@@ -55,15 +55,15 @@ export function DestinationReached({
         </div>
 
         {!isMaxLevel && (
-          <div className="glass rounded-xl p-3">
-            <p className="text-sm font-mono-game text-accent">
-              <ArrowRight className="w-4 h-4 inline mr-1" />
-              Moving to Level {nextLevel} — harder questions ahead!
+          <div className="surface rounded-xl p-3">
+            <p className="text-sm font-medium text-accent flex items-center justify-center gap-1.5">
+              <ArrowRight className="w-3.5 h-3.5" />
+              Level {nextLevel} — harder questions ahead
             </p>
           </div>
         )}
 
-        <Button onClick={onNewJourney} size="lg" className="w-full glow-primary text-base">
+        <Button onClick={onNewJourney} size="lg" className="w-full rounded-xl text-sm font-semibold">
           <RotateCcw className="w-4 h-4 mr-2" />
           {isMaxLevel ? "New Journey" : `Start Level ${nextLevel} Journey`}
         </Button>

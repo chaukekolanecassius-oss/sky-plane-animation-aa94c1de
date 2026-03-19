@@ -27,65 +27,69 @@ export function GameHeader({
 }: GameHeaderProps) {
   return (
     <div className="w-full space-y-4 animate-fade-in">
-      <div className="flex items-center justify-between flex-wrap gap-3">
-        <div className="flex items-center gap-2">
-          <button onClick={onBack} className="text-muted-foreground hover:text-foreground transition-colors">
-            <ArrowLeft className="w-5 h-5" />
+      {/* Top bar */}
+      <div className="flex items-center justify-between">
+        <div className="flex items-center gap-3">
+          <button
+            onClick={onBack}
+            className="w-8 h-8 rounded-lg bg-secondary flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-secondary/80 transition-colors"
+          >
+            <ArrowLeft className="w-4 h-4" />
           </button>
-          <Plane className="w-6 h-6 text-accent" />
-          <h1 className="text-2xl md:text-3xl font-bold font-display text-glow-accent">
-            Math Journey
-          </h1>
+          <div className="flex items-center gap-2">
+            <Plane className="w-5 h-5 text-primary" />
+            <h1 className="text-lg font-bold tracking-tight">Math Journey</h1>
+          </div>
         </div>
 
-        <div className="flex items-center gap-4 text-sm font-mono-game">
-          <div className="flex items-center gap-1.5 glass rounded-lg px-3 py-1.5">
-            <Trophy className="w-4 h-4 text-gold" />
-            <span className="text-foreground">{score}</span>
+        <div className="flex items-center gap-2">
+          <div className="badge-pill flex items-center gap-1.5">
+            <Trophy className="w-3.5 h-3.5 text-gold" />
+            <span>{score}</span>
           </div>
-          <div className="flex items-center gap-1.5 glass rounded-lg px-3 py-1.5">
-            <span className="text-muted-foreground">LVL</span>
-            <span className="text-primary font-semibold">{level}</span>
+          <div className="badge-pill">
+            LVL <span className="text-primary font-semibold">{level}</span>
           </div>
           {streak > 1 && (
-            <div className="flex items-center gap-1.5 glass rounded-lg px-3 py-1.5 animate-scale-in">
-              <Zap className="w-4 h-4 text-gold" />
+            <div className="badge-pill flex items-center gap-1 animate-scale-in border-gold/30">
+              <Zap className="w-3.5 h-3.5 text-gold" />
               <span className="text-gold font-semibold">{streak}×</span>
             </div>
           )}
         </div>
       </div>
 
+      {/* Topic label */}
       <div className="text-center">
-        <span className="text-xs font-mono-game text-muted-foreground uppercase tracking-widest">
+        <span className="text-xs font-mono-game text-muted-foreground uppercase tracking-[0.15em]">
           {topicLabel}
         </span>
       </div>
 
-      <div className="flex items-center gap-2 text-sm">
-        <div className="flex items-center gap-1">
-          <MapPin className="w-3.5 h-3.5 text-success" />
-          <span className="text-secondary-foreground">{origin}</span>
-        </div>
-        <div className="flex-1 mx-2">
-          <div className="h-2.5 rounded-full bg-secondary overflow-hidden">
-            <div
-              className="h-full rounded-full bg-gradient-to-r from-primary to-accent transition-all duration-700 ease-out relative"
-              style={{ width: `${progress}%` }}
-            >
-              <div className="absolute inset-0 rounded-full animate-pulse-glow bg-accent/30" />
-            </div>
+      {/* Progress bar */}
+      <div className="surface rounded-xl p-3 space-y-2">
+        <div className="flex items-center justify-between text-xs font-medium">
+          <div className="flex items-center gap-1.5">
+            <div className="w-2 h-2 rounded-full bg-success" />
+            <span className="text-secondary-foreground">{origin}</span>
+          </div>
+          <div className="flex items-center gap-1.5">
+            <span className="text-secondary-foreground">{destination}</span>
+            <div className="w-2 h-2 rounded-full bg-destructive" />
           </div>
         </div>
-        <div className="flex items-center gap-1">
-          <MapPin className="w-3.5 h-3.5 text-destructive" />
-          <span className="text-secondary-foreground">{destination}</span>
-        </div>
-      </div>
 
-      <p className="text-xs text-muted-foreground text-center font-mono-game">
-        {distanceTravelled.toLocaleString()} / {totalDistance.toLocaleString()} km
-      </p>
+        <div className="h-2 rounded-full bg-secondary overflow-hidden">
+          <div
+            className="h-full rounded-full bg-gradient-to-r from-primary to-accent transition-all duration-700 ease-out relative"
+            style={{ width: `${Math.max(progress, 2)}%` }}
+          />
+        </div>
+
+        <p className="text-[11px] text-muted-foreground text-center font-mono-game tabular-nums">
+          {distanceTravelled.toLocaleString()} / {totalDistance.toLocaleString()} km
+        </p>
+      </div>
     </div>
   );
 }
