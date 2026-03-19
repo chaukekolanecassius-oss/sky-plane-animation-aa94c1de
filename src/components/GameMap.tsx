@@ -35,7 +35,7 @@ function interpolate(
   if (t >= 1) {
     const last = points[points.length - 1];
     const prev = points[points.length - 2];
-    const angle = (Math.atan2(last.lng - prev.lng, last.lat - prev.lat) * 180) / Math.PI;
+    const angle = (Math.atan2(last.lat - prev.lat, last.lng - prev.lng) * 180) / Math.PI;
     return { lat: last.lat, lng: last.lng, angle };
   }
 
