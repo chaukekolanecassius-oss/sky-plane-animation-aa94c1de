@@ -105,7 +105,7 @@ export function useGameState(topic: Topic, educationLevel: EducationLevel) {
         let newLevel = prev.level;
         let showLevelUp = false;
 
-        if (newCorrectSince >= LEVEL_UP_EVERY && prev.level < MAX_LEVEL) {
+        if (newCorrectSince >= questionsForLevel(prev.level) && prev.level < MAX_LEVEL) {
           newLevel = prev.level + 1;
           showLevelUp = true;
         }
