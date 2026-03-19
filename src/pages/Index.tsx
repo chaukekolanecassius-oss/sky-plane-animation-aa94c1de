@@ -1,6 +1,6 @@
-import { useState, useCallback, useEffect } from "react";
+import { useState, useCallback, useEffect, useMemo } from "react";
 import { JourneyStartOverlay } from "@/components/JourneyStartOverlay";
-import { useGameState } from "@/hooks/useGameState";
+import { useGameState, COUNTRIES } from "@/hooks/useGameState";
 import { GameHeader } from "@/components/GameHeader";
 import { GameMap } from "@/components/GameMap";
 import { MathQuestion } from "@/components/MathQuestion";
@@ -8,9 +8,10 @@ import { DestinationReached } from "@/components/DestinationReached";
 import { TopicSelect } from "@/components/TopicSelect";
 import { LevelSelect } from "@/components/LevelSelect";
 import { LevelUpOverlay } from "@/components/LevelUpOverlay";
+import { AllCountriesComplete } from "@/components/AllCountriesComplete";
 import { TOPIC_LABELS } from "@/lib/education-levels";
 import { loadTripHistory, saveTripToHistory, clearTripHistory, type TripRecord } from "@/lib/trip-history";
-import { Trash2 } from "lucide-react";
+import { Trash2, MapPin } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import type { Topic, EducationLevel } from "@/lib/education-levels";
 
