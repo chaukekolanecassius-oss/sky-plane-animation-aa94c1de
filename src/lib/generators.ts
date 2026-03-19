@@ -395,7 +395,7 @@ function generateAdvancedCalculus(level: number): MathQuestion {
     }
     case 2: {
       const a = randInt(1, 3), b = randInt(1, 5), upper = randInt(1, 3);
-      answer = round2((a * Math.pow(upper, 4)) / 4 + (b * Math.pow(upper, 2)) / 2);
+      answer = round3((a * Math.pow(upper, 4)) / 4 + (b * Math.pow(upper, 2)) / 2);
       text = `∫(0 to ${upper}) (${a}x³ + ${b}x) dx`;
       break;
     }
