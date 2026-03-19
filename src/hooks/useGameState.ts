@@ -5,6 +5,8 @@ interface Country {
   name: string;
   x: number;
   y: number;
+  lat: number;
+  lng: number;
 }
 
 interface GameState {
@@ -25,21 +27,21 @@ interface GameState {
 }
 
 const COUNTRIES: Country[] = [
-  { name: "South Africa", x: 55, y: 82 },
-  { name: "Egypt", x: 57, y: 38 },
-  { name: "France", x: 47, y: 30 },
-  { name: "Japan", x: 87, y: 38 },
-  { name: "Brazil", x: 28, y: 68 },
-  { name: "India", x: 72, y: 42 },
-  { name: "Australia", x: 85, y: 75 },
-  { name: "Canada", x: 22, y: 22 },
-  { name: "Kenya", x: 60, y: 58 },
-  { name: "Germany", x: 49, y: 28 },
-  { name: "Mexico", x: 17, y: 42 },
-  { name: "Thailand", x: 78, y: 48 },
+  { name: "South Africa", x: 55, y: 82, lat: -30.56, lng: 22.94 },
+  { name: "Egypt", x: 57, y: 38, lat: 26.82, lng: 30.80 },
+  { name: "France", x: 47, y: 30, lat: 46.60, lng: 1.89 },
+  { name: "Japan", x: 87, y: 38, lat: 36.20, lng: 138.25 },
+  { name: "Brazil", x: 28, y: 68, lat: -14.24, lng: -51.93 },
+  { name: "India", x: 72, y: 42, lat: 20.59, lng: 78.96 },
+  { name: "Australia", x: 85, y: 75, lat: -25.27, lng: 133.78 },
+  { name: "Canada", x: 22, y: 22, lat: 56.13, lng: -106.35 },
+  { name: "Kenya", x: 60, y: 58, lat: -0.02, lng: 37.91 },
+  { name: "Germany", x: 49, y: 28, lat: 51.17, lng: 10.45 },
+  { name: "Mexico", x: 17, y: 42, lat: 23.63, lng: -102.55 },
+  { name: "Thailand", x: 78, y: 48, lat: 15.87, lng: 100.99 },
 ];
 
-const ORIGIN: Country = { name: "South Africa", x: 55, y: 82 };
+const ORIGIN: Country = { name: "South Africa", x: 55, y: 82, lat: -30.56, lng: 22.94 };
 const TOTAL_DISTANCE = 5000;
 const LEVEL_UP_EVERY = 4;
 const MAX_LEVEL = 5;
