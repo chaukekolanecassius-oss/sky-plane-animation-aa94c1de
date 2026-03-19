@@ -47,6 +47,7 @@ function GameScreen({ topic, educationLevel, onBack }: GameScreenProps) {
   useEffect(() => {
     if (!game.journeyComplete) {
       setSavedThisJourney(false);
+      setShowStartOverlay(true);
     }
   }, [game.journeyComplete]);
 
