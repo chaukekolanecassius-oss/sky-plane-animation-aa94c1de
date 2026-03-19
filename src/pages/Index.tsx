@@ -85,7 +85,8 @@ function GameScreen({ topic, educationLevel, onBack }: GameScreenProps) {
   }, []);
 
   return (
-    <div className="min-h-screen flex flex-col items-center px-4 py-6 md:py-10 max-w-5xl mx-auto gap-5">
+    <div className="min-h-screen flex flex-col items-center px-4 py-6 md:py-10 max-w-5xl mx-auto gap-5 relative">
+      <FloatingClouds />
       <GameHeader
         score={game.score}
         level={game.level}
