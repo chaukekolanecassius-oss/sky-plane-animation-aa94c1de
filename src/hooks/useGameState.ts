@@ -140,7 +140,7 @@ export function useGameState(topic: Topic) {
       totalDistance: TOTAL_DISTANCE,
       origin: ORIGIN,
       destination: dest,
-      question: generateQuestion(prev.topic, prev.level, usedKeys.current),
+      question: generateQuestion(prev.topic, nextLevel, usedKeys.current),
       feedback: null,
       journeyComplete: false,
       totalCorrect: prev.totalCorrect,
@@ -148,7 +148,8 @@ export function useGameState(topic: Topic) {
       correctSinceLevel: 0,
       showLevelUp: false,
       topic: prev.topic,
-    }));
+    };
+    });
   }, []);
 
   const progress = useMemo(
