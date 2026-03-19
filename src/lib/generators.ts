@@ -7,8 +7,8 @@ export interface MathQuestion {
   level: number;
 }
 
-function round2(n: number): number {
-  return Math.round(n * 100) / 100;
+function round3(n: number): number {
+  return Math.round(n * 1000) / 1000;
 }
 
 function randInt(min: number, max: number): number {
