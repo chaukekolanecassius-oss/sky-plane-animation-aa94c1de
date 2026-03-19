@@ -14,7 +14,7 @@ function GameScreen({ topic, educationLevel, onBack }: { topic: Topic; education
   const game = useGameState(topic, educationLevel);
 
   return (
-    <div className="min-h-screen flex flex-col items-center px-4 py-6 md:py-10 max-w-3xl mx-auto gap-5">
+    <div className="min-h-screen flex flex-col items-center px-4 py-6 md:py-10 max-w-5xl mx-auto gap-5">
       <GameHeader
         score={game.score}
         level={game.level}
