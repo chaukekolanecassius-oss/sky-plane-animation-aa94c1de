@@ -68,6 +68,7 @@ export function TopicSelect({ educationLevel, onSelect, onBack }: Props) {
           </button>
         ))}
       </div>
+      </div>
     </div>
   );
 }

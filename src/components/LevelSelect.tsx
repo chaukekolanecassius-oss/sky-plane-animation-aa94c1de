@@ -54,6 +54,7 @@ export function LevelSelect({ onSelect }: Props) {
           ))}
         </div>
       </div>
+      </div>
     </div>
   );
 }
