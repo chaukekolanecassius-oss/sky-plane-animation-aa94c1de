@@ -364,7 +364,7 @@ function generateCalculus(level: number): MathQuestion {
     case 3: {
       // definite integral of ax from 0 to b
       const a = randInt(1, 5), b = randInt(1, 5);
-      answer = round2((a * b * b) / 2);
+      answer = round3((a * b * b) / 2);
       text = `∫(0 to ${b}) ${a}x dx`;
       break;
     }
