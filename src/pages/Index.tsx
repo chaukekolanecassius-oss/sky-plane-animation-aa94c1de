@@ -24,6 +24,7 @@ function GameScreen({ topic, educationLevel, onBack }: GameScreenProps) {
   const game = useGameState(topic, educationLevel);
   const [tripHistory, setTripHistory] = useState<TripRecord[]>(loadTripHistory);
   const [savedThisJourney, setSavedThisJourney] = useState(false);
+  const [showStartOverlay, setShowStartOverlay] = useState(true);
 
   // Save trip when journey completes
   useEffect(() => {
