@@ -14,51 +14,76 @@ const LEVEL_CONFIG: { level: EducationLevel; icon: React.ReactNode; accent: stri
   { level: "university", icon: <GraduationCap className="w-7 h-7" />, accent: "bg-accent/15 text-accent" },
 ];
 
-const TITLE = "Math Journey";
+const PHRASES = [
+  "Math Journey",
+  "Solve & Fly",
+  "Think Big",
+  "Numbers Rule",
+  "Brain Power",
+  "Level Up",
+  "Go Global",
+  "Math Hero",
+  "Explore More",
+  "Stay Curious",
+  "Be Brilliant",
+  "Keep Going",
+];
+
 const COLORS = [
-  "hsl(262, 70%, 58%)",  // purple (primary)
-  "hsl(170, 70%, 46%)",  // teal (accent)
-  "hsl(42, 90%, 55%)",   // gold
-  "hsl(152, 60%, 40%)",  // green (success)
-  "hsl(0, 65%, 52%)",    // red
   "hsl(262, 70%, 58%)",
   "hsl(170, 70%, 46%)",
   "hsl(42, 90%, 55%)",
   "hsl(152, 60%, 40%)",
-  "hsl(262, 70%, 58%)",
-  "hsl(170, 70%, 46%)",
-  "hsl(42, 90%, 55%)",
+  "hsl(0, 65%, 52%)",
+  "hsl(200, 70%, 55%)",
 ];
 
 function TypewriterTitle() {
+  const [phraseIndex, setPhraseIndex] = useState(0);
   const [visibleCount, setVisibleCount] = useState(0);
+  const [isDeleting, setIsDeleting] = useState(false);
+  const phrase = PHRASES[phraseIndex];
 
   useEffect(() => {
-    if (visibleCount < TITLE.length) {
-      const timer = setTimeout(() => setVisibleCount((c) => c + 1), 100);
+    const speed = isDeleting ? 50 : 100;
+
+    if (!isDeleting && visibleCount < phrase.length) {
+      const timer = setTimeout(() => setVisibleCount((c) => c + 1), speed);
       return () => clearTimeout(timer);
     }
-  }, [visibleCount]);
+
+    if (!isDeleting && visibleCount === phrase.length) {
+      const pause = setTimeout(() => setIsDeleting(true), 1800);
+      return () => clearTimeout(pause);
+    }
+
+    if (isDeleting && visibleCount > 0) {
+      const timer = setTimeout(() => setVisibleCount((c) => c - 1), speed);
+      return () => clearTimeout(timer);
+    }
+
+    if (isDeleting && visibleCount === 0) {
+      setIsDeleting(false);
+      setPhraseIndex((i) => (i + 1) % PHRASES.length);
+    }
+  }, [visibleCount, isDeleting, phrase.length]);
 
   return (
-    <h1 className="text-4xl md:text-5xl font-extrabold tracking-tight">
-      {TITLE.split("").map((char, i) => (
+    <h1 className="text-4xl md:text-5xl font-extrabold tracking-tight min-h-[1.2em]">
+      {phrase.split("").map((char, i) => (
         <span
-          key={i}
+          key={`${phraseIndex}-${i}`}
           style={{
             color: i < visibleCount ? COLORS[i % COLORS.length] : "transparent",
-            transition: "color 0.2s ease",
+            transition: "color 0.15s ease",
           }}
         >
           {char}
         </span>
       ))}
       <span
-        className="inline-block w-[3px] h-[1em] ml-1 align-middle"
-        style={{
-          backgroundColor: visibleCount < TITLE.length ? "white" : "transparent",
-          animation: visibleCount < TITLE.length ? "pulse-soft 0.8s ease-in-out infinite" : "none",
-        }}
+        className="inline-block w-[3px] h-[1em] ml-1 align-middle bg-white"
+        style={{ animation: "pulse-soft 0.8s ease-in-out infinite" }}
       />
     </h1>
   );
