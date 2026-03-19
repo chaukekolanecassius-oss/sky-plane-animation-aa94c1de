@@ -17,14 +17,14 @@ interface MapProps {
 }
 
 const PLANE_ICON = L.divIcon({
-  html: `<div style="position:relative;width:64px;height:64px;display:flex;align-items:center;justify-content:center;transform-origin:center center;">
-    <div style="width:8px;height:8px;background:red;border-radius:50%;position:absolute;top:6px;left:29px;z-index:10;animation:blink 800ms ease-in-out infinite alternate;"></div>
-    <img src="https://images.vexels.com/media/users/3/145795/isolated/preview/05cd33059a006bf49006097af4ccba98-plane-in-flight-by-vexels.png" style="width:56px;height:56px;display:block;object-fit:contain;transform:translateY(-1px);filter:drop-shadow(0 0 8px hsl(200,90%,55%));" />
+  html: `<div style="position:relative;width:96px;height:96px;display:flex;align-items:center;justify-content:center;transform-origin:center center;">
+    <div style="width:10px;height:10px;background:red;border-radius:50%;position:absolute;top:8px;left:44px;z-index:10;animation:blink 800ms ease-in-out infinite alternate;"></div>
+    <img src="https://images.vexels.com/media/users/3/145795/isolated/preview/05cd33059a006bf49006097af4ccba98-plane-in-flight-by-vexels.png" style="width:80px;height:80px;display:block;object-fit:contain;transform:translateY(-1px);filter:drop-shadow(0 0 12px hsl(200,90%,55%));" />
   </div>
   <style>@keyframes blink{0%{opacity:0}100%{opacity:1}}</style>`,
   className: "",
-  iconSize: [64, 64],
-  iconAnchor: [32, 32],
+  iconSize: [96, 96],
+  iconAnchor: [48, 48],
 });
 
 function interpolate(

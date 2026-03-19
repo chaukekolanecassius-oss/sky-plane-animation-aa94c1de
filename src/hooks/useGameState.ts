@@ -44,14 +44,13 @@ const COUNTRIES: Country[] = [
   { name: "Thailand", x: 78, y: 48, lat: 15.87, lng: 100.99 },
 ];
 
-const ORIGIN: Country = { name: "South Africa", x: 55, y: 82, lat: -30.56, lng: 22.94 };
 const TOTAL_DISTANCE = 5000;
 const LEVEL_UP_EVERY = 4;
 const MAX_LEVEL = 5;
 
-function getRandomDestination(): Country {
-  const destinations = COUNTRIES.filter((c) => c.name !== ORIGIN.name);
-  return destinations[Math.floor(Math.random() * destinations.length)];
+function getRandomPair(): { origin: Country; destination: Country } {
+  const shuffled = [...COUNTRIES].sort(() => Math.random() - 0.5);
+  return { origin: shuffled[0], destination: shuffled[1] };
 }
 
 export function useGameState(topic: Topic, educationLevel: EducationLevel) {
