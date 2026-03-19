@@ -134,6 +134,37 @@ export function GameMap({
     };
   }, []);
 
+  // Draw previous trip history as red lines
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!map) return;
+
+    historyLines.current.forEach((l) => l.remove());
+    historyLines.current = [];
+
+    tripHistory.forEach((trip) => {
+      const path = trip.path.map(([lat, lng]) => L.latLng(lat, lng));
+      const line = L.polyline(path, {
+        color: "hsl(0, 70%, 55%)",
+        weight: 3,
+        opacity: 0,
+        dashArray: "5 10",
+      }).addTo(map);
+
+      // Fade-in animation
+      let opacity = 0;
+      const fadeIn = () => {
+        opacity = Math.min(opacity + 0.05, 0.7);
+        line.setStyle({ opacity });
+        if (opacity < 0.7) requestAnimationFrame(fadeIn);
+      };
+      requestAnimationFrame(fadeIn);
+
+      historyLines.current.push(line);
+    });
+  }, [tripHistory, start, end]);
+
+  // Set up current route
   useEffect(() => {
     const map = mapRef.current;
     if (!map) return;
@@ -150,16 +181,16 @@ export function GameMap({
     flightCurve.current = curve;
 
     routeLine.current = L.polyline(curve, {
-      color: "hsl(230, 40%, 45%)",
+      color: "hsl(210, 70%, 55%)",
       weight: 2,
       dashArray: "6 5",
       opacity: 0.4,
     }).addTo(map);
 
     progressLine.current = L.polyline([], {
-      color: "hsl(175, 55%, 50%)",
+      color: "hsl(210, 80%, 60%)",
       weight: 3,
-      opacity: 0.8,
+      opacity: 0.9,
     }).addTo(map);
 
     const originMarker = L.circleMarker(start, {
