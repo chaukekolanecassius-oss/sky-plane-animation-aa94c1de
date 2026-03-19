@@ -97,6 +97,9 @@ export function GameMap({
   const progressLine = useRef<L.Polyline | null>(null);
   const flightCurve = useRef<L.LatLng[]>([]);
   const locationMarkers = useRef<L.Marker[]>([]);
+  const nextPointMarker = useRef<L.Marker | null>(null);
+  const animFrameRef = useRef<number | null>(null);
+  const currentPos = useRef<{ lat: number; lng: number; angle: number } | null>(null);
 
   const start = useMemo(() => L.latLng(originLat, originLng), [originLat, originLng]);
   const end = useMemo(() => L.latLng(destLat, destLng), [destLat, destLng]);
@@ -135,6 +138,8 @@ export function GameMap({
     routeLine.current?.remove();
     progressLine.current?.remove();
     planeMarker.current?.remove();
+    nextPointMarker.current?.remove();
+    currentPos.current = null;
 
     const curve = buildFlightCurve(start, end);
     flightCurve.current = curve;
@@ -181,24 +186,91 @@ export function GameMap({
     const curve = flightCurve.current;
     if (!curve.length || !planeMarker.current || !progressLine.current) return;
 
-    const t = progress / 100;
-    const position = interpolateAlongCurve(curve, t);
+    const targetT = progress / 100;
+    const prev = currentPos.current;
+    const target = interpolateAlongCurve(curve, targetT);
 
-    planeMarker.current.setLatLng([position.lat, position.lng]);
+    if (!prev) {
+      currentPos.current = target;
+      planeMarker.current.setLatLng([target.lat, target.lng]);
+      const curveIndex = Math.round(targetT * (curve.length - 1));
+      progressLine.current.setLatLngs(curve.slice(0, curveIndex + 1));
 
-    const el = planeMarker.current.getElement();
-    if (el) {
-      const inner = el.querySelector("div") as HTMLElement | null;
-      if (inner) {
-        inner.style.transformOrigin = "center center";
-        inner.style.transform = `rotate(${-position.angle}deg)`;
-        inner.style.transition = "transform 0.7s ease-out";
-      }
+      // Show next point marker ahead
+      updateNextPoint(curve, targetT);
+      return;
     }
 
-    const curveIndex = Math.round(t * (curve.length - 1));
-    progressLine.current.setLatLngs(curve.slice(0, curveIndex + 1));
+    // Animate smoothly from current to target
+    if (animFrameRef.current) cancelAnimationFrame(animFrameRef.current);
+
+    const startLat = prev.lat;
+    const startLng = prev.lng;
+    const startAngle = prev.angle;
+    const duration = 700;
+    const startTime = performance.now();
+
+    const animate = (now: number) => {
+      const elapsed = now - startTime;
+      const p = Math.min(elapsed / duration, 1);
+      const ease = 1 - Math.pow(1 - p, 3); // ease-out cubic
+
+      const lat = startLat + (target.lat - startLat) * ease;
+      const lng = startLng + (target.lng - startLng) * ease;
+      const angle = startAngle + (target.angle - startAngle) * ease;
+
+      planeMarker.current?.setLatLng([lat, lng]);
+
+      const el = planeMarker.current?.getElement();
+      if (el) {
+        const inner = el.querySelector("div") as HTMLElement | null;
+        if (inner) {
+          inner.style.transformOrigin = "center center";
+          inner.style.transform = `rotate(${-angle}deg)`;
+        }
+      }
+
+      const interpT = (progress / 100);
+      const curveIndex = Math.round(interpT * (curve.length - 1));
+      progressLine.current?.setLatLngs(curve.slice(0, curveIndex + 1));
+
+      if (p < 1) {
+        animFrameRef.current = requestAnimationFrame(animate);
+      } else {
+        currentPos.current = target;
+        updateNextPoint(curve, targetT);
+      }
+    };
+
+    animFrameRef.current = requestAnimationFrame(animate);
+
+    return () => {
+      if (animFrameRef.current) cancelAnimationFrame(animFrameRef.current);
+    };
   }, [progress]);
+
+  function updateNextPoint(curve: L.LatLng[], currentT: number) {
+    const map = mapRef.current;
+    if (!map) return;
+
+    nextPointMarker.current?.remove();
+
+    // Place a beating dot slightly ahead on the path
+    const aheadT = Math.min(currentT + 0.08, 1);
+    const nextPos = interpolateAlongCurve(curve, aheadT);
+
+    const beatingIcon = L.divIcon({
+      html: `<div class="map-next-point"></div>`,
+      className: "",
+      iconSize: [20, 20],
+      iconAnchor: [10, 10],
+    });
+
+    nextPointMarker.current = L.marker([nextPos.lat, nextPos.lng], {
+      icon: beatingIcon,
+      zIndexOffset: 900,
+    }).addTo(map);
+  }
 
   return (
     <>
@@ -219,6 +291,18 @@ export function GameMap({
         }
         .leaflet-container {
           background: hsl(225, 15%, 6%) !important;
+        }
+        .map-next-point {
+          width: 14px;
+          height: 14px;
+          border-radius: 50%;
+          background: hsl(175, 55%, 50%);
+          box-shadow: 0 0 0 0 hsla(175, 55%, 50%, 0.6);
+          animation: map-beat 1.2s ease-in-out infinite;
+        }
+        @keyframes map-beat {
+          0%, 100% { transform: scale(0.7); box-shadow: 0 0 0 0 hsla(175, 55%, 50%, 0.6); }
+          50% { transform: scale(1.2); box-shadow: 0 0 0 8px hsla(175, 55%, 50%, 0); }
         }
       `}</style>
       <div
