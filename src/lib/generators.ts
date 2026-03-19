@@ -7,8 +7,8 @@ export interface MathQuestion {
   level: number;
 }
 
-function round2(n: number): number {
-  return Math.round(n * 100) / 100;
+function round3(n: number): number {
+  return Math.round(n * 1000) / 1000;
 }
 
 function randInt(min: number, max: number): number {
@@ -76,31 +76,31 @@ function generateFractions(level: number): MathQuestion {
   switch (level) {
     case 1: {
       const n1 = randInt(1, 5), d = randInt(2, 6), n2 = randInt(1, 5);
-      answer = round2((n1 + n2) / d);
+      answer = round3((n1 + n2) / d);
       text = `${n1}/${d} + ${n2}/${d}`;
       break;
     }
     case 2: {
       const n1 = randInt(3, 9), d = randInt(2, 6), n2 = randInt(1, n1 - 1);
-      answer = round2((n1 - n2) / d);
+      answer = round3((n1 - n2) / d);
       text = `${n1}/${d} − ${n2}/${d}`;
       break;
     }
     case 3: {
       const n1 = randInt(1, 5), d1 = randInt(2, 5), n2 = randInt(1, 5), d2 = d1 * randInt(1, 3);
-      answer = round2(n1 / d1 + n2 / d2);
+      answer = round3(n1 / d1 + n2 / d2);
       text = `${n1}/${d1} + ${n2}/${d2}`;
       break;
     }
     case 4: {
       const n1 = randInt(1, 6), d1 = randInt(2, 5), n2 = randInt(1, 6), d2 = randInt(2, 5);
-      answer = round2((n1 * n2) / (d1 * d2));
+      answer = round3((n1 * n2) / (d1 * d2));
       text = `${n1}/${d1} × ${n2}/${d2}`;
       break;
     }
     default: {
       const w = randInt(1, 5), n = randInt(1, 4), d = randInt(2, 5), n2 = randInt(1, 4), d2 = randInt(2, 5);
-      answer = round2(w + n / d - n2 / d2);
+      answer = round3(w + n / d - n2 / d2);
       text = `${w} + ${n}/${d} − ${n2}/${d2}`;
     }
   }
@@ -215,14 +215,14 @@ function generateTrigonometry(level: number): MathQuestion {
     case 4: {
       const e = validEntries[randInt(0, validEntries.length - 1)];
       const m = randInt(2, 4);
-      answer = round2(m * e.sin);
+      answer = round3(m * e.sin);
       text = `${m} × sin(${e.angle}°)`;
       break;
     }
     default: {
       const e1 = validEntries[randInt(0, validEntries.length - 1)];
       const e2 = validEntries[randInt(0, validEntries.length - 1)];
-      answer = round2(e1.sin + e2.cos);
+      answer = round3(e1.sin + e2.cos);
       text = `sin(${e1.angle}°) + cos(${e2.angle}°)`;
     }
   }
@@ -273,31 +273,31 @@ function generateProbability(level: number): MathQuestion {
   switch (level) {
     case 1: {
       const fav = randInt(1, 5), total = fav + randInt(1, 10);
-      answer = round2(fav / total);
+      answer = round3(fav / total);
       text = `P(event) if ${fav} favorable out of ${total}`;
       break;
     }
     case 2: {
       const die = randInt(1, 6);
-      answer = round2(1 / 6);
+      answer = round3(1 / 6);
       text = `P(rolling a ${die} on a die)`;
       break;
     }
     case 3: {
       const red = randInt(2, 6), blue = randInt(2, 6), total = red + blue;
-      answer = round2(red / total);
+      answer = round3(red / total);
       text = `${red} red, ${blue} blue marbles. P(red)`;
       break;
     }
     case 4: {
-      const p1 = round2(randInt(1, 5) / 10), p2 = round2(randInt(1, 5) / 10);
-      answer = round2(p1 * p2);
+      const p1 = round3(randInt(1, 5) / 10), p2 = round3(randInt(1, 5) / 10);
+      answer = round3(p1 * p2);
       text = `P(A) = ${p1}, P(B) = ${p2}, P(A and B) if independent`;
       break;
     }
     default: {
-      const p1 = round2(randInt(2, 6) / 10), p2 = round2(randInt(2, 6) / 10);
-      answer = round2(p1 + p2 - p1 * p2);
+      const p1 = round3(randInt(2, 6) / 10), p2 = round3(randInt(2, 6) / 10);
+      answer = round3(p1 + p2 - p1 * p2);
       text = `P(A) = ${p1}, P(B) = ${p2}, P(A or B) if independent`;
     }
   }
@@ -310,7 +310,7 @@ function generateStatistics(level: number): MathQuestion {
   switch (level) {
     case 1: {
       const nums = Array.from({ length: 4 }, () => randInt(2, 15));
-      answer = round2(nums.reduce((s, n) => s + n, 0) / nums.length);
+      answer = round3(nums.reduce((s, n) => s + n, 0) / nums.length);
       text = `Mean of [${nums.join(", ")}]`;
       break;
     }
@@ -331,7 +331,7 @@ function generateStatistics(level: number): MathQuestion {
       const nums = Array.from({ length: 4 }, () => randInt(2, 15));
       const mean = nums.reduce((s, n) => s + n, 0) / nums.length;
       const variance = nums.reduce((s, n) => s + (n - mean) ** 2, 0) / nums.length;
-      answer = round2(variance);
+      answer = round3(variance);
       text = `Variance of [${nums.join(", ")}]`;
       break;
     }
@@ -339,7 +339,7 @@ function generateStatistics(level: number): MathQuestion {
       const nums = Array.from({ length: 4 }, () => randInt(2, 12));
       const mean = nums.reduce((s, n) => s + n, 0) / nums.length;
       const variance = nums.reduce((s, n) => s + (n - mean) ** 2, 0) / nums.length;
-      answer = round2(Math.sqrt(variance));
+      answer = round3(Math.sqrt(variance));
       text = `Std dev of [${nums.join(", ")}]`;
     }
   }
@@ -366,13 +366,13 @@ function generateCalculus(level: number): MathQuestion {
     case 3: {
       // definite integral of ax from 0 to b
       const a = randInt(1, 5), b = randInt(1, 5);
-      answer = round2((a * b * b) / 2);
+      answer = round3((a * b * b) / 2);
       text = `∫(0 to ${b}) ${a}x dx`;
       break;
     }
     case 4: {
       const a = randInt(1, 3), b = randInt(1, 4);
-      answer = round2((a * b * b * b) / 3);
+      answer = round3((a * b * b * b) / 3);
       text = `∫(0 to ${b}) ${a}x² dx`;
       break;
     }
@@ -397,7 +397,7 @@ function generateAdvancedCalculus(level: number): MathQuestion {
     }
     case 2: {
       const a = randInt(1, 3), b = randInt(1, 5), upper = randInt(1, 3);
-      answer = round2((a * Math.pow(upper, 4)) / 4 + (b * Math.pow(upper, 2)) / 2);
+      answer = round3((a * Math.pow(upper, 4)) / 4 + (b * Math.pow(upper, 2)) / 2);
       text = `∫(0 to ${upper}) (${a}x³ + ${b}x) dx`;
       break;
     }
@@ -417,7 +417,7 @@ function generateAdvancedCalculus(level: number): MathQuestion {
     }
     default: {
       const a = randInt(1, 2), b = randInt(1, 3), u = randInt(1, 2);
-      answer = round2((a * Math.pow(u, 5)) / 5 + (b * Math.pow(u, 3)) / 3);
+      answer = round3((a * Math.pow(u, 5)) / 5 + (b * Math.pow(u, 3)) / 3);
       text = `∫(0 to ${u}) (${a}x⁴ + ${b}x²) dx`;
     }
   }
