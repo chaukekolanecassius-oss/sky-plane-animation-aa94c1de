@@ -1,8 +1,4 @@
-import { useLocation } from "react-router-dom";
-
-const NotFound = () => {
-  const location = useLocation();
-
+export default function NotFound() {
   return (
     <div className="flex min-h-screen items-center justify-center bg-muted">
       <div className="text-center">
@@ -14,6 +10,4 @@ const NotFound = () => {
       </div>
     </div>
   );
-};
-
-export default NotFound;
+}
