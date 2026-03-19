@@ -292,6 +292,7 @@ function generateProbability(level: number): MathQuestion {
     case 4: {
       const p1 = round3(randInt(1, 5) / 10), p2 = round3(randInt(1, 5) / 10);
       answer = round3(p1 * p2);
+      text = `P(A) = ${p1}, P(B) = ${p2}, P(A and B) if independent`;
       break;
     }
     default: {
