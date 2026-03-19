@@ -1,4 +1,5 @@
 import { useState, useCallback, useEffect } from "react";
+import { JourneyStartOverlay } from "@/components/JourneyStartOverlay";
 import { useGameState } from "@/hooks/useGameState";
 import { GameHeader } from "@/components/GameHeader";
 import { GameMap } from "@/components/GameMap";
@@ -23,6 +24,7 @@ function GameScreen({ topic, educationLevel, onBack }: GameScreenProps) {
   const game = useGameState(topic, educationLevel);
   const [tripHistory, setTripHistory] = useState<TripRecord[]>(loadTripHistory);
   const [savedThisJourney, setSavedThisJourney] = useState(false);
+  const [showStartOverlay, setShowStartOverlay] = useState(true);
 
   // Save trip when journey completes
   useEffect(() => {
@@ -45,6 +47,7 @@ function GameScreen({ topic, educationLevel, onBack }: GameScreenProps) {
   useEffect(() => {
     if (!game.journeyComplete) {
       setSavedThisJourney(false);
+      setShowStartOverlay(true);
     }
   }, [game.journeyComplete]);
 
@@ -103,7 +106,13 @@ function GameScreen({ topic, educationLevel, onBack }: GameScreenProps) {
         feedback={game.feedback}
         onClearFeedback={game.clearFeedback}
         currentLevel={game.level}
+        correctSinceLevel={game.correctSinceLevel}
+        questionsRequired={game.questionsRequired}
       />
+
+      {showStartOverlay && (
+        <JourneyStartOverlay onComplete={() => setShowStartOverlay(false)} />
+      )}
 
       {game.showLevelUp && (
         <LevelUpOverlay level={game.level} onDismiss={game.clearLevelUp} />

@@ -45,8 +45,19 @@ const COUNTRIES: Country[] = [
 ];
 
 const TOTAL_DISTANCE = 8000;
-const LEVEL_UP_EVERY = 10;
 const MAX_LEVEL = 5;
+
+/** Questions required to complete each level */
+function questionsForLevel(level: number): number {
+  switch (level) {
+    case 1: return 3;
+    case 2: return 4;
+    case 3: return 5;
+    case 4: return 7;
+    case 5: return 10;
+    default: return 10;
+  }
+}
 
 function getRandomPair(): { origin: Country; destination: Country } {
   const shuffled = [...COUNTRIES].sort(() => Math.random() - 0.5);
@@ -94,7 +105,7 @@ export function useGameState(topic: Topic, educationLevel: EducationLevel) {
         let newLevel = prev.level;
         let showLevelUp = false;
 
-        if (newCorrectSince >= LEVEL_UP_EVERY && prev.level < MAX_LEVEL) {
+        if (newCorrectSince >= questionsForLevel(prev.level) && prev.level < MAX_LEVEL) {
           newLevel = prev.level + 1;
           showLevelUp = true;
         }
@@ -175,5 +186,7 @@ export function useGameState(topic: Topic, educationLevel: EducationLevel) {
     [state.distanceTraveled, state.totalDistance]
   );
 
-  return { ...state, progress, submitAnswer, clearFeedback, clearLevelUp, startNewJourney };
+  const questionsRequired = questionsForLevel(state.level);
+
+  return { ...state, progress, questionsRequired, submitAnswer, clearFeedback, clearLevelUp, startNewJourney };
 }
