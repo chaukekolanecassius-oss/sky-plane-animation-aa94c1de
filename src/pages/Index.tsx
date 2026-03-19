@@ -1,4 +1,5 @@
 import { useState, useCallback, useEffect } from "react";
+import { JourneyStartOverlay } from "@/components/JourneyStartOverlay";
 import { useGameState } from "@/hooks/useGameState";
 import { GameHeader } from "@/components/GameHeader";
 import { GameMap } from "@/components/GameMap";
