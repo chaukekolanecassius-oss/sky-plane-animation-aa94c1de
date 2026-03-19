@@ -292,6 +292,18 @@ export function GameMap({
         .leaflet-container {
           background: hsl(225, 15%, 6%) !important;
         }
+        .map-next-point {
+          width: 14px;
+          height: 14px;
+          border-radius: 50%;
+          background: hsl(175, 55%, 50%);
+          box-shadow: 0 0 0 0 hsla(175, 55%, 50%, 0.6);
+          animation: map-beat 1.2s ease-in-out infinite;
+        }
+        @keyframes map-beat {
+          0%, 100% { transform: scale(0.7); box-shadow: 0 0 0 0 hsla(175, 55%, 50%, 0.6); }
+          50% { transform: scale(1.2); box-shadow: 0 0 0 8px hsla(175, 55%, 50%, 0); }
+        }
       `}</style>
       <div
         ref={containerRef}
