@@ -54,10 +54,21 @@ function GameScreen({ topic, educationLevel, onBack }: GameScreenProps) {
         completedAt: Date.now(),
       };
       saveTripToHistory(trip);
-      setTripHistory(loadTripHistory());
+      const updated = loadTripHistory();
+      setTripHistory(updated);
       setSavedThisJourney(true);
+
+      // Check if all countries visited after saving
+      const allNames = new Set<string>();
+      updated.forEach((t) => {
+        allNames.add(t.originName);
+        allNames.add(t.destName);
+      });
+      if (allNames.size >= TOTAL_COUNTRIES) {
+        setShowAllComplete(true);
+      }
     }
-  }, [game.journeyComplete, savedThisJourney, game.origin, game.destination]);
+  }, [game.journeyComplete, savedThisJourney, game.origin, game.destination, TOTAL_COUNTRIES]);
 
   // Reset saved flag on new journey
   useEffect(() => {
