@@ -226,7 +226,7 @@ export function GameMap({
       <div
         ref={containerRef}
         className="relative isolate z-0 w-full rounded-2xl overflow-hidden border border-border"
-        style={{ height: 480 }}
+        style={{ height: 540 }}
       />
     </>
   );
