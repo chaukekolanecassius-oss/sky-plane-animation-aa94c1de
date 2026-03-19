@@ -4,6 +4,7 @@ import {
 } from "lucide-react";
 import type { Topic, EducationLevel } from "@/lib/education-levels";
 import { TOPIC_LABELS, LEVEL_TOPICS, EDUCATION_LABELS } from "@/lib/education-levels";
+import mathBg from "@/assets/math-chalkboard-bg.jpg";
 
 interface Props {
   educationLevel: EducationLevel;
@@ -32,8 +33,17 @@ export function TopicSelect({ educationLevel, onSelect, onBack }: Props) {
   const topics = LEVEL_TOPICS[educationLevel];
 
   return (
-    <div className="min-h-screen flex flex-col items-center justify-center px-5 py-12 max-w-md mx-auto gap-6 animate-fade-in">
-      <div className="w-full">
+    <div
+      className="min-h-screen flex flex-col items-center justify-center px-5 py-12 max-w-md mx-auto gap-6 animate-fade-in relative"
+      style={{
+        backgroundImage: `url(${mathBg})`,
+        backgroundSize: "cover",
+        backgroundPosition: "center",
+      }}
+    >
+      <div className="absolute inset-0 bg-background/80 backdrop-blur-sm" />
+
+      <div className="w-full relative z-10">
         <button
           onClick={onBack}
           className="inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground transition-colors mb-6"
@@ -50,7 +60,7 @@ export function TopicSelect({ educationLevel, onSelect, onBack }: Props) {
         </p>
       </div>
 
-      <div className="w-full grid grid-cols-2 gap-2.5">
+      <div className="w-full grid grid-cols-2 gap-2.5 relative z-10">
         {topics.map((topic) => (
           <button
             key={topic}
