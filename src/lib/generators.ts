@@ -329,7 +329,7 @@ function generateStatistics(level: number): MathQuestion {
       const nums = Array.from({ length: 4 }, () => randInt(2, 15));
       const mean = nums.reduce((s, n) => s + n, 0) / nums.length;
       const variance = nums.reduce((s, n) => s + (n - mean) ** 2, 0) / nums.length;
-      answer = round2(variance);
+      answer = round3(variance);
       text = `Variance of [${nums.join(", ")}]`;
       break;
     }
