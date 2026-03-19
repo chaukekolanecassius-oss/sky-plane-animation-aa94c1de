@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useCallback, useEffect } from "react";
 import { useGameState } from "@/hooks/useGameState";
 import { GameHeader } from "@/components/GameHeader";
 import { GameMap } from "@/components/GameMap";
@@ -8,6 +8,9 @@ import { TopicSelect } from "@/components/TopicSelect";
 import { LevelSelect } from "@/components/LevelSelect";
 import { LevelUpOverlay } from "@/components/LevelUpOverlay";
 import { TOPIC_LABELS } from "@/lib/education-levels";
+import { loadTripHistory, saveTripToHistory, clearTripHistory, type TripRecord } from "@/lib/trip-history";
+import { Trash2 } from "lucide-react";
+import { Button } from "@/components/ui/button";
 import type { Topic, EducationLevel } from "@/lib/education-levels";
 
 interface GameScreenProps {
@@ -18,6 +21,37 @@ interface GameScreenProps {
 
 function GameScreen({ topic, educationLevel, onBack }: GameScreenProps) {
   const game = useGameState(topic, educationLevel);
+  const [tripHistory, setTripHistory] = useState<TripRecord[]>(loadTripHistory);
+  const [savedThisJourney, setSavedThisJourney] = useState(false);
+
+  // Save trip when journey completes
+  useEffect(() => {
+    if (game.journeyComplete && !savedThisJourney) {
+      const trip: TripRecord = {
+        start: [game.origin.lat, game.origin.lng],
+        end: [game.destination.lat, game.destination.lng],
+        path: buildCurvePath(game.origin.lat, game.origin.lng, game.destination.lat, game.destination.lng),
+        originName: game.origin.name,
+        destName: game.destination.name,
+        completedAt: Date.now(),
+      };
+      saveTripToHistory(trip);
+      setTripHistory(loadTripHistory());
+      setSavedThisJourney(true);
+    }
+  }, [game.journeyComplete, savedThisJourney, game.origin, game.destination]);
+
+  // Reset saved flag on new journey
+  useEffect(() => {
+    if (!game.journeyComplete) {
+      setSavedThisJourney(false);
+    }
+  }, [game.journeyComplete]);
+
+  const handleResetHistory = useCallback(() => {
+    clearTripHistory();
+    setTripHistory([]);
+  }, []);
 
   return (
     <div className="min-h-screen flex flex-col items-center px-4 py-6 md:py-10 max-w-5xl mx-auto gap-5">
@@ -34,15 +68,34 @@ function GameScreen({ topic, educationLevel, onBack }: GameScreenProps) {
         onBack={onBack}
       />
 
-      <GameMap
-        progress={game.progress}
-        originName={game.origin.name}
-        destName={game.destination.name}
-        originLat={game.origin.lat}
-        originLng={game.origin.lng}
-        destLat={game.destination.lat}
-        destLng={game.destination.lng}
-      />
+      <div className="relative w-full">
+        <GameMap
+          progress={game.progress}
+          originName={game.origin.name}
+          destName={game.destination.name}
+          originLat={game.origin.lat}
+          originLng={game.origin.lng}
+          destLat={game.destination.lat}
+          destLng={game.destination.lng}
+          tripHistory={tripHistory}
+        />
+        {tripHistory.length > 0 && (
+          <div className="absolute top-3 right-3 z-[500] flex items-center gap-2">
+            <span className="text-xs text-muted-foreground bg-background/80 backdrop-blur-sm rounded-lg px-2 py-1 border border-border">
+              {tripHistory.length} trip{tripHistory.length !== 1 ? "s" : ""}
+            </span>
+            <Button
+              variant="ghost"
+              size="icon"
+              className="h-7 w-7 bg-background/80 backdrop-blur-sm border border-border hover:bg-destructive/20 hover:text-destructive"
+              onClick={handleResetHistory}
+              title="Reset journey history"
+            >
+              <Trash2 className="w-3.5 h-3.5" />
+            </Button>
+          </div>
+        )}
+      </div>
 
       <MathQuestion
         questionText={game.question.text}
@@ -67,6 +120,27 @@ function GameScreen({ topic, educationLevel, onBack }: GameScreenProps) {
       )}
     </div>
   );
+}
+
+/** Build a simple Bezier curve path as [lat, lng][] for storage */
+function buildCurvePath(
+  startLat: number, startLng: number,
+  endLat: number, endLng: number,
+  steps = 60
+): [number, number][] {
+  const midLat = (startLat + endLat) / 2;
+  const midLng = (startLng + endLng) / 2;
+  const arcHeight = Math.abs(endLng - startLng) * 0.15 + 5;
+  const controlLat = midLat + arcHeight;
+
+  const points: [number, number][] = [];
+  for (let i = 0; i <= steps; i++) {
+    const t = i / steps;
+    const lat = (1 - t) ** 2 * startLat + 2 * (1 - t) * t * controlLat + t ** 2 * endLat;
+    const lng = (1 - t) ** 2 * startLng + 2 * (1 - t) * t * midLng + t ** 2 * endLng;
+    points.push([lat, lng]);
+  }
+  return points;
 }
 
 export default function Index() {
