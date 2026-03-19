@@ -44,14 +44,13 @@ const COUNTRIES: Country[] = [
   { name: "Thailand", x: 78, y: 48, lat: 15.87, lng: 100.99 },
 ];
 
-const ORIGIN: Country = { name: "South Africa", x: 55, y: 82, lat: -30.56, lng: 22.94 };
 const TOTAL_DISTANCE = 5000;
 const LEVEL_UP_EVERY = 4;
 const MAX_LEVEL = 5;
 
-function getRandomDestination(): Country {
-  const destinations = COUNTRIES.filter((c) => c.name !== ORIGIN.name);
-  return destinations[Math.floor(Math.random() * destinations.length)];
+function getRandomPair(): { origin: Country; destination: Country } {
+  const shuffled = [...COUNTRIES].sort(() => Math.random() - 0.5);
+  return { origin: shuffled[0], destination: shuffled[1] };
 }
 
 export function useGameState(topic: Topic, educationLevel: EducationLevel) {
@@ -59,14 +58,14 @@ export function useGameState(topic: Topic, educationLevel: EducationLevel) {
   const availableTopics = LEVEL_TOPICS[educationLevel];
 
   const [state, setState] = useState<GameState>(() => {
-    const dest = getRandomDestination();
+    const { origin, destination } = getRandomPair();
     return {
       score: 0,
       level: 1,
       distanceTraveled: 0,
       totalDistance: TOTAL_DISTANCE,
-      origin: ORIGIN,
-      destination: dest,
+      origin,
+      destination,
       question: generateQuestion(topic, 1, usedKeys.current, availableTopics),
       feedback: null,
       journeyComplete: false,
@@ -147,7 +146,7 @@ export function useGameState(topic: Topic, educationLevel: EducationLevel) {
 
   const startNewJourney = useCallback(() => {
     usedKeys.current.clear();
-    const dest = getRandomDestination();
+    const { origin, destination } = getRandomPair();
     setState((prev) => {
       const nextLevel = Math.min(prev.level + 1, MAX_LEVEL);
       const topics = LEVEL_TOPICS[prev.educationLevel];
@@ -156,8 +155,8 @@ export function useGameState(topic: Topic, educationLevel: EducationLevel) {
         level: nextLevel,
         distanceTraveled: 0,
         totalDistance: TOTAL_DISTANCE,
-        origin: ORIGIN,
-        destination: dest,
+        origin,
+        destination,
         question: generateQuestion(prev.topic, nextLevel, usedKeys.current, topics),
         feedback: null,
         journeyComplete: false,
