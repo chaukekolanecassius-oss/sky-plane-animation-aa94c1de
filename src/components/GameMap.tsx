@@ -12,12 +12,12 @@ interface GameMapProps {
   destLng: number;
 }
 
-const PLANE_SIZE = 96;
+const PLANE_SIZE = 128;
 
 const PLANE_ICON = L.divIcon({
   html: `<div style="position:relative;width:${PLANE_SIZE}px;height:${PLANE_SIZE}px;display:flex;align-items:center;justify-content:center;transform-origin:center center;">
-    <div style="width:10px;height:10px;background:red;border-radius:50%;position:absolute;top:8px;left:${PLANE_SIZE / 2 - 4}px;z-index:10;animation:blink 800ms ease-in-out infinite alternate;"></div>
-    <img src="https://images.vexels.com/media/users/3/145795/isolated/preview/05cd33059a006bf49006097af4ccba98-plane-in-flight-by-vexels.png" style="width:80px;height:80px;display:block;object-fit:contain;filter:drop-shadow(0 0 12px hsl(200,90%,55%));" />
+    <div style="width:12px;height:12px;background:red;border-radius:50%;position:absolute;top:10px;left:${PLANE_SIZE / 2 - 5}px;z-index:10;animation:blink 800ms ease-in-out infinite alternate;"></div>
+    <img src="https://images.vexels.com/media/users/3/145795/isolated/preview/05cd33059a006bf49006097af4ccba98-plane-in-flight-by-vexels.png" style="width:110px;height:110px;display:block;object-fit:contain;filter:drop-shadow(0 0 16px hsl(200,90%,55%));" />
   </div>
   <style>@keyframes blink{0%{opacity:0}100%{opacity:1}}</style>`,
   className: "",
