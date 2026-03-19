@@ -33,8 +33,8 @@ export function TopicSelect({ educationLevel, onSelect, onBack }: Props) {
   const topics = LEVEL_TOPICS[educationLevel];
 
   return (
-    <div className="min-h-screen w-full fixed inset-0 overflow-auto" style={{ backgroundImage: `url(${mathBg})`, backgroundSize: "cover", backgroundPosition: "center" }}>
-      <div className="absolute inset-0 bg-background/30" />
+    <div className="min-h-screen w-full fixed inset-0 overflow-auto">
+      <BackgroundSlideshow />
       <div className="relative z-10 flex flex-col items-center justify-center min-h-screen px-5 py-12 max-w-md mx-auto gap-6 animate-fade-in">
 
       <div className="w-full">
