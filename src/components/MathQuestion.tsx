@@ -19,6 +19,8 @@ export function MathQuestion({
   feedback,
   onClearFeedback,
   currentLevel,
+  correctSinceLevel,
+  questionsRequired,
 }: MathQuestionProps) {
   const [value, setValue] = useState("");
   const inputRef = useRef<HTMLInputElement>(null);
