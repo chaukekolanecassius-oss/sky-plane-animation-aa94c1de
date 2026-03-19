@@ -2,7 +2,7 @@ import { useState, useEffect } from "react";
 import { Plane, GraduationCap, School, BookOpen, ChevronRight } from "lucide-react";
 import type { EducationLevel } from "@/lib/education-levels";
 import { EDUCATION_LABELS, EDUCATION_DESCRIPTIONS } from "@/lib/education-levels";
-import mathBg from "@/assets/math-chalkboard-bg.jpg";
+import { BackgroundSlideshow } from "./BackgroundSlideshow";
 
 interface Props {
   onSelect: (level: EducationLevel) => void;
