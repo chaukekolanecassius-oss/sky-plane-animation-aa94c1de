@@ -179,7 +179,7 @@ export function GameMap({
 
     locationMarkers.current = [originMarker as any, destMarker as any];
     planeMarker.current = L.marker(start, { icon: PLANE_ICON, zIndexOffset: 1000 }).addTo(map);
-    map.fitBounds(L.latLngBounds(start, end).pad(0.3));
+    map.fitBounds(L.latLngBounds(start, end).pad(0.15), { maxZoom: 6 });
   }, [start, end, originName, destName]);
 
   useEffect(() => {
