@@ -1,5 +1,6 @@
-import { useMemo } from "react";
-import { Plane, MapPin } from "lucide-react";
+import { useEffect, useRef, useMemo } from "react";
+import L from "leaflet";
+import "leaflet/dist/leaflet.css";
 
 interface MapProps {
   originX: number;
@@ -9,158 +10,225 @@ interface MapProps {
   progress: number;
   originName: string;
   destName: string;
+  originLat: number;
+  originLng: number;
+  destLat: number;
+  destLng: number;
 }
 
-const CONTINENTS = [
-  // Africa
-  "M 48 42 L 52 38 L 58 38 L 62 42 L 63 50 L 60 58 L 58 65 L 55 72 L 52 80 L 54 84 L 56 80 L 58 75 L 60 70 L 58 62 L 55 55 L 53 48 L 50 44 Z",
-  // Europe
-  "M 44 22 L 48 20 L 52 18 L 56 20 L 58 24 L 56 28 L 52 32 L 48 34 L 44 32 L 42 28 L 44 24 Z",
-  // Asia
-  "M 58 18 L 65 15 L 75 14 L 85 18 L 90 22 L 92 30 L 88 38 L 82 42 L 78 48 L 72 45 L 68 40 L 62 35 L 58 30 L 56 24 Z",
-  // North America
-  "M 8 14 L 15 12 L 22 14 L 28 18 L 32 25 L 30 32 L 25 38 L 20 42 L 15 40 L 10 35 L 8 28 L 6 22 Z",
-  // South America
-  "M 22 50 L 28 48 L 32 52 L 34 58 L 32 65 L 30 72 L 28 78 L 24 82 L 20 78 L 18 70 L 20 62 L 22 55 Z",
-  // Australia
-  "M 78 65 L 85 62 L 92 65 L 94 72 L 90 78 L 84 80 L 78 76 L 76 70 Z",
-];
+const PLANE_ICON = L.divIcon({
+  html: `<div style="position:relative;width:40px;height:40px;">
+    <div style="width:6px;height:6px;background:red;border-radius:50%;position:absolute;top:0;left:16px;z-index:10;animation:blink 800ms ease-in-out infinite alternate;"></div>
+    <img src="https://images.vexels.com/media/users/3/145795/isolated/preview/05cd33059a006bf49006097af4ccba98-plane-in-flight-by-vexels.png" style="width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 0 6px hsl(200,90%,55%));" />
+  </div>
+  <style>@keyframes blink{0%{opacity:0}100%{opacity:1}}</style>`,
+  className: "",
+  iconSize: [40, 40],
+  iconAnchor: [20, 20],
+});
 
-export function GameMap({ originX, originY, destX, destY, progress, originName, destName }: MapProps) {
-  const planePos = useMemo(() => {
+function interpolate(
+  points: L.LatLng[],
+  t: number
+): { lat: number; lng: number; angle: number } {
+  if (points.length < 2 || t <= 0) return { lat: points[0].lat, lng: points[0].lng, angle: 0 };
+  if (t >= 1) {
+    const last = points[points.length - 1];
+    const prev = points[points.length - 2];
+    const angle = (Math.atan2(last.lng - prev.lng, last.lat - prev.lat) * 180) / Math.PI;
+    return { lat: last.lat, lng: last.lng, angle };
+  }
+
+  const totalDist: number[] = [0];
+  for (let i = 1; i < points.length; i++) {
+    totalDist.push(totalDist[i - 1] + points[i].distanceTo(points[i - 1]));
+  }
+  const target = t * totalDist[totalDist.length - 1];
+
+  for (let i = 1; i < totalDist.length; i++) {
+    if (target <= totalDist[i]) {
+      const segLen = totalDist[i] - totalDist[i - 1];
+      const segT = segLen > 0 ? (target - totalDist[i - 1]) / segLen : 0;
+      const lat = points[i - 1].lat + segT * (points[i].lat - points[i - 1].lat);
+      const lng = points[i - 1].lng + segT * (points[i].lng - points[i - 1].lng);
+      const angle = (Math.atan2(
+        points[i].lng - points[i - 1].lng,
+        points[i].lat - points[i - 1].lat
+      ) * 180) / Math.PI;
+      return { lat, lng, angle };
+    }
+  }
+
+  const last = points[points.length - 1];
+  return { lat: last.lat, lng: last.lng, angle: 0 };
+}
+
+function buildCurve(start: L.LatLng, end: L.LatLng, steps = 60): L.LatLng[] {
+  const midLat = (start.lat + end.lat) / 2;
+  const midLng = (start.lng + end.lng) / 2;
+  const offset = Math.abs(end.lng - start.lng) * 0.15 + 5;
+  const ctrlLat = midLat + offset;
+  const ctrlLng = midLng;
+
+  const pts: L.LatLng[] = [];
+  for (let i = 0; i <= steps; i++) {
+    const t = i / steps;
+    const lat =
+      (1 - t) * (1 - t) * start.lat + 2 * (1 - t) * t * ctrlLat + t * t * end.lat;
+    const lng =
+      (1 - t) * (1 - t) * start.lng + 2 * (1 - t) * t * ctrlLng + t * t * end.lng;
+    pts.push(L.latLng(lat, lng));
+  }
+  return pts;
+}
+
+export function GameMap({
+  progress,
+  originName,
+  destName,
+  originLat,
+  originLng,
+  destLat,
+  destLng,
+}: MapProps) {
+  const containerRef = useRef<HTMLDivElement>(null);
+  const mapRef = useRef<L.Map | null>(null);
+  const planeRef = useRef<L.Marker | null>(null);
+  const routeRef = useRef<L.Polyline | null>(null);
+  const progressLineRef = useRef<L.Polyline | null>(null);
+  const curveRef = useRef<L.LatLng[]>([]);
+  const markersRef = useRef<L.Marker[]>([]);
+
+  const start = useMemo(() => L.latLng(originLat, originLng), [originLat, originLng]);
+  const end = useMemo(() => L.latLng(destLat, destLng), [destLat, destLng]);
+
+  // Init map
+  useEffect(() => {
+    if (!containerRef.current || mapRef.current) return;
+
+    const map = L.map(containerRef.current, {
+      center: [10, 20],
+      zoom: 2,
+      minZoom: 2,
+      maxZoom: 8,
+      zoomControl: true,
+      attributionControl: false,
+    });
+
+    L.tileLayer("https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png", {
+      subdomains: "abcd",
+      maxZoom: 19,
+    }).addTo(map);
+
+    mapRef.current = map;
+
+    return () => {
+      map.remove();
+      mapRef.current = null;
+    };
+  }, []);
+
+  // Update route when origin/dest changes
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!map) return;
+
+    // Clean up old layers
+    markersRef.current.forEach((m) => m.remove());
+    markersRef.current = [];
+    routeRef.current?.remove();
+    progressLineRef.current?.remove();
+    planeRef.current?.remove();
+
+    const curve = buildCurve(start, end);
+    curveRef.current = curve;
+
+    routeRef.current = L.polyline(curve, {
+      color: "hsl(245, 80%, 65%)",
+      weight: 2,
+      dashArray: "8 6",
+      opacity: 0.5,
+    }).addTo(map);
+
+    progressLineRef.current = L.polyline([], {
+      color: "hsl(200, 90%, 55%)",
+      weight: 3,
+      opacity: 0.9,
+    }).addTo(map);
+
+    const startMarker = L.circleMarker(start, {
+      radius: 7,
+      fillColor: "hsl(150, 70%, 45%)",
+      color: "hsl(150, 70%, 65%)",
+      weight: 2,
+      fillOpacity: 0.9,
+    })
+      .bindTooltip(originName, { permanent: true, direction: "bottom", className: "map-label" })
+      .addTo(map);
+
+    const endMarker = L.circleMarker(end, {
+      radius: 7,
+      fillColor: "hsl(0, 72%, 55%)",
+      color: "hsl(0, 72%, 75%)",
+      weight: 2,
+      fillOpacity: 0.9,
+    })
+      .bindTooltip(destName, { permanent: true, direction: "bottom", className: "map-label" })
+      .addTo(map);
+
+    markersRef.current = [startMarker as any, endMarker as any];
+
+    planeRef.current = L.marker(start, { icon: PLANE_ICON, zIndexOffset: 1000 }).addTo(map);
+
+    map.fitBounds(L.latLngBounds(start, end).pad(0.3));
+  }, [start, end, originName, destName]);
+
+  // Update plane position on progress change
+  useEffect(() => {
+    const curve = curveRef.current;
+    if (!curve.length || !planeRef.current || !progressLineRef.current) return;
+
     const t = progress / 100;
-    const midX = (originX + destX) / 2;
-    const midY = Math.min(originY, destY) - 10;
+    const pos = interpolate(curve, t);
 
-    const x = (1 - t) * (1 - t) * originX + 2 * (1 - t) * t * midX + t * t * destX;
-    const y = (1 - t) * (1 - t) * originY + 2 * (1 - t) * t * midY + t * t * destY;
-    return { x, y };
-  }, [originX, originY, destX, destY, progress]);
+    planeRef.current.setLatLng([pos.lat, pos.lng]);
 
-  const pathD = useMemo(() => {
-    const midX = (originX + destX) / 2;
-    const midY = Math.min(originY, destY) - 10;
-    return `M ${originX} ${originY} Q ${midX} ${midY} ${destX} ${destY}`;
-  }, [originX, originY, destX, destY]);
+    const el = planeRef.current.getElement();
+    if (el) {
+      el.style.transform += ` rotate(${90 - pos.angle}deg)`;
+      el.style.transition = "all 0.7s ease-out";
+    }
 
-  const planeAngle = useMemo(() => {
-    const t = progress / 100;
-    const midX = (originX + destX) / 2;
-    const midY = Math.min(originY, destY) - 10;
-
-    const dx = 2 * (1 - t) * (midX - originX) + 2 * t * (destX - midX);
-    const dy = 2 * (1 - t) * (midY - originY) + 2 * t * (destY - midY);
-    return (Math.atan2(dy, dx) * 180) / Math.PI;
-  }, [originX, originY, destX, destY, progress]);
+    // Update progress polyline
+    const idx = Math.round(t * (curve.length - 1));
+    progressLineRef.current.setLatLngs(curve.slice(0, idx + 1));
+  }, [progress]);
 
   return (
-    <div className="relative w-full glass rounded-2xl overflow-hidden">
+    <>
       <style>{`
-        .plane-cloud {
-          position: absolute;
-          opacity: 0.8;
-          z-index: 99;
+        .map-label {
+          background: hsl(230, 22%, 11%) !important;
+          color: hsl(220, 20%, 92%) !important;
+          border: 1px solid hsl(230, 15%, 25%) !important;
+          border-radius: 6px !important;
+          padding: 2px 8px !important;
+          font-family: var(--font-mono) !important;
+          font-size: 11px !important;
+          box-shadow: 0 2px 8px rgba(0,0,0,0.4) !important;
         }
-        .plane-light {
-          width: 10px;
-          height: 10px;
-          background: red;
-          border-radius: 50%;
-          bottom: 295px;
-          position: absolute;
-          z-index: 10;
-          left: 20px;
-          animation: light 800ms ease-in-out 0s infinite alternate;
+        .map-label::before {
+          border-bottom-color: hsl(230, 15%, 25%) !important;
         }
-        @keyframes light {
-          0% { opacity: 0; }
-          100% { opacity: 1; }
+        .leaflet-container {
+          background: hsl(230, 25%, 7%) !important;
         }
       `}</style>
-      <svg viewBox="0 0 100 100" className="w-full h-auto" style={{ minHeight: 280 }}>
-        <defs>
-          <radialGradient id="mapBg" cx="50%" cy="50%" r="70%">
-            <stop offset="0%" stopColor="hsl(230, 25%, 12%)" />
-            <stop offset="100%" stopColor="hsl(230, 25%, 7%)" />
-          </radialGradient>
-          <filter id="glow">
-            <feGaussianBlur stdDeviation="0.5" result="blur" />
-            <feMerge>
-              <feMergeNode in="blur" />
-              <feMergeNode in="SourceGraphic" />
-            </feMerge>
-          </filter>
-          <linearGradient id="routeGrad" x1="0%" y1="0%" x2="100%" y2="0%">
-            <stop offset="0%" stopColor="hsl(245, 80%, 65%)" />
-            <stop offset="100%" stopColor="hsl(200, 90%, 55%)" />
-          </linearGradient>
-        </defs>
-
-        <rect width="100" height="100" fill="url(#mapBg)" />
-
-        {Array.from({ length: 9 }, (_, i) => (
-          <line key={`h${i}`} x1="0" y1={(i + 1) * 10} x2="100" y2={(i + 1) * 10}
-            stroke="hsl(230, 15%, 15%)" strokeWidth="0.15" />
-        ))}
-        {Array.from({ length: 9 }, (_, i) => (
-          <line key={`v${i}`} x1={(i + 1) * 10} y1="0" x2={(i + 1) * 10} y2="100"
-            stroke="hsl(230, 15%, 15%)" strokeWidth="0.15" />
-        ))}
-
-        {CONTINENTS.map((d, i) => (
-          <path key={i} d={d} fill="hsl(230, 18%, 18%)" stroke="hsl(230, 15%, 25%)" strokeWidth="0.3" />
-        ))}
-
-        <path d={pathD} fill="none" stroke="url(#routeGrad)" strokeWidth="0.4" strokeDasharray="1.5 1" opacity="0.6" />
-        <path d={pathD} fill="none" stroke="url(#routeGrad)" strokeWidth="0.3"
-          strokeDasharray={`${progress} 100`} opacity="0.9" filter="url(#glow)" />
-
-        <circle cx={originX} cy={originY} r="1.5" fill="hsl(150, 70%, 45%)" opacity="0.8" />
-        <circle cx={originX} cy={originY} r="0.7" fill="hsl(150, 70%, 65%)" />
-        <text x={originX} y={originY + 4} textAnchor="middle"
-          fill="hsl(150, 70%, 55%)" fontSize="2.2" fontFamily="var(--font-display)">
-          {originName}
-        </text>
-
-        <circle cx={destX} cy={destY} r="1.5" fill="hsl(0, 72%, 55%)" opacity="0.8">
-          <animate attributeName="r" values="1.5;2;1.5" dur="2s" repeatCount="indefinite" />
-        </circle>
-        <circle cx={destX} cy={destY} r="0.7" fill="hsl(0, 72%, 75%)" />
-        <text x={destX} y={destY + 4} textAnchor="middle"
-          fill="hsl(0, 72%, 65%)" fontSize="2.2" fontFamily="var(--font-display)">
-          {destName}
-        </text>
-
-        <foreignObject
-          x={planePos.x - 4}
-          y={planePos.y - 3}
-          width="8"
-          height="6"
-          style={{ transition: "x 0.7s ease-out, y 0.7s ease-out" }}
-        >
-          <div className="plane-cloud" style={{ position: 'relative', width: '100%', height: '100%' }}>
-            <div className="plane-light" style={{
-              width: '3px',
-              height: '3px',
-              bottom: 'auto',
-              top: '0px',
-              left: '8px',
-            }} />
-            <img
-              src="https://images.vexels.com/media/users/3/145795/isolated/preview/05cd33059a006bf49006097af4ccba98-plane-in-flight-by-vexels.png"
-              alt="Plane"
-              style={{
-                width: "100%",
-                height: "100%",
-                objectFit: "contain",
-                filter: "drop-shadow(0 0 3px hsl(200, 90%, 55%))",
-                transform: `rotate(${planeAngle}deg)`,
-                transition: "transform 0.7s ease-out",
-              }}
-            />
-          </div>
-        </foreignObject>
-      </svg>
-    </div>
+      <div
+        ref={containerRef}
+        className="w-full rounded-2xl overflow-hidden border border-border"
+        style={{ height: 380 }}
+      />
+    </>
   );
 }
