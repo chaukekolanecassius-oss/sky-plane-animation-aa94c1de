@@ -1,4 +1,4 @@
-import type { Topic, EducationLevel } from "./education-levels";
+import type { Topic } from "./education-levels";
 
 export interface MathQuestion {
   text: string;
