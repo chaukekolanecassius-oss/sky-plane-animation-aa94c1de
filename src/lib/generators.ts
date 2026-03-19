@@ -222,7 +222,7 @@ function generateTrigonometry(level: number): MathQuestion {
     default: {
       const e1 = validEntries[randInt(0, validEntries.length - 1)];
       const e2 = validEntries[randInt(0, validEntries.length - 1)];
-      answer = round2(e1.sin + e2.cos);
+      answer = round3(e1.sin + e2.cos);
       text = `sin(${e1.angle}°) + cos(${e2.angle}°)`;
     }
   }
