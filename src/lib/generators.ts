@@ -100,7 +100,7 @@ function generateFractions(level: number): MathQuestion {
     }
     default: {
       const w = randInt(1, 5), n = randInt(1, 4), d = randInt(2, 5), n2 = randInt(1, 4), d2 = randInt(2, 5);
-      answer = round2(w + n / d - n2 / d2);
+      answer = round3(w + n / d - n2 / d2);
       text = `${w} + ${n}/${d} − ${n2}/${d2}`;
     }
   }
