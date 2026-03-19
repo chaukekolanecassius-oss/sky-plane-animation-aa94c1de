@@ -308,7 +308,7 @@ function generateStatistics(level: number): MathQuestion {
   switch (level) {
     case 1: {
       const nums = Array.from({ length: 4 }, () => randInt(2, 15));
-      answer = round2(nums.reduce((s, n) => s + n, 0) / nums.length);
+      answer = round3(nums.reduce((s, n) => s + n, 0) / nums.length);
       text = `Mean of [${nums.join(", ")}]`;
       break;
     }
