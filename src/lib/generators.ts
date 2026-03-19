@@ -415,7 +415,7 @@ function generateAdvancedCalculus(level: number): MathQuestion {
     }
     default: {
       const a = randInt(1, 2), b = randInt(1, 3), u = randInt(1, 2);
-      answer = round2((a * Math.pow(u, 5)) / 5 + (b * Math.pow(u, 3)) / 3);
+      answer = round3((a * Math.pow(u, 5)) / 5 + (b * Math.pow(u, 3)) / 3);
       text = `∫(0 to ${u}) (${a}x⁴ + ${b}x²) dx`;
     }
   }
