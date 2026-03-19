@@ -52,8 +52,8 @@ function interpolate(
       const lat = points[i - 1].lat + segT * (points[i].lat - points[i - 1].lat);
       const lng = points[i - 1].lng + segT * (points[i].lng - points[i - 1].lng);
       const angle = (Math.atan2(
-        points[i].lng - points[i - 1].lng,
-        points[i].lat - points[i - 1].lat
+        points[i].lat - points[i - 1].lat,
+        points[i].lng - points[i - 1].lng
       ) * 180) / Math.PI;
       return { lat, lng, angle };
     }
