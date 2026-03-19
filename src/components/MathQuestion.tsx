@@ -46,8 +46,11 @@ export function MathQuestion({
 
   return (
     <div className="w-full space-y-4 animate-fade-in">
-      <div className="text-center">
+      <div className="text-center flex items-center justify-center gap-3">
         <span className="badge-pill">Level {currentLevel}</span>
+        <span className="text-xs font-mono-game text-muted-foreground tabular-nums">
+          Question {Math.min(correctSinceLevel + 1, questionsRequired)} of {questionsRequired}
+        </span>
       </div>
 
       <div className="surface-elevated rounded-2xl p-6 md:p-8 text-center relative overflow-hidden">
