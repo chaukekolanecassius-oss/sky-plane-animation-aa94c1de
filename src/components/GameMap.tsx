@@ -55,6 +55,28 @@ export function GameMap({ originX, originY, destX, destY, progress, originName, 
 
   return (
     <div className="relative w-full glass rounded-2xl overflow-hidden">
+      <style>{`
+        .plane-cloud {
+          position: absolute;
+          opacity: 0.8;
+          z-index: 99;
+        }
+        .plane-light {
+          width: 10px;
+          height: 10px;
+          background: red;
+          border-radius: 50%;
+          bottom: 295px;
+          position: absolute;
+          z-index: 10;
+          left: 20px;
+          animation: light 800ms ease-in-out 0s infinite alternate;
+        }
+        @keyframes light {
+          0% { opacity: 0; }
+          100% { opacity: 1; }
+        }
+      `}</style>
       <svg viewBox="0 0 100 100" className="w-full h-auto" style={{ minHeight: 280 }}>
         <defs>
           <radialGradient id="mapBg" cx="50%" cy="50%" r="70%">
@@ -76,35 +98,23 @@ export function GameMap({ originX, originY, destX, destY, progress, originName, 
 
         <rect width="100" height="100" fill="url(#mapBg)" />
 
-        {/* Grid */}
         {Array.from({ length: 9 }, (_, i) => (
-          <line
-            key={`h${i}`}
-            x1="0" y1={(i + 1) * 10} x2="100" y2={(i + 1) * 10}
-            stroke="hsl(230, 15%, 15%)" strokeWidth="0.15"
-          />
+          <line key={`h${i}`} x1="0" y1={(i + 1) * 10} x2="100" y2={(i + 1) * 10}
+            stroke="hsl(230, 15%, 15%)" strokeWidth="0.15" />
         ))}
         {Array.from({ length: 9 }, (_, i) => (
-          <line
-            key={`v${i}`}
-            x1={(i + 1) * 10} y1="0" x2={(i + 1) * 10} y2="100"
-            stroke="hsl(230, 15%, 15%)" strokeWidth="0.15"
-          />
+          <line key={`v${i}`} x1={(i + 1) * 10} y1="0" x2={(i + 1) * 10} y2="100"
+            stroke="hsl(230, 15%, 15%)" strokeWidth="0.15" />
         ))}
 
-        {/* Continents */}
         {CONTINENTS.map((d, i) => (
           <path key={i} d={d} fill="hsl(230, 18%, 18%)" stroke="hsl(230, 15%, 25%)" strokeWidth="0.3" />
         ))}
 
-        {/* Route */}
-        <path d={pathD} fill="none" stroke="url(#routeGrad)" strokeWidth="0.4" strokeDasharray="1.5 1"
-          opacity="0.6" />
+        <path d={pathD} fill="none" stroke="url(#routeGrad)" strokeWidth="0.4" strokeDasharray="1.5 1" opacity="0.6" />
         <path d={pathD} fill="none" stroke="url(#routeGrad)" strokeWidth="0.3"
-          strokeDasharray={`${progress} 100`}
-          opacity="0.9" filter="url(#glow)" />
+          strokeDasharray={`${progress} 100`} opacity="0.9" filter="url(#glow)" />
 
-        {/* Origin pin */}
         <circle cx={originX} cy={originY} r="1.5" fill="hsl(150, 70%, 45%)" opacity="0.8" />
         <circle cx={originX} cy={originY} r="0.7" fill="hsl(150, 70%, 65%)" />
         <text x={originX} y={originY + 4} textAnchor="middle"
@@ -112,7 +122,6 @@ export function GameMap({ originX, originY, destX, destY, progress, originName, 
           {originName}
         </text>
 
-        {/* Destination pin */}
         <circle cx={destX} cy={destY} r="1.5" fill="hsl(0, 72%, 55%)" opacity="0.8">
           <animate attributeName="r" values="1.5;2;1.5" dur="2s" repeatCount="indefinite" />
         </circle>
@@ -122,7 +131,6 @@ export function GameMap({ originX, originY, destX, destY, progress, originName, 
           {destName}
         </text>
 
-        {/* Plane */}
         <foreignObject
           x={planePos.x - 4}
           y={planePos.y - 3}
@@ -130,18 +138,27 @@ export function GameMap({ originX, originY, destX, destY, progress, originName, 
           height="6"
           style={{ transition: "x 0.7s ease-out, y 0.7s ease-out" }}
         >
-          <img
-            src="https://images.vexels.com/media/users/3/145795/isolated/preview/05cd33059a006bf49006097af4ccba98-plane-in-flight-by-vexels.png"
-            alt="Plane"
-            style={{
-              width: "100%",
-              height: "100%",
-              objectFit: "contain",
-              filter: "drop-shadow(0 0 3px hsl(200, 90%, 55%))",
-              transform: `rotate(${planeAngle}deg)`,
-              transition: "transform 0.7s ease-out",
-            }}
-          />
+          <div className="plane-cloud" style={{ position: 'relative', width: '100%', height: '100%' }}>
+            <div className="plane-light" style={{
+              width: '3px',
+              height: '3px',
+              bottom: 'auto',
+              top: '0px',
+              left: '8px',
+            }} />
+            <img
+              src="https://images.vexels.com/media/users/3/145795/isolated/preview/05cd33059a006bf49006097af4ccba98-plane-in-flight-by-vexels.png"
+              alt="Plane"
+              style={{
+                width: "100%",
+                height: "100%",
+                objectFit: "contain",
+                filter: "drop-shadow(0 0 3px hsl(200, 90%, 55%))",
+                transform: `rotate(${planeAngle}deg)`,
+                transition: "transform 0.7s ease-out",
+              }}
+            />
+          </div>
         </foreignObject>
       </svg>
     </div>
