@@ -197,7 +197,7 @@ export function GameMap({
     if (el) {
       const inner = el.querySelector("div") as HTMLElement | null;
       if (inner) {
-        const rotation = 90 - pos.angle;
+        const rotation = -pos.angle;
         inner.style.transform = `rotate(${rotation}deg)`;
         inner.style.transition = "transform 0.7s ease-out";
       }
