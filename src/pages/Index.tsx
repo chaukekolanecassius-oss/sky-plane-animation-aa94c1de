@@ -2,6 +2,7 @@ import { useState, useCallback, useEffect, useMemo } from "react";
 import { JourneyStartOverlay } from "@/components/JourneyStartOverlay";
 import { useGameState, COUNTRIES } from "@/hooks/useGameState";
 import { GameHeader } from "@/components/GameHeader";
+import { FloatingClouds } from "@/components/FloatingClouds";
 import { GameMap } from "@/components/GameMap";
 import { MathQuestion } from "@/components/MathQuestion";
 import { DestinationReached } from "@/components/DestinationReached";
