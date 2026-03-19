@@ -186,5 +186,7 @@ export function useGameState(topic: Topic, educationLevel: EducationLevel) {
     [state.distanceTraveled, state.totalDistance]
   );
 
-  return { ...state, progress, submitAnswer, clearFeedback, clearLevelUp, startNewJourney };
+  const questionsRequired = questionsForLevel(state.level);
+
+  return { ...state, progress, questionsRequired, submitAnswer, clearFeedback, clearLevelUp, startNewJourney };
 }

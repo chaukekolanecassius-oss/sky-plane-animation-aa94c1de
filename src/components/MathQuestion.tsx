@@ -9,6 +9,8 @@ interface MathQuestionProps {
   feedback: { type: "correct" | "wrong"; message: string } | null;
   onClearFeedback: () => void;
   currentLevel: number;
+  correctSinceLevel: number;
+  questionsRequired: number;
 }
 
 export function MathQuestion({
