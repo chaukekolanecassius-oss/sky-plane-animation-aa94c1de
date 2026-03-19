@@ -92,6 +92,7 @@ export function GameMap({
   originLng,
   destLat,
   destLng,
+  tripHistory = [],
 }: GameMapProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const mapRef = useRef<L.Map | null>(null);
@@ -103,6 +104,7 @@ export function GameMap({
   const nextPointMarker = useRef<L.Marker | null>(null);
   const animFrameRef = useRef<number | null>(null);
   const currentPos = useRef<{ lat: number; lng: number; angle: number } | null>(null);
+  const historyLines = useRef<L.Polyline[]>([]);
 
   const start = useMemo(() => L.latLng(originLat, originLng), [originLat, originLng]);
   const end = useMemo(() => L.latLng(destLat, destLng), [destLat, destLng]);
