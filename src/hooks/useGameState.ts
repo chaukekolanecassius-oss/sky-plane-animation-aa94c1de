@@ -146,7 +146,7 @@ export function useGameState(topic: Topic, educationLevel: EducationLevel) {
 
   const startNewJourney = useCallback(() => {
     usedKeys.current.clear();
-    const dest = getRandomDestination();
+    const { origin, destination } = getRandomPair();
     setState((prev) => {
       const nextLevel = Math.min(prev.level + 1, MAX_LEVEL);
       const topics = LEVEL_TOPICS[prev.educationLevel];
@@ -155,8 +155,8 @@ export function useGameState(topic: Topic, educationLevel: EducationLevel) {
         level: nextLevel,
         distanceTraveled: 0,
         totalDistance: TOTAL_DISTANCE,
-        origin: ORIGIN,
-        destination: dest,
+        origin,
+        destination,
         question: generateQuestion(prev.topic, nextLevel, usedKeys.current, topics),
         feedback: null,
         journeyComplete: false,
