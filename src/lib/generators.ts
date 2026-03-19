@@ -337,7 +337,7 @@ function generateStatistics(level: number): MathQuestion {
       const nums = Array.from({ length: 4 }, () => randInt(2, 12));
       const mean = nums.reduce((s, n) => s + n, 0) / nums.length;
       const variance = nums.reduce((s, n) => s + (n - mean) ** 2, 0) / nums.length;
-      answer = round2(Math.sqrt(variance));
+      answer = round3(Math.sqrt(variance));
       text = `Std dev of [${nums.join(", ")}]`;
     }
   }
