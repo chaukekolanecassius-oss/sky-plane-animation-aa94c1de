@@ -139,6 +139,9 @@ export function GameMap({
     progressLine.current?.remove();
     planeMarker.current?.remove();
     nextPointMarker.current?.remove();
+    currentPos.current = null;
+
+    const curve = buildFlightCurve(start, end);
     flightCurve.current = curve;
 
     routeLine.current = L.polyline(curve, {
