@@ -1,6 +1,6 @@
-import { useState, useCallback, useEffect } from "react";
+import { useState, useCallback, useEffect, useMemo } from "react";
 import { JourneyStartOverlay } from "@/components/JourneyStartOverlay";
-import { useGameState } from "@/hooks/useGameState";
+import { useGameState, COUNTRIES } from "@/hooks/useGameState";
 import { GameHeader } from "@/components/GameHeader";
 import { GameMap } from "@/components/GameMap";
 import { MathQuestion } from "@/components/MathQuestion";
@@ -8,9 +8,10 @@ import { DestinationReached } from "@/components/DestinationReached";
 import { TopicSelect } from "@/components/TopicSelect";
 import { LevelSelect } from "@/components/LevelSelect";
 import { LevelUpOverlay } from "@/components/LevelUpOverlay";
+import { AllCountriesComplete } from "@/components/AllCountriesComplete";
 import { TOPIC_LABELS } from "@/lib/education-levels";
 import { loadTripHistory, saveTripToHistory, clearTripHistory, type TripRecord } from "@/lib/trip-history";
-import { Trash2 } from "lucide-react";
+import { Trash2, MapPin } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import type { Topic, EducationLevel } from "@/lib/education-levels";
 
@@ -25,6 +26,21 @@ function GameScreen({ topic, educationLevel, onBack }: GameScreenProps) {
   const [tripHistory, setTripHistory] = useState<TripRecord[]>(loadTripHistory);
   const [savedThisJourney, setSavedThisJourney] = useState(false);
   const [showStartOverlay, setShowStartOverlay] = useState(true);
+  const [showAllComplete, setShowAllComplete] = useState(false);
+
+  const TOTAL_COUNTRIES = COUNTRIES.length;
+
+  const visitedCountries = useMemo(() => {
+    const names = new Set<string>();
+    tripHistory.forEach((trip) => {
+      names.add(trip.originName);
+      names.add(trip.destName);
+    });
+    return names;
+  }, [tripHistory]);
+
+  const visitedCount = visitedCountries.size;
+  const remainingCount = TOTAL_COUNTRIES - visitedCount;
 
   // Save trip when journey completes
   useEffect(() => {
@@ -38,10 +54,21 @@ function GameScreen({ topic, educationLevel, onBack }: GameScreenProps) {
         completedAt: Date.now(),
       };
       saveTripToHistory(trip);
-      setTripHistory(loadTripHistory());
+      const updated = loadTripHistory();
+      setTripHistory(updated);
       setSavedThisJourney(true);
+
+      // Check if all countries visited after saving
+      const allNames = new Set<string>();
+      updated.forEach((t) => {
+        allNames.add(t.originName);
+        allNames.add(t.destName);
+      });
+      if (allNames.size >= TOTAL_COUNTRIES) {
+        setShowAllComplete(true);
+      }
     }
-  }, [game.journeyComplete, savedThisJourney, game.origin, game.destination]);
+  }, [game.journeyComplete, savedThisJourney, game.origin, game.destination, TOTAL_COUNTRIES]);
 
   // Reset saved flag on new journey
   useEffect(() => {
@@ -82,6 +109,24 @@ function GameScreen({ topic, educationLevel, onBack }: GameScreenProps) {
           destLng={game.destination.lng}
           tripHistory={tripHistory}
         />
+
+        {/* Legend & stats overlay */}
+        <div className="absolute bottom-3 left-3 z-[500] flex flex-col gap-1.5 bg-background/80 backdrop-blur-sm rounded-lg px-3 py-2 border border-border">
+          <div className="flex items-center gap-2 text-xs">
+            <div className="w-5 h-0.5 bg-destructive rounded-full" style={{ borderTop: '2px dashed hsl(0, 70%, 55%)' }} />
+            <span className="text-muted-foreground">Visited routes</span>
+          </div>
+          <div className="flex items-center gap-2 text-xs">
+            <MapPin className="w-3.5 h-3.5 text-primary" />
+            <span className="text-foreground font-semibold">{visitedCount}</span>
+            <span className="text-muted-foreground">visited</span>
+            <span className="text-muted-foreground">·</span>
+            <span className="text-foreground font-semibold">{remainingCount}</span>
+            <span className="text-muted-foreground">left</span>
+            <span className="text-muted-foreground">/ {TOTAL_COUNTRIES}</span>
+          </div>
+        </div>
+
         {tripHistory.length > 0 && (
           <div className="absolute top-3 right-3 z-[500] flex items-center gap-2">
             <span className="text-xs text-muted-foreground bg-background/80 backdrop-blur-sm rounded-lg px-2 py-1 border border-border">
@@ -126,6 +171,10 @@ function GameScreen({ topic, educationLevel, onBack }: GameScreenProps) {
           currentLevel={game.level}
           onNewJourney={game.startNewJourney}
         />
+      )}
+
+      {showAllComplete && (
+        <AllCountriesComplete onDismiss={() => setShowAllComplete(false)} />
       )}
     </div>
   );
