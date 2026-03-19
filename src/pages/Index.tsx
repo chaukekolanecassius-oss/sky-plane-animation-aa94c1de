@@ -172,6 +172,10 @@ function GameScreen({ topic, educationLevel, onBack }: GameScreenProps) {
           onNewJourney={game.startNewJourney}
         />
       )}
+
+      {showAllComplete && (
+        <AllCountriesComplete onDismiss={() => setShowAllComplete(false)} />
+      )}
     </div>
   );
 }
