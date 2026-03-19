@@ -20,13 +20,15 @@ export function LevelUpOverlay({ level, onDismiss }: LevelUpOverlayProps) {
   if (!visible) return null;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-background/60 backdrop-blur-sm animate-fade-in">
-      <div className="text-center space-y-3 animate-scale-in">
-        <Zap className="w-16 h-16 text-gold mx-auto animate-pulse-glow" />
-        <h2 className="text-3xl md:text-4xl font-bold font-display text-gold text-glow-accent">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-background/70 backdrop-blur-sm animate-fade-in">
+      <div className="text-center space-y-4 animate-scale-in">
+        <div className="inline-flex items-center justify-center w-20 h-20 rounded-2xl bg-gold/15">
+          <Zap className="w-10 h-10 text-gold animate-pulse-soft" />
+        </div>
+        <h2 className="text-3xl font-bold text-gold tracking-tight">
           Level Up!
         </h2>
-        <p className="text-xl font-mono-game text-foreground">Level {level}</p>
+        <p className="text-lg font-mono-game text-foreground">Level {level}</p>
       </div>
     </div>
   );

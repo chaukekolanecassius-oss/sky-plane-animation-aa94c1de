@@ -16,8 +16,8 @@ const PLANE_SIZE = 128;
 
 const PLANE_ICON = L.divIcon({
   html: `<div style="position:relative;width:${PLANE_SIZE}px;height:${PLANE_SIZE}px;display:flex;align-items:center;justify-content:center;transform-origin:center center;">
-    <div style="width:12px;height:12px;background:red;border-radius:50%;position:absolute;top:10px;left:${PLANE_SIZE / 2 - 5}px;z-index:10;animation:blink 800ms ease-in-out infinite alternate;"></div>
-    <img src="https://images.vexels.com/media/users/3/145795/isolated/preview/05cd33059a006bf49006097af4ccba98-plane-in-flight-by-vexels.png" style="width:110px;height:110px;display:block;object-fit:contain;filter:drop-shadow(0 0 16px hsl(200,90%,55%));" />
+    <div style="width:10px;height:10px;background:hsl(0,60%,50%);border-radius:50%;position:absolute;top:10px;left:${PLANE_SIZE / 2 - 5}px;z-index:10;animation:blink 800ms ease-in-out infinite alternate;"></div>
+    <img src="https://images.vexels.com/media/users/3/145795/isolated/preview/05cd33059a006bf49006097af4ccba98-plane-in-flight-by-vexels.png" style="width:110px;height:110px;display:block;object-fit:contain;filter:drop-shadow(0 0 12px hsl(230,65%,60%));" />
   </div>
   <style>@keyframes blink{0%{opacity:0}100%{opacity:1}}</style>`,
   className: "",
@@ -101,7 +101,6 @@ export function GameMap({
   const start = useMemo(() => L.latLng(originLat, originLng), [originLat, originLng]);
   const end = useMemo(() => L.latLng(destLat, destLng), [destLat, destLng]);
 
-  // Initialize map once
   useEffect(() => {
     if (!containerRef.current || mapRef.current) return;
 
@@ -127,7 +126,6 @@ export function GameMap({
     };
   }, []);
 
-  // Draw route when origin/destination changes
   useEffect(() => {
     const map = mapRef.current;
     if (!map) return;
@@ -142,22 +140,22 @@ export function GameMap({
     flightCurve.current = curve;
 
     routeLine.current = L.polyline(curve, {
-      color: "hsl(245, 80%, 65%)",
+      color: "hsl(230, 40%, 45%)",
       weight: 2,
-      dashArray: "8 6",
-      opacity: 0.5,
+      dashArray: "6 5",
+      opacity: 0.4,
     }).addTo(map);
 
     progressLine.current = L.polyline([], {
-      color: "hsl(200, 90%, 55%)",
+      color: "hsl(175, 55%, 50%)",
       weight: 3,
-      opacity: 0.9,
+      opacity: 0.8,
     }).addTo(map);
 
     const originMarker = L.circleMarker(start, {
-      radius: 7,
-      fillColor: "hsl(150, 70%, 45%)",
-      color: "hsl(150, 70%, 65%)",
+      radius: 6,
+      fillColor: "hsl(155, 55%, 42%)",
+      color: "hsl(155, 55%, 55%)",
       weight: 2,
       fillOpacity: 0.9,
     })
@@ -165,9 +163,9 @@ export function GameMap({
       .addTo(map);
 
     const destMarker = L.circleMarker(end, {
-      radius: 7,
-      fillColor: "hsl(0, 72%, 55%)",
-      color: "hsl(0, 72%, 75%)",
+      radius: 6,
+      fillColor: "hsl(0, 60%, 50%)",
+      color: "hsl(0, 60%, 65%)",
       weight: 2,
       fillOpacity: 0.9,
     })
@@ -179,7 +177,6 @@ export function GameMap({
     map.fitBounds(L.latLngBounds(start, end).pad(0.3));
   }, [start, end, originName, destName]);
 
-  // Animate plane along route
   useEffect(() => {
     const curve = flightCurve.current;
     if (!curve.length || !planeMarker.current || !progressLine.current) return;
@@ -207,26 +204,27 @@ export function GameMap({
     <>
       <style>{`
         .map-label {
-          background: hsl(230, 22%, 11%) !important;
-          color: hsl(220, 20%, 92%) !important;
-          border: 1px solid hsl(230, 15%, 25%) !important;
-          border-radius: 6px !important;
-          padding: 2px 8px !important;
+          background: hsl(225, 14%, 10%) !important;
+          color: hsl(210, 20%, 95%) !important;
+          border: 1px solid hsl(225, 10%, 20%) !important;
+          border-radius: 8px !important;
+          padding: 3px 10px !important;
           font-family: var(--font-mono) !important;
           font-size: 11px !important;
-          box-shadow: 0 2px 8px rgba(0,0,0,0.4) !important;
+          font-weight: 500 !important;
+          box-shadow: 0 2px 8px rgba(0,0,0,0.35) !important;
         }
         .map-label::before {
-          border-bottom-color: hsl(230, 15%, 25%) !important;
+          border-bottom-color: hsl(225, 10%, 20%) !important;
         }
         .leaflet-container {
-          background: hsl(230, 25%, 7%) !important;
+          background: hsl(225, 15%, 6%) !important;
         }
       `}</style>
       <div
         ref={containerRef}
         className="relative isolate z-0 w-full rounded-2xl overflow-hidden border border-border"
-        style={{ height: 540 }}
+        style={{ height: 480 }}
       />
     </>
   );

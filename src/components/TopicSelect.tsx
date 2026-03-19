@@ -32,31 +32,35 @@ export function TopicSelect({ educationLevel, onSelect, onBack }: Props) {
   const topics = LEVEL_TOPICS[educationLevel];
 
   return (
-    <div className="min-h-screen flex flex-col items-center justify-center px-4 py-10 max-w-lg mx-auto gap-6 animate-fade-in">
-      <div className="w-full flex items-center gap-3">
-        <button onClick={onBack} className="text-muted-foreground hover:text-foreground transition-colors">
-          <ArrowLeft className="w-5 h-5" />
+    <div className="min-h-screen flex flex-col items-center justify-center px-5 py-12 max-w-md mx-auto gap-6 animate-fade-in">
+      <div className="w-full">
+        <button
+          onClick={onBack}
+          className="inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground transition-colors mb-6"
+        >
+          <ArrowLeft className="w-4 h-4" />
+          <span>{EDUCATION_LABELS[educationLevel]}</span>
         </button>
-        <span className="text-sm font-mono-game text-muted-foreground uppercase tracking-widest">
-          {EDUCATION_LABELS[educationLevel]}
-        </span>
+
+        <h2 className="text-2xl font-bold tracking-tight">
+          Pick a topic
+        </h2>
+        <p className="text-sm text-muted-foreground mt-1">
+          What do you want to practice?
+        </p>
       </div>
 
-      <h2 className="text-2xl md:text-3xl font-bold font-display text-foreground text-center">
-        Choose a Topic
-      </h2>
-
-      <div className="w-full grid grid-cols-2 gap-3">
+      <div className="w-full grid grid-cols-2 gap-2.5">
         {topics.map((topic) => (
           <button
             key={topic}
             onClick={() => onSelect(topic)}
-            className="glass rounded-xl p-4 flex flex-col items-center gap-2 hover:bg-secondary/80 transition-all duration-200 hover:scale-[1.02] active:scale-[0.98] group"
+            className="surface-interactive rounded-xl p-4 flex flex-col items-center gap-2.5 group"
           >
-            <div className="w-10 h-10 rounded-lg bg-primary/15 flex items-center justify-center text-primary group-hover:bg-primary/25 transition-colors">
+            <div className="w-10 h-10 rounded-lg bg-primary/10 flex items-center justify-center text-primary group-hover:bg-primary/20 transition-colors">
               {TOPIC_ICONS[topic] || <Variable className="w-5 h-5" />}
             </div>
-            <p className="font-semibold text-sm text-foreground text-center">{TOPIC_LABELS[topic]}</p>
+            <p className="font-medium text-sm text-foreground text-center leading-tight">{TOPIC_LABELS[topic]}</p>
           </button>
         ))}
       </div>
