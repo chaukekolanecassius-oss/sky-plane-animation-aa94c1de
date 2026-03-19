@@ -285,7 +285,7 @@ function generateProbability(level: number): MathQuestion {
     }
     case 3: {
       const red = randInt(2, 6), blue = randInt(2, 6), total = red + blue;
-      answer = round2(red / total);
+      answer = round3(red / total);
       text = `${red} red, ${blue} blue marbles. P(red)`;
       break;
     }
