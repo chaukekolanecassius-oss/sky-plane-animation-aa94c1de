@@ -190,18 +190,18 @@ export function GameMap({
     const prev = currentPos.current;
     const target = interpolateAlongCurve(curve, targetT);
 
+    // Place the beating dot at the target position FIRST so the plane flies toward it
+    updateNextPoint(curve, targetT);
+
     if (!prev) {
       currentPos.current = target;
       planeMarker.current.setLatLng([target.lat, target.lng]);
       const curveIndex = Math.round(targetT * (curve.length - 1));
       progressLine.current.setLatLngs(curve.slice(0, curveIndex + 1));
-
-      // Show next point marker ahead
-      updateNextPoint(curve, targetT);
       return;
     }
 
-    // Animate smoothly from current to target
+    // Animate smoothly from current to target (the beating dot)
     if (animFrameRef.current) cancelAnimationFrame(animFrameRef.current);
 
     const startLat = prev.lat;
@@ -213,7 +213,7 @@ export function GameMap({
     const animate = (now: number) => {
       const elapsed = now - startTime;
       const p = Math.min(elapsed / duration, 1);
-      const ease = 1 - Math.pow(1 - p, 3); // ease-out cubic
+      const ease = 1 - Math.pow(1 - p, 3);
 
       const lat = startLat + (target.lat - startLat) * ease;
       const lng = startLng + (target.lng - startLng) * ease;
@@ -230,15 +230,15 @@ export function GameMap({
         }
       }
 
-      const interpT = (progress / 100);
-      const curveIndex = Math.round(interpT * (curve.length - 1));
+      const curveIndex = Math.round(targetT * (curve.length - 1));
       progressLine.current?.setLatLngs(curve.slice(0, curveIndex + 1));
 
       if (p < 1) {
         animFrameRef.current = requestAnimationFrame(animate);
       } else {
         currentPos.current = target;
-        updateNextPoint(curve, targetT);
+        // Hide the dot once the plane lands on it
+        nextPointMarker.current?.remove();
       }
     };
 
@@ -249,15 +249,15 @@ export function GameMap({
     };
   }, [progress]);
 
-  function updateNextPoint(curve: L.LatLng[], currentT: number) {
+  function updateNextPoint(curve: L.LatLng[], targetT: number) {
     const map = mapRef.current;
     if (!map) return;
 
     nextPointMarker.current?.remove();
 
-    // Place a beating dot slightly ahead on the path
-    const aheadT = Math.min(currentT + 0.08, 1);
-    const nextPos = interpolateAlongCurve(curve, aheadT);
+    if (targetT >= 1) return; // no next point at destination
+
+    const nextPos = interpolateAlongCurve(curve, targetT);
 
     const beatingIcon = L.divIcon({
       html: `<div class="map-next-point"></div>`,
