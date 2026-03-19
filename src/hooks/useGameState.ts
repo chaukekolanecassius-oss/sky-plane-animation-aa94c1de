@@ -83,7 +83,7 @@ export function useGameState(topic: Topic, educationLevel: EducationLevel) {
     setState((prev) => {
       if (prev.journeyComplete) return prev;
 
-      const correct = Math.abs(userAnswer - prev.question.answer) < 0.01;
+      const correct = Math.abs(userAnswer - prev.question.answer) < 0.001;
 
       if (correct) {
         const kmGained = Math.max(Math.abs(prev.question.answer) * 50, 100);
