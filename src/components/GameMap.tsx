@@ -194,7 +194,7 @@ export function GameMap({
       const inner = el.querySelector("div") as HTMLElement | null;
       if (inner) {
         inner.style.transformOrigin = "center center";
-        inner.style.transform = `rotate(${pos.angle}deg)`;
+        inner.style.transform = `rotate(${-pos.angle}deg)`;
         inner.style.transition = "transform 0.7s ease-out";
       }
     }
