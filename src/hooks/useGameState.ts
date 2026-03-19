@@ -47,16 +47,9 @@ const COUNTRIES: Country[] = [
 const TOTAL_DISTANCE = 8000;
 const MAX_LEVEL = 5;
 
-/** Questions required to complete each level */
+/** Questions required to complete each level: 3, 6, 9, 12, 15, … */
 function questionsForLevel(level: number): number {
-  switch (level) {
-    case 1: return 3;
-    case 2: return 4;
-    case 3: return 5;
-    case 4: return 7;
-    case 5: return 10;
-    default: return 10;
-  }
+  return level * 3;
 }
 
 function getRandomPair(): { origin: Country; destination: Country } {
