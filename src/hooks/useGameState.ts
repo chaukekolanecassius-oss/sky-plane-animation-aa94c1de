@@ -1,5 +1,7 @@
 import { useState, useCallback, useMemo, useRef } from "react";
-import { generateQuestion, type Topic, type MathQuestion } from "@/lib/questions";
+import { generateQuestion, type MathQuestion } from "@/lib/generators";
+import type { Topic, EducationLevel } from "@/lib/education-levels";
+import { LEVEL_TOPICS } from "@/lib/education-levels";
 
 interface Country {
   name: string;
@@ -24,6 +26,7 @@ interface GameState {
   correctSinceLevel: number;
   showLevelUp: boolean;
   topic: Topic;
+  educationLevel: EducationLevel;
 }
 
 const COUNTRIES: Country[] = [
@@ -51,8 +54,9 @@ function getRandomDestination(): Country {
   return destinations[Math.floor(Math.random() * destinations.length)];
 }
 
-export function useGameState(topic: Topic) {
+export function useGameState(topic: Topic, educationLevel: EducationLevel) {
   const usedKeys = useRef(new Set<string>());
+  const availableTopics = LEVEL_TOPICS[educationLevel];
 
   const [state, setState] = useState<GameState>(() => {
     const dest = getRandomDestination();
@@ -63,7 +67,7 @@ export function useGameState(topic: Topic) {
       totalDistance: TOTAL_DISTANCE,
       origin: ORIGIN,
       destination: dest,
-      question: generateQuestion(topic, 1, usedKeys.current),
+      question: generateQuestion(topic, 1, usedKeys.current, availableTopics),
       feedback: null,
       journeyComplete: false,
       totalCorrect: 0,
@@ -71,6 +75,7 @@ export function useGameState(topic: Topic) {
       correctSinceLevel: 0,
       showLevelUp: false,
       topic,
+      educationLevel,
     };
   });
 
@@ -81,9 +86,9 @@ export function useGameState(topic: Topic) {
       const correct = Math.abs(userAnswer - prev.question.answer) < 0.01;
 
       if (correct) {
-        const kmGained = Math.max(prev.question.answer * 50, 100);
+        const kmGained = Math.max(Math.abs(prev.question.answer) * 50, 100);
         const newDistance = Math.min(prev.distanceTraveled + kmGained, prev.totalDistance);
-        const newScore = prev.score + Math.round(prev.question.answer * 10);
+        const newScore = prev.score + Math.round(Math.abs(prev.question.answer) * 10);
         const newStreak = prev.streak + 1;
         const complete = newDistance >= prev.totalDistance;
         const newCorrectSince = prev.correctSinceLevel + 1;
@@ -95,6 +100,8 @@ export function useGameState(topic: Topic) {
           showLevelUp = true;
         }
 
+        const topics = LEVEL_TOPICS[prev.educationLevel];
+
         return {
           ...prev,
           distanceTraveled: newDistance,
@@ -104,17 +111,18 @@ export function useGameState(topic: Topic) {
           totalCorrect: prev.totalCorrect + 1,
           correctSinceLevel: showLevelUp ? 0 : newCorrectSince,
           showLevelUp,
-          feedback: { type: "correct", message: `+${Math.round(kmGained)} km!` },
+          feedback: { type: "correct", message: "" },
           journeyComplete: complete,
-          question: complete ? prev.question : generateQuestion(prev.topic, newLevel, usedKeys.current),
+          question: complete ? prev.question : generateQuestion(prev.topic, newLevel, usedKeys.current, topics),
         };
       } else {
+        const topics = LEVEL_TOPICS[prev.educationLevel];
         return {
           ...prev,
           streak: 0,
           showLevelUp: false,
           feedback: { type: "wrong", message: `Answer: ${prev.question.answer}` },
-          question: generateQuestion(prev.topic, prev.level, usedKeys.current),
+          question: generateQuestion(prev.topic, prev.level, usedKeys.current, topics),
         };
       }
     });
@@ -133,22 +141,24 @@ export function useGameState(topic: Topic) {
     const dest = getRandomDestination();
     setState((prev) => {
       const nextLevel = Math.min(prev.level + 1, MAX_LEVEL);
+      const topics = LEVEL_TOPICS[prev.educationLevel];
       return {
-      score: prev.score,
-      level: nextLevel,
-      distanceTraveled: 0,
-      totalDistance: TOTAL_DISTANCE,
-      origin: ORIGIN,
-      destination: dest,
-      question: generateQuestion(prev.topic, nextLevel, usedKeys.current),
-      feedback: null,
-      journeyComplete: false,
-      totalCorrect: prev.totalCorrect,
-      streak: 0,
-      correctSinceLevel: 0,
-      showLevelUp: false,
-      topic: prev.topic,
-    };
+        score: prev.score,
+        level: nextLevel,
+        distanceTraveled: 0,
+        totalDistance: TOTAL_DISTANCE,
+        origin: ORIGIN,
+        destination: dest,
+        question: generateQuestion(prev.topic, nextLevel, usedKeys.current, topics),
+        feedback: null,
+        journeyComplete: false,
+        totalCorrect: prev.totalCorrect,
+        streak: 0,
+        correctSinceLevel: 0,
+        showLevelUp: false,
+        topic: prev.topic,
+        educationLevel: prev.educationLevel,
+      };
     });
   }, []);
 
