@@ -97,6 +97,9 @@ export function GameMap({
   const progressLine = useRef<L.Polyline | null>(null);
   const flightCurve = useRef<L.LatLng[]>([]);
   const locationMarkers = useRef<L.Marker[]>([]);
+  const nextPointMarker = useRef<L.Marker | null>(null);
+  const animFrameRef = useRef<number | null>(null);
+  const currentPos = useRef<{ lat: number; lng: number; angle: number } | null>(null);
 
   const start = useMemo(() => L.latLng(originLat, originLng), [originLat, originLng]);
   const end = useMemo(() => L.latLng(destLat, destLng), [destLat, destLng]);
