@@ -34,6 +34,10 @@ function GameScreen({ topic, onBack }: { topic: Topic; onBack: () => void }) {
         progress={game.progress}
         originName={game.origin.name}
         destName={game.destination.name}
+        originLat={game.origin.lat}
+        originLng={game.origin.lng}
+        destLat={game.destination.lat}
+        destLng={game.destination.lng}
       />
 
       <MathQuestion
