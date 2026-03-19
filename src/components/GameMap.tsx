@@ -2,6 +2,8 @@ import { useEffect, useRef, useMemo } from "react";
 import L from "leaflet";
 import "leaflet/dist/leaflet.css";
 
+import type { TripRecord } from "@/lib/trip-history";
+
 interface GameMapProps {
   progress: number;
   originName: string;
@@ -10,6 +12,7 @@ interface GameMapProps {
   originLng: number;
   destLat: number;
   destLng: number;
+  tripHistory?: TripRecord[];
 }
 
 const PLANE_SIZE = 128;
