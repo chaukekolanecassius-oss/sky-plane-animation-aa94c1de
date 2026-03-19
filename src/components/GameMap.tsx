@@ -123,22 +123,26 @@ export function GameMap({ originX, originY, destX, destY, progress, originName, 
         </text>
 
         {/* Plane */}
-        <g
-          style={{
-            transform: `translate(${planePos.x}px, ${planePos.y}px) rotate(${planeAngle}deg)`,
-            transition: "transform 0.7s ease-out",
-          }}
-          filter="url(#glow)"
+        <foreignObject
+          x={planePos.x - 4}
+          y={planePos.y - 3}
+          width="8"
+          height="6"
+          style={{ transition: "x 0.7s ease-out, y 0.7s ease-out" }}
         >
-          <g transform="translate(-1.5, -1.5) scale(0.12)">
-            <path
-              d="M25 12 L20 15 L8 15 L5 18 L15 20 L13 25 L10 27 L13 27 L15 25 L17 27 L20 27 L18 25 L20 20 L25 18 L22 15 Z"
-              fill="hsl(200, 90%, 65%)"
-              stroke="hsl(200, 90%, 80%)"
-              strokeWidth="0.5"
-            />
-          </g>
-        </g>
+          <img
+            src="https://images.vexels.com/media/users/3/145795/isolated/preview/05cd33059a006bf49006097af4ccba98-plane-in-flight-by-vexels.png"
+            alt="Plane"
+            style={{
+              width: "100%",
+              height: "100%",
+              objectFit: "contain",
+              filter: "drop-shadow(0 0 3px hsl(200, 90%, 55%))",
+              transform: `rotate(${planeAngle}deg)`,
+              transition: "transform 0.7s ease-out",
+            }}
+          />
+        </foreignObject>
       </svg>
     </div>
   );
