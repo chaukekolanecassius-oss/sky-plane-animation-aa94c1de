@@ -2,6 +2,7 @@ import { useState, useCallback, useEffect, useMemo } from "react";
 import { JourneyStartOverlay } from "@/components/JourneyStartOverlay";
 import { useGameState, COUNTRIES } from "@/hooks/useGameState";
 import { GameHeader } from "@/components/GameHeader";
+import { FloatingClouds } from "@/components/FloatingClouds";
 import { GameMap } from "@/components/GameMap";
 import { MathQuestion } from "@/components/MathQuestion";
 import { DestinationReached } from "@/components/DestinationReached";
@@ -84,7 +85,8 @@ function GameScreen({ topic, educationLevel, onBack }: GameScreenProps) {
   }, []);
 
   return (
-    <div className="min-h-screen flex flex-col items-center px-4 py-6 md:py-10 max-w-5xl mx-auto gap-5">
+    <div className="min-h-screen flex flex-col items-center px-4 py-6 md:py-10 max-w-5xl mx-auto gap-5 relative">
+      <FloatingClouds />
       <GameHeader
         score={game.score}
         level={game.level}
@@ -108,6 +110,8 @@ function GameScreen({ topic, educationLevel, onBack }: GameScreenProps) {
           destLat={game.destination.lat}
           destLng={game.destination.lng}
           tripHistory={tripHistory}
+          feedback={game.feedback}
+          level={game.level}
         />
 
         {/* Legend & stats overlay */}
