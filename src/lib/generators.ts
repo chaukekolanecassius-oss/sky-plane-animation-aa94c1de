@@ -370,7 +370,7 @@ function generateCalculus(level: number): MathQuestion {
     }
     case 4: {
       const a = randInt(1, 3), b = randInt(1, 4);
-      answer = round2((a * b * b * b) / 3);
+      answer = round3((a * b * b * b) / 3);
       text = `∫(0 to ${b}) ${a}x² dx`;
       break;
     }
