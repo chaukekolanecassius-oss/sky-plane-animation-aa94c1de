@@ -105,7 +105,13 @@ function GameScreen({ topic, educationLevel, onBack }: GameScreenProps) {
         feedback={game.feedback}
         onClearFeedback={game.clearFeedback}
         currentLevel={game.level}
+        correctSinceLevel={game.correctSinceLevel}
+        questionsRequired={game.questionsRequired}
       />
+
+      {showStartOverlay && (
+        <JourneyStartOverlay onComplete={() => setShowStartOverlay(false)} />
+      )}
 
       {game.showLevelUp && (
         <LevelUpOverlay level={game.level} onDismiss={game.clearLevelUp} />
