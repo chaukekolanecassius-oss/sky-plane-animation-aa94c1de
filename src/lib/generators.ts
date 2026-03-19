@@ -82,7 +82,7 @@ function generateFractions(level: number): MathQuestion {
     }
     case 2: {
       const n1 = randInt(3, 9), d = randInt(2, 6), n2 = randInt(1, n1 - 1);
-      answer = round2((n1 - n2) / d);
+      answer = round3((n1 - n2) / d);
       text = `${n1}/${d} − ${n2}/${d}`;
       break;
     }
