@@ -525,10 +525,8 @@ export function GameMap({
         }
 
         .game-plane-svg {
+          /* SVG points UP naturally; wrapper rotation handles direction alignment */
           filter: drop-shadow(0 0 10px hsla(210, 80%, 65%, 0.6)) drop-shadow(0 2px 4px rgba(0,0,0,0.3));
-          /* Point UP: the SVG path points up naturally, rotate -45 so it faces top-right,
-             then the wrapper rotation aligns it to the curve direction */
-          transform: rotate(-45deg);
         }
 
         @keyframes plane-heartbeat {
