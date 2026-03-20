@@ -360,7 +360,7 @@ export function GameMap({
       const el = planeMarker.current.getElement();
       if (el) {
         const inner = el.querySelector(".game-plane-wrapper") as HTMLElement | null;
-        if (inner) inner.style.transform = `rotate(${-target.angle}deg)`;
+        if (inner) inner.style.transform = `rotate(${90 - target.angle}deg)`;
       }
       return;
     }
