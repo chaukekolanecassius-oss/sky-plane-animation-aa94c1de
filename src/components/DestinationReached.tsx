@@ -67,9 +67,13 @@ export function DestinationReached({
           <p className="text-sm text-muted-foreground">{info.shortDescription}</p>
         </div>
 
-        {/* Motivational message */}
-        <div className="surface rounded-xl p-3 border border-gold/20 text-center">
+        {/* Motivational math message */}
+        <div className="surface rounded-xl p-4 border border-gold/20 text-center space-y-2">
+          <p className="text-base font-bold text-primary">🎉 Math Champion!</p>
           <p className="text-sm font-medium text-foreground/80 italic">{motivation}</p>
+          <p className="text-xs text-muted-foreground">
+            Keep enjoying math — every problem you solve makes you smarter! 🧠✨
+          </p>
         </div>
 
         {/* Weather card */}
