@@ -19,71 +19,14 @@ interface GameMapProps {
   level?: number;
 }
 
-const PLANE_SIZE = 160;
+const PLANE_SIZE = 100;
 
-// Country flag color bands for plane fill
-const COUNTRY_FLAG_BANDS: Record<string, { colors: string[]; layout: "horizontal" | "vertical" }> = {
-  "South Africa": { colors: ["#DE3831", "#FFFFFF", "#007A4D", "#FFFFFF", "#002395"], layout: "horizontal" },
-  "Egypt": { colors: ["#CE1126", "#FFFFFF", "#000000"], layout: "horizontal" },
-  "France": { colors: ["#002395", "#FFFFFF", "#ED2939"], layout: "vertical" },
-  "Japan": { colors: ["#FFFFFF", "#BC002D", "#FFFFFF"], layout: "horizontal" },
-  "Brazil": { colors: ["#009C3B", "#FFDF00", "#002776"], layout: "horizontal" },
-  "India": { colors: ["#FF9933", "#FFFFFF", "#138808"], layout: "horizontal" },
-  "Australia": { colors: ["#00008B", "#FFFFFF", "#FF0000"], layout: "horizontal" },
-  "Canada": { colors: ["#FF0000", "#FFFFFF", "#FF0000"], layout: "vertical" },
-  "Kenya": { colors: ["#000000", "#BB0000", "#006600"], layout: "horizontal" },
-  "Germany": { colors: ["#000000", "#DD0000", "#FFCC00"], layout: "horizontal" },
-  "Mexico": { colors: ["#006847", "#FFFFFF", "#CE1126"], layout: "vertical" },
-  "Thailand": { colors: ["#A51931", "#F4F5F8", "#2D2A4A", "#F4F5F8", "#A51931"], layout: "horizontal" },
-};
-
-function buildFlagSVG(country: string): string {
-  const flag = COUNTRY_FLAG_BANDS[country];
-  if (!flag) {
-    // Default: white fill
-    return `<rect x="0" y="0" width="512" height="512" fill="white"/>`;
-  }
-  const n = flag.colors.length;
-  if (flag.layout === "vertical") {
-    const w = 512 / n;
-    return flag.colors.map((c, i) => `<rect x="${i * w}" y="0" width="${w + 1}" height="512" fill="${c}"/>`).join("");
-  }
-  const h = 512 / n;
-  return flag.colors.map((c, i) => `<rect x="0" y="${i * h}" width="512" height="${h + 1}" fill="${c}"/>`).join("");
-}
-
-const PLANE_PATH = "M505.4 308.3L296 212.2V54.5c0-30.2-24.5-54.5-40-54.5S216 24.3 216 54.5v157.7L6.6 308.3c-4.2 2-6.6 6.3-6.6 10.9v31.7c0 6.4 5.8 11.2 12 9.9L216 320v96l-48 36v28c0 4.8 3.7 8.9 8.4 9.8l79.6 17.8 79.6-17.8c4.7-.9 8.4-5 8.4-9.8v-28l-48-36v-96l204 40.8c6.2 1.2 12-3.5 12-9.9v-31.7c0-4.6-2.4-8.9-6.6-10.9z";
-
-function makePlaneIcon(originCountry: string) {
-  const flagBands = buildFlagSVG(originCountry);
+function makePlaneIcon() {
   return L.divIcon({
     html: `<div class="game-plane-wrapper">
       <div class="game-plane-shadow"></div>
       <div class="game-plane-3d-container">
-        <div class="game-plane-body">
-          <svg class="game-plane-svg" viewBox="0 0 512 512" width="80" height="80">
-            <defs>
-              <clipPath id="plane-clip">
-                <path d="${PLANE_PATH}"/>
-              </clipPath>
-              <linearGradient id="plane-sheen" x1="0" y1="0" x2="1" y2="1">
-                <stop offset="0%" stop-color="rgba(255,255,255,0.35)"/>
-                <stop offset="40%" stop-color="rgba(255,255,255,0)"/>
-                <stop offset="60%" stop-color="rgba(255,255,255,0.1)"/>
-                <stop offset="100%" stop-color="rgba(255,255,255,0)"/>
-              </linearGradient>
-            </defs>
-            <g clip-path="url(#plane-clip)">
-              ${flagBands}
-            </g>
-            <path d="${PLANE_PATH}" fill="url(#plane-sheen)"/>
-            <path d="${PLANE_PATH}" fill="none" stroke="rgba(255,255,255,0.7)" stroke-width="5"/>
-          </svg>
-        </div>
-        <div class="game-plane-wing-shadow"></div>
-        <div class="game-plane-red-light"></div>
-        <div class="game-plane-white-light-left"></div>
-        <div class="game-plane-white-light-right"></div>
+        <img src="${planeImage}" class="game-plane-img" alt="plane" draggable="false" />
       </div>
       <div class="game-plane-glow"></div>
     </div>`,
