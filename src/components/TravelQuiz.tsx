@@ -88,10 +88,17 @@ export function TravelQuiz({ destination, origin, questions, onComplete, onNewJo
             </div>
           </div>
 
-          <Button onClick={onNewJourney} size="lg" className="w-full rounded-xl text-sm font-semibold">
-            <Plane className="w-4 h-4 mr-2" />
-            Fly to Next Destination 🚀
-          </Button>
+          {correctCount === questions.length ? (
+            <Button onClick={onNewJourney} size="lg" className="w-full rounded-xl text-sm font-semibold">
+              <Plane className="w-4 h-4 mr-2" />
+              Fly to Next Destination 🚀
+            </Button>
+          ) : (
+            <Button onClick={onRetry} size="lg" className="w-full rounded-xl text-sm font-semibold bg-destructive hover:bg-destructive/90">
+              <Plane className="w-4 h-4 mr-2" />
+              Try Again 🔄
+            </Button>
+          )}
         </div>
       </div>
     );

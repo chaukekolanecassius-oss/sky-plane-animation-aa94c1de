@@ -263,6 +263,7 @@ function GameScreen() {
           questions={flight.quizQuestions}
           onComplete={flight.submitQuizAnswers}
           onNewJourney={handleNewJourney}
+          onRetry={handleRetry}
           totalScore={flight.score}
         />
       )}
