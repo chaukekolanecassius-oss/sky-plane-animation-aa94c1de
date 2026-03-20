@@ -33,6 +33,7 @@ interface FlightState {
   flightLog: FlightLog;
   quizQuestions: QuizQuestion[];
   showQuiz: boolean;
+  quizPassed: boolean | null;
 }
 
 function getRandomPair() {
@@ -307,6 +308,7 @@ export function useFlightState() {
       flightLog: buildFlightLog(origin.name, destination.name, flyovers, origin.lat, origin.lng, destination.lat, destination.lng),
       quizQuestions: [],
       showQuiz: false,
+      quizPassed: null,
     };
   });
 
@@ -363,11 +365,13 @@ export function useFlightState() {
     return countries[idx];
   }, [progress, state.flightLog.countriesPassed]);
 
-  const submitQuizAnswers = useCallback((correctCount: number) => {
+  const submitQuizAnswers = useCallback((correctCount: number, totalQuestions: number) => {
+    const allCorrect = correctCount === totalQuestions;
     setState(prev => ({
       ...prev,
       score: prev.score + correctCount * 100,
       showQuiz: false,
+      quizPassed: allCorrect,
     }));
   }, []);
 
@@ -387,6 +391,22 @@ export function useFlightState() {
         flightLog: buildFlightLog(origin.name, destination.name, flyovers, origin.lat, origin.lng, destination.lat, destination.lng),
         quizQuestions: [],
         showQuiz: false,
+        quizPassed: null,
+      };
+    });
+  }, []);
+
+  const restartLevel = useCallback(() => {
+    setState(prev => {
+      const flyovers = pickFlyoverCountries(prev.origin.name, prev.destination.name);
+      return {
+        ...prev,
+        flightStarted: false,
+        flightComplete: false,
+        flightLog: buildFlightLog(prev.origin.name, prev.destination.name, flyovers, prev.origin.lat, prev.origin.lng, prev.destination.lat, prev.destination.lng),
+        quizQuestions: [],
+        showQuiz: false,
+        quizPassed: null,
       };
     });
   }, []);
@@ -399,5 +419,6 @@ export function useFlightState() {
     startFlight,
     submitQuizAnswers,
     startNewJourney,
+    restartLevel,
   };
 }

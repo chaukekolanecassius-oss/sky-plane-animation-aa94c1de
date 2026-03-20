@@ -8,12 +8,13 @@ interface TravelQuizProps {
   destination: string;
   origin: string;
   questions: QuizQuestion[];
-  onComplete: (correctCount: number) => void;
+  onComplete: (correctCount: number, totalQuestions: number) => void;
   onNewJourney: () => void;
+  onRetry: () => void;
   totalScore: number;
 }
 
-export function TravelQuiz({ destination, origin, questions, onComplete, onNewJourney, totalScore }: TravelQuizProps) {
+export function TravelQuiz({ destination, origin, questions, onComplete, onNewJourney, onRetry, totalScore }: TravelQuizProps) {
   const [currentQ, setCurrentQ] = useState(0);
   const [selectedAnswer, setSelectedAnswer] = useState<number | null>(null);
   const [answered, setAnswered] = useState(false);
@@ -35,7 +36,7 @@ export function TravelQuiz({ destination, origin, questions, onComplete, onNewJo
   const handleNext = () => {
     if (currentQ + 1 >= questions.length) {
       const finalCorrect = correctCount;
-      onComplete(finalCorrect);
+      onComplete(finalCorrect, questions.length);
       setShowResults(true);
     } else {
       setCurrentQ(prev => prev + 1);
@@ -68,10 +69,8 @@ export function TravelQuiz({ destination, origin, questions, onComplete, onNewJo
             </p>
             <p className="text-sm text-muted-foreground">
               {correctCount === questions.length
-                ? "Perfect score! You're an amazing traveller! 🌟"
-                : correctCount >= questions.length / 2
-                ? "Great job! You paid attention to the pilot! ✈️"
-                : "Keep listening to the pilot next time! 👂"}
+                ? "Perfect score! You're moving to the next level! 🌟"
+                : "You need a perfect score to advance. Try again! 🔄"}
             </p>
           </div>
 
@@ -89,10 +88,17 @@ export function TravelQuiz({ destination, origin, questions, onComplete, onNewJo
             </div>
           </div>
 
-          <Button onClick={onNewJourney} size="lg" className="w-full rounded-xl text-sm font-semibold">
-            <Plane className="w-4 h-4 mr-2" />
-            Fly to Next Destination 🚀
-          </Button>
+          {correctCount === questions.length ? (
+            <Button onClick={onNewJourney} size="lg" className="w-full rounded-xl text-sm font-semibold">
+              <Plane className="w-4 h-4 mr-2" />
+              Fly to Next Destination 🚀
+            </Button>
+          ) : (
+            <Button onClick={onRetry} size="lg" className="w-full rounded-xl text-sm font-semibold bg-destructive hover:bg-destructive/90">
+              <Plane className="w-4 h-4 mr-2" />
+              Try Again 🔄
+            </Button>
+          )}
         </div>
       </div>
     );
