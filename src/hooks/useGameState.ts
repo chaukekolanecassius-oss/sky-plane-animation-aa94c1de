@@ -49,17 +49,12 @@ export const COUNTRIES: Country[] = [
 ];
 
 const QUESTIONS_PER_TRIP = 3;
+const TRIPS_PER_LEVEL = 3;
 const MAX_LEVEL = 5;
 
 /** Flight time increases by 5s each trip — rewarding progress */
 function getFlightTime(tripNumber: number): number {
-  // Trip 1: 35s, Trip 2: 40s, Trip 3: 45s, Trip 4: 50s, etc.
   return 30 + tripNumber * 5;
-}
-
-/** Difficulty level increases every 2 trips */
-function getLevelForTrip(tripNumber: number): number {
-  return Math.min(Math.ceil(tripNumber / 2), MAX_LEVEL);
 }
 
 function getRandomPair(): { origin: Country; destination: Country } {

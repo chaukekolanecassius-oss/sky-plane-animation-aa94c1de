@@ -118,6 +118,7 @@ export default {
         "plane-bob": "plane-bob 2.5s ease-in-out infinite",
         "pulse-soft": "pulse-soft 2.5s ease-in-out infinite",
         "success-pop": "success-pop 0.4s ease-out",
+        "star-dance": "star-dance 0.8s ease-in-out infinite",
       },
     },
   },
