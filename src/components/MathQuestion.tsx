@@ -36,6 +36,7 @@ export function MathQuestion({
   questionsRequired,
   timeRemaining,
   totalFlightTime,
+  starsInLevel,
 }: MathQuestionProps) {
   const [value, setValue] = useState("");
   const [correctMsg, setCorrectMsg] = useState("");
