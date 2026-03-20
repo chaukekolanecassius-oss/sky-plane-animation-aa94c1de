@@ -204,34 +204,24 @@ export function stopEngineSound() {
 // Pilot announcements using SpeechSynthesis
 const PILOT_MESSAGES = {
   takeoff: [
-    "Ladies and gentlemen, this is your captain speaking. We are now departing from {origin}. Cabin crew, prepare for takeoff. I'll need you to solve some math questions on our journey — here's your first one!",
-    "Good day passengers. Welcome aboard Math Journey Airlines. We are leaving {origin} now. Engines are at full thrust — wheels up! Let's start with a question.",
-    "Welcome aboard! We're taking off from {origin}. Our destination is {destination}. I'm going to ask you some questions along the way. Let's begin!",
-  ],
-  correct: [
-    "Excellent calculation! Climbing to a higher altitude.",
-    "Well done, navigator! Increasing speed.",
-    "Outstanding answer! Boosting our engines.",
-    "Perfect! That puts us ahead of schedule.",
-  ],
-  wrong: [
-    "Minor turbulence ahead. Let's recalculate and try again.",
-    "We hit a crosswind. Stay focused, navigator!",
+    "Ladies and gentlemen, this is your captain speaking. We are now departing from {origin}. Our destination today is {destination}. Sit back, relax, and enjoy the flight!",
+    "Good day passengers. Welcome aboard Sky Explorer Airlines. We are leaving {origin} now. Engines at full thrust — wheels up! I'll share some interesting facts about the countries we pass along the way.",
+    "Welcome aboard! We're taking off from {origin}, heading to {destination}. I'll be your guide — pointing out landmarks and sharing fun facts as we fly!",
   ],
   halfway: [
-    "Attention passengers, we have reached cruising altitude. We are now halfway to our destination.",
-    "This is your captain. We are at the midpoint of our journey. Sit back and relax.",
+    "Attention passengers, we have reached cruising altitude. We are now halfway to our destination. What a beautiful view from up here!",
+    "This is your captain. We are at the midpoint of our journey. Sit back and enjoy the scenery below.",
   ],
   landing: [
-    "Attention passengers, we have arrived at {destination}! Welcome to {destination}. Thank you for flying with Math Journey Airlines. We hope you enjoyed the flight!",
-    "Ladies and gentlemen, we've touched down in {destination}! Another successful journey. Well done on all your answers!",
-    "This is your captain. We have landed safely at {destination}. Thank you for being a brilliant navigator!",
+    "Attention passengers, we have arrived at {destination}! Welcome to {destination}. Thank you for flying with Sky Explorer Airlines. Time for a quick travel quiz!",
+    "Ladies and gentlemen, we've touched down in {destination}! Another wonderful journey. Let's see how much you remember from our flight!",
+    "This is your captain. We have landed safely at {destination}. I hope you enjoyed the facts along the way — now test your knowledge!",
   ],
   newQuestion: [
-    "We are now flying over {country}. {funFact} Anyway, I have another question for you, navigator!",
-    "Attention passengers, we are passing through {country} airspace. {funFact} Time for the next question!",
-    "This is your captain. We've entered {country}. {funFact} Now, let me ask you another math question.",
-    "We're cruising over {country} now. {funFact} Here comes your next challenge!",
+    "We are now flying over {country}. {funFact} What a wonderful sight below!",
+    "Attention passengers, we are passing through {country} airspace. {funFact} Keep watching — more amazing sights ahead!",
+    "This is your captain. We've entered {country}. {funFact} Remember these details — there might be a quiz later!",
+    "We're cruising over {country} now. {funFact} I hope you're paying attention — you'll need to remember this!",
   ],
 };
 
