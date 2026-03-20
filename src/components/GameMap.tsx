@@ -620,7 +620,7 @@ export function GameMap({
           100% { transform: translate(-50%, -50%) scale(2.5); opacity: 0; }
         }
 
-        /* Plane - TRUE 3D effect */
+        /* Plane — realistic image */
         .game-plane-wrapper {
           position: relative;
           width: ${PLANE_SIZE}px;
@@ -630,133 +630,56 @@ export function GameMap({
           justify-content: center;
           transform-origin: center center;
           transition: transform 0.15s ease-out;
-          perspective: 600px;
         }
 
         .game-plane-3d-container {
           position: relative;
-          transform-style: preserve-3d;
-          animation: plane-fly-3d 2.5s ease-in-out infinite;
+          animation: plane-bob 3s ease-in-out infinite;
         }
 
-        /* Main plane body with 3D depth */
-        .game-plane-body {
-          position: relative;
-          transform-style: preserve-3d;
-          z-index: 3;
-        }
-
-        .game-plane-svg {
-          filter: drop-shadow(0 2px 1px rgba(0,0,0,0.3));
-          transform: translateZ(8px);
-        }
-
-        /* Fake underside darkened layer for 3D depth */
-        .game-plane-wing-shadow {
-          position: absolute;
-          top: 2px;
-          left: 2px;
-          right: -2px;
-          bottom: -2px;
-          background: rgba(0,0,0,0.35);
-          clip-path: polygon(
-            45% 0%, 55% 0%,
-            55% 38%, 100% 55%,
-            100% 65%, 55% 60%,
-            55% 78%, 65% 88%,
-            65% 95%, 50% 100%,
-            35% 95%, 35% 88%,
-            45% 78%, 45% 60%,
-            0% 65%, 0% 55%,
-            45% 38%
-          );
-          transform: translateZ(-2px);
-          z-index: 1;
+        .game-plane-img {
+          width: 90px;
+          height: 90px;
+          object-fit: contain;
+          filter: drop-shadow(0 6px 12px rgba(0,0,0,0.45)) drop-shadow(0 2px 4px rgba(0,0,0,0.3));
+          pointer-events: none;
+          user-select: none;
         }
 
         /* Ground shadow beneath the plane */
         .game-plane-shadow {
           position: absolute;
-          bottom: -12px;
+          bottom: -8px;
           left: 50%;
-          transform: translateX(-50%) scaleY(0.3) translateZ(-20px);
-          width: 70px;
-          height: 40px;
-          background: radial-gradient(ellipse, rgba(0,0,0,0.35) 0%, transparent 70%);
+          transform: translateX(-50%) scaleY(0.3);
+          width: 60px;
+          height: 30px;
+          background: radial-gradient(ellipse, rgba(0,0,0,0.3) 0%, transparent 70%);
           border-radius: 50%;
           z-index: 0;
-          animation: shadow-pulse 2.5s ease-in-out infinite;
+          animation: shadow-pulse 3s ease-in-out infinite;
         }
 
         /* Engine glow underneath */
         .game-plane-glow {
           position: absolute;
-          width: 55px;
-          height: 55px;
+          width: 50px;
+          height: 50px;
           border-radius: 50%;
-          background: radial-gradient(circle, hsla(210, 80%, 65%, 0.45) 0%, transparent 70%);
+          background: radial-gradient(circle, hsla(210, 80%, 65%, 0.35) 0%, transparent 70%);
           animation: plane-glow 2s ease-in-out infinite alternate;
           z-index: 1;
         }
 
-        /* Red blinking tail light */
-        .game-plane-red-light {
-          position: absolute;
-          bottom: 8px;
-          left: 50%;
-          transform: translateX(-50%) translateZ(10px);
-          width: 8px;
-          height: 8px;
-          border-radius: 50%;
-          background: #ff0000;
-          box-shadow: 0 0 6px 3px rgba(255, 0, 0, 0.7), 0 0 14px 6px rgba(255, 0, 0, 0.3);
-          z-index: 10;
-          animation: red-blink 1s ease-in-out infinite;
-        }
-
-        /* Wing tip lights */
-        .game-plane-white-light-left,
-        .game-plane-white-light-right {
-          position: absolute;
-          top: 52%;
-          width: 5px;
-          height: 5px;
-          border-radius: 50%;
-          background: #ffffff;
-          z-index: 10;
-          animation: wing-blink 1.5s ease-in-out infinite;
-        }
-        .game-plane-white-light-left {
-          left: 2px;
-          box-shadow: 0 0 4px 2px rgba(255, 255, 255, 0.6), 0 0 10px 4px rgba(0, 255, 0, 0.3);
-        }
-        .game-plane-white-light-right {
-          right: 2px;
-          box-shadow: 0 0 4px 2px rgba(255, 255, 255, 0.6), 0 0 10px 4px rgba(255, 0, 0, 0.3);
-        }
-
-        @keyframes wing-blink {
-          0%, 100% { opacity: 1; }
-          50% { opacity: 0.3; }
-        }
-
-        @keyframes red-blink {
-          0%, 100% { opacity: 1; box-shadow: 0 0 6px 3px rgba(255,0,0,0.8), 0 0 16px 8px rgba(255,0,0,0.4); }
-          50% { opacity: 0.15; box-shadow: 0 0 2px 1px rgba(255,0,0,0.3); }
-        }
-
-        /* 3D flying animation — tilt, bob, and subtle banking */
-        @keyframes plane-fly-3d {
-          0%   { transform: rotateX(25deg) rotateZ(0deg) translateY(0px) translateZ(0px); }
-          25%  { transform: rotateX(30deg) rotateZ(-2deg) translateY(-4px) translateZ(3px); }
-          50%  { transform: rotateX(22deg) rotateZ(1deg) translateY(0px) translateZ(0px); }
-          75%  { transform: rotateX(28deg) rotateZ(-1deg) translateY(-3px) translateZ(2px); }
-          100% { transform: rotateX(25deg) rotateZ(0deg) translateY(0px) translateZ(0px); }
+        /* Gentle bob animation */
+        @keyframes plane-bob {
+          0%, 100% { transform: translateY(0px); }
+          50% { transform: translateY(-4px); }
         }
 
         @keyframes shadow-pulse {
-          0%, 100% { opacity: 0.5; transform: translateX(-50%) scaleY(0.3) scaleX(1) translateZ(-20px); }
-          50% { opacity: 0.3; transform: translateX(-50%) scaleY(0.25) scaleX(0.9) translateZ(-20px); }
+          0%, 100% { opacity: 0.5; transform: translateX(-50%) scaleY(0.3) scaleX(1); }
+          50% { opacity: 0.3; transform: translateX(-50%) scaleY(0.25) scaleX(0.9); }
         }
 
         /* Speed decrease stutter on wrong answer */
@@ -774,8 +697,8 @@ export function GameMap({
         }
 
         @keyframes plane-glow {
-          0% { transform: scale(0.8); opacity: 0.4; }
-          100% { transform: scale(1.5); opacity: 0.8; }
+          0% { transform: scale(0.8); opacity: 0.3; }
+          100% { transform: scale(1.4); opacity: 0.7; }
         }
 
         /* Next point */
