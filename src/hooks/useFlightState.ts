@@ -33,6 +33,7 @@ interface FlightState {
   flightLog: FlightLog;
   quizQuestions: QuizQuestion[];
   showQuiz: boolean;
+  quizPassed: boolean | null;
 }
 
 function getRandomPair() {
