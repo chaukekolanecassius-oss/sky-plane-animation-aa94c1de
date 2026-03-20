@@ -20,7 +20,7 @@ interface GameMapProps {
   level?: number;
 }
 
-const PLANE_SIZE = 300;
+const PLANE_SIZE = 130;
 const PLANE_IMAGE_HEADING_OFFSET = 90;
 
 function makePlaneIcon(originCountry: string) {
@@ -652,8 +652,8 @@ export function GameMap({
         }
 
         .game-plane-img {
-          width: 270px;
-          height: 270px;
+          width: 120px;
+          height: 120px;
           object-fit: contain;
           filter: drop-shadow(0 6px 12px rgba(0,0,0,0.45)) drop-shadow(0 2px 4px rgba(0,0,0,0.3));
           pointer-events: none;
@@ -679,9 +679,9 @@ export function GameMap({
           position: absolute;
           top: 0;
           left: 0;
-          width: 270px;
-          height: 270px;
-          font-size: 220px;
+          width: 120px;
+          height: 120px;
+          font-size: 100px;
           line-height: 1;
           z-index: 15;
           pointer-events: none;
