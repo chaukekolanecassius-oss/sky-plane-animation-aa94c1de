@@ -680,13 +680,7 @@ export function GameMap({
           </div>
         )}
 
-        {/* Burst effect on correct */}
-        {feedback?.type === "correct" && (
-          <div
-            className="map-burst"
-            style={{ background: `radial-gradient(circle, hsla(152, 65%, 55%, 0.3) 0%, transparent 70%)` }}
-          />
-        )}
+        {/* Burst effect removed — no math feedback */}
       </div>
     </>
   );
