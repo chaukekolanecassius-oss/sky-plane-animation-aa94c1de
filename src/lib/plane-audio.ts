@@ -428,13 +428,12 @@ const QUESTION_INTROS = [
   "Here we go, next question.",
 ];
 
-/** Read a math question aloud with a short pilot intro */
+/** Read a math question aloud — never interrupts the pilot */
 export function speakQuestion(questionText: string) {
   if (!("speechSynthesis" in window)) return;
+  if (pilotSpeaking) return; // don't interrupt pilot
 
-  // Don't interrupt important announcements, just queue after a short delay
   const intro = QUESTION_INTROS[Math.floor(Math.random() * QUESTION_INTROS.length)];
-  // Convert math notation to speakable text
   const spoken = questionText
     .replace(/×/g, " times ")
     .replace(/÷/g, " divided by ")
@@ -447,24 +446,5 @@ export function speakQuestion(questionText: string) {
     .replace(/\)/g, ", close bracket, ");
 
   const msg = `${intro} What is ${spoken}?`;
-
-  const utterance = new SpeechSynthesisUtterance(msg);
-  utterance.rate = 0.90;
-  utterance.pitch = 0.85;
-  utterance.volume = 1.0;
-
-  const voices = speechSynthesis.getVoices();
-  const preferred = voices.find((v) => v.lang.startsWith("en") && v.name.toLowerCase().includes("male"));
-  const english = voices.find((v) => v.lang.startsWith("en"));
-  if (preferred) utterance.voice = preferred;
-  else if (english) utterance.voice = english;
-
-  // Wait for any current speech to finish, then speak
-  setTimeout(() => {
-    if (!speechSynthesis.speaking) {
-      speechSynthesis.speak(utterance);
-    } else {
-      speechSynthesis.speak(utterance); // queue it
-    }
-  }, 500);
+  speakMessage(msg, false);
 }
