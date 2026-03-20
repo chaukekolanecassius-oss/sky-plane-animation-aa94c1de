@@ -419,5 +419,6 @@ export function useFlightState() {
     startFlight,
     submitQuizAnswers,
     startNewJourney,
+    restartLevel,
   };
 }
