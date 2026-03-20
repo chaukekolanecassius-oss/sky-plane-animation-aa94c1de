@@ -424,13 +424,38 @@ export function GameMap({
     const startLat = prev.lat;
     const startLng = prev.lng;
     const startAngle = prev.angle;
-    const duration = feedback?.type === "correct" ? 500 : 700;
+    const duration = feedback?.type === "correct" ? 500 : 1200;
     const startTime = performance.now();
+    const isWrong = feedback?.type === "wrong";
+
+    // Add stutter class on wrong answer
+    if (isWrong) {
+      const el = planeMarker.current?.getElement();
+      if (el) {
+        const inner = el.querySelector(".game-plane-wrapper") as HTMLElement | null;
+        if (inner) {
+          inner.style.setProperty("--plane-rotate", `rotate(${90 - startAngle}deg)`);
+          inner.classList.add("stutter");
+          setTimeout(() => inner.classList.remove("stutter"), 900);
+        }
+      }
+    }
 
     const animate = (now: number) => {
       const elapsed = now - startTime;
       const p = Math.min(elapsed / duration, 1);
-      const ease = 1 - Math.pow(1 - p, 3);
+      // Wrong: slow start with hesitation; Correct: smooth ease-out
+      let ease: number;
+      if (isWrong) {
+        // Stagger: fast pause, slow crawl, then resume
+        if (p < 0.3) {
+          ease = p * 0.1; // barely move at first (deceleration)
+        } else {
+          ease = 0.03 + (p - 0.3) / 0.7 * 0.97; // slowly ramp back up
+        }
+      } else {
+        ease = 1 - Math.pow(1 - p, 3);
+      }
 
       const lat = startLat + (target.lat - startLat) * ease;
       const lng = startLng + (target.lng - startLng) * ease;
@@ -441,7 +466,7 @@ export function GameMap({
       const el = planeMarker.current?.getElement();
       if (el) {
         const inner = el.querySelector(".game-plane-wrapper") as HTMLElement | null;
-        if (inner) {
+        if (inner && !inner.classList.contains("stutter")) {
           const tilt = feedback?.type === "correct" ? Math.sin(p * Math.PI) * 8 : 0;
           inner.style.transform = `rotate(${90 - angle}deg) skewY(${tilt}deg)`;
         }
