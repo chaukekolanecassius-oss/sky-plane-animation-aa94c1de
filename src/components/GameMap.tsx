@@ -424,11 +424,11 @@ export function GameMap({
     const startLat = prev.lat;
     const startLng = prev.lng;
     const startAngle = prev.angle;
-    const duration = feedback?.type === "correct" ? 500 : 1200;
+    const duration = feedback?.type === "correct" ? 800 : 1800;
     const startTime = performance.now();
     const isWrong = feedback?.type === "wrong";
 
-    // Add stutter class on wrong answer
+    // Dim and shake the plane on wrong answer
     if (isWrong) {
       const el = planeMarker.current?.getElement();
       if (el) {
@@ -436,7 +436,7 @@ export function GameMap({
         if (inner) {
           inner.style.setProperty("--plane-rotate", `rotate(${90 - startAngle}deg)`);
           inner.classList.add("stutter");
-          setTimeout(() => inner.classList.remove("stutter"), 900);
+          setTimeout(() => inner.classList.remove("stutter"), 1200);
         }
       }
     }
@@ -444,17 +444,30 @@ export function GameMap({
     const animate = (now: number) => {
       const elapsed = now - startTime;
       const p = Math.min(elapsed / duration, 1);
-      // Wrong: slow start with hesitation; Correct: smooth ease-out
+
       let ease: number;
       if (isWrong) {
-        // Stagger: fast pause, slow crawl, then resume
-        if (p < 0.3) {
-          ease = p * 0.1; // barely move at first (deceleration)
+        // Decelerate → pause → slowly recover → smooth finish
+        if (p < 0.15) {
+          // Quick deceleration (barely moves)
+          ease = p * 0.05;
+        } else if (p < 0.35) {
+          // Nearly stopped — stalling
+          ease = 0.0075 + (p - 0.15) * 0.02;
+        } else if (p < 0.7) {
+          // Gradual speed recovery
+          const recovery = (p - 0.35) / 0.35;
+          ease = 0.0115 + recovery * recovery * 0.4;
         } else {
-          ease = 0.03 + (p - 0.3) / 0.7 * 0.97; // slowly ramp back up
+          // Smooth cruise to target
+          const finalP = (p - 0.7) / 0.3;
+          ease = 0.4115 + (1 - Math.pow(1 - finalP, 2)) * 0.5885;
         }
       } else {
-        ease = 1 - Math.pow(1 - p, 3);
+        // Smooth ease-in-out for correct answers and normal movement
+        ease = p < 0.5
+          ? 2 * p * p
+          : 1 - Math.pow(-2 * p + 2, 2) / 2;
       }
 
       const lat = startLat + (target.lat - startLat) * ease;
@@ -467,8 +480,11 @@ export function GameMap({
       if (el) {
         const inner = el.querySelector(".game-plane-wrapper") as HTMLElement | null;
         if (inner && !inner.classList.contains("stutter")) {
-          const tilt = feedback?.type === "correct" ? Math.sin(p * Math.PI) * 8 : 0;
+          const tilt = feedback?.type === "correct" ? Math.sin(p * Math.PI) * 6 : 0;
+          // Dim the plane during wrong-answer deceleration
+          const brightness = isWrong && p < 0.5 ? 0.5 + p : 1;
           inner.style.transform = `rotate(${90 - angle}deg) skewY(${tilt}deg)`;
+          inner.style.filter = `brightness(${brightness})`;
         }
       }
 
