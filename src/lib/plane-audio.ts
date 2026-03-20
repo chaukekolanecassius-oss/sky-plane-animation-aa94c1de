@@ -370,29 +370,29 @@ const CONTEXT_COOLDOWN = 20000;
 export function playContextAnnouncement(
   originName: string,
   destName: string,
-  kmLeft: number,
-  progress: number
+  timeRemaining: number,
+  progress: number,
+  currentCountry: string
 ) {
   const now = Date.now();
   if (now - lastContextTime < CONTEXT_COOLDOWN) return;
   lastContextTime = now;
 
-  const originCountry = originName.includes(",") ? originName.split(",").pop()?.trim() : originName;
   const destCountry = destName.includes(",") ? destName.split(",").pop()?.trim() : destName;
 
-  const kmFormatted = kmLeft.toLocaleString();
+  const minutes = Math.floor(timeRemaining / 60);
+  const seconds = timeRemaining % 60;
+  const timeStr = minutes > 0
+    ? `${minutes} minute${minutes !== 1 ? "s" : ""} and ${seconds} second${seconds !== 1 ? "s" : ""}`
+    : `${seconds} second${seconds !== 1 ? "s" : ""}`;
 
   let msg: string;
   if (progress < 40) {
-    const options = [
-      `We are currently flying over the skies near ${originCountry}. We have approximately ${kmFormatted} kilometres remaining to ${destCountry}.`,
-    ];
-    msg = options[0];
+    msg = `Attention passengers, we are currently passing over ${currentCountry}. We have approximately ${timeStr} before landing in ${destCountry}. Keep solving those questions!`;
+  } else if (progress < 75) {
+    msg = `We are now flying over ${currentCountry}, making good progress. About ${timeStr} until we land in ${destCountry}. Stay focused, navigator!`;
   } else {
-    const options = [
-      `Passengers, we are now approaching ${destCountry} airspace. Only ${kmFormatted} kilometres to go.`,
-    ];
-    msg = options[0];
+    msg = `Passengers, we are approaching ${destCountry}. Only ${timeStr} remaining. Almost there!`;
   }
 
   speakMessage(msg);
