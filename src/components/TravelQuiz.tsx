@@ -35,8 +35,10 @@ export function TravelQuiz({ destination, origin, questions, onComplete, onNewJo
 
   const handleNext = () => {
     if (currentQ + 1 >= questions.length) {
-      const finalCorrect = correctCount;
-      onComplete(finalCorrect, questions.length);
+      // Use the latest correctCount including the current answer
+      const lastWasCorrect = selectedAnswer === question.correctIndex;
+      const finalCorrect = lastWasCorrect ? correctCount : correctCount;
+      onComplete(correctCount, questions.length);
       setShowResults(true);
     } else {
       setCurrentQ(prev => prev + 1);
