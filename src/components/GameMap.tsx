@@ -386,7 +386,7 @@ export function GameMap({
   // When actual progress changes (answer submitted), animate a jump
   useEffect(() => {
     const curve = flightCurve.current;
-    if (!map || !curve.length || !planeMarker.current || !progressLine.current || !trailLine.current) return;
+    if (!mapRef.current || !curve.length || !planeMarker.current || !progressLine.current || !trailLine.current) return;
 
     const targetT = progress / 100;
     const prev = currentPos.current;
