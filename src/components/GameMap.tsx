@@ -119,6 +119,7 @@ export function GameMap({
   tripHistory = [],
   level = 1,
   timeRemaining = 0,
+  flightContext,
 }: GameMapProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const mapRef = useRef<L.Map | null>(null);
