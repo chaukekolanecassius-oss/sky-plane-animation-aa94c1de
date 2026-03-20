@@ -469,7 +469,7 @@ export function GameMap({
         const inner = el.querySelector(".game-plane-wrapper") as HTMLElement | null;
         if (inner && !inner.classList.contains("stutter")) {
           const brightness = isWrong && p < 0.5 ? 0.5 + p : 1;
-          inner.style.transform = `rotate(${getPlaneRotation(fixedHeadingRef.current)}deg)`;
+          inner.style.transform = `rotate(${getPlaneRotation(angle)}deg)`;
           inner.style.filter = `brightness(${brightness})`;
         }
       }
