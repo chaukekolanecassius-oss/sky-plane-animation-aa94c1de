@@ -384,168 +384,33 @@ export function GameMap({
     map.fitBounds(L.latLngBounds(start, end).pad(0.15), { maxZoom: 6 });
   }, [start, end, originName, destName, colors]);
 
-  // Continuous idle drift — the plane always moves slowly forward
-  const idleProgressRef = useRef(0);
-  const lastProgressRef = useRef(0);
-  const idleFrameRef = useRef<number | null>(null);
-
-  // When actual progress changes (answer submitted), animate a jump
+  // Smooth plane movement — simply follows timer-based progress
   useEffect(() => {
     const curve = flightCurve.current;
     if (!mapRef.current || !curve.length || !planeMarker.current || !progressLine.current || !trailLine.current) return;
 
     const targetT = progress / 100;
-    const prev = currentPos.current;
-    const target = { ...interpolatePointAlongCurve(curve, targetT), angle: getRenderedCurveAngle(mapRef.current, curve, targetT) };
+    const point = interpolatePointAlongCurve(curve, targetT);
+    const angle = getRenderedCurveAngle(mapRef.current, curve, targetT);
+
+    planeMarker.current.setLatLng([point.lat, point.lng]);
+    currentPos.current = { ...point, angle };
+
+    const el = planeMarker.current.getElement();
+    if (el) {
+      const inner = el.querySelector(".game-plane-wrapper") as HTMLElement | null;
+      if (inner) {
+        inner.style.transform = `rotate(${getPlaneRotation(angle)}deg)`;
+      }
+    }
+
+    const curveIndex = Math.round(targetT * (curve.length - 1));
+    const slice = curve.slice(0, curveIndex + 1);
+    progressLine.current.setLatLngs(slice);
+    trailLine.current.setLatLngs(slice);
 
     updateNextPoint(curve, targetT);
-
-    if (!prev) {
-      currentPos.current = target;
-      idleProgressRef.current = progress;
-      lastProgressRef.current = progress;
-      planeMarker.current.setLatLng([target.lat, target.lng]);
-      const curveIndex = Math.round(targetT * (curve.length - 1));
-      const slice = curve.slice(0, curveIndex + 1);
-      progressLine.current.setLatLngs(slice);
-      trailLine.current.setLatLngs(slice);
-
-      const el = planeMarker.current.getElement();
-      if (el) {
-        const inner = el.querySelector(".game-plane-wrapper") as HTMLElement | null;
-        if (inner) inner.style.transform = `rotate(${getPlaneRotation(target.angle)}deg)`;
-      }
-      return;
-    }
-
-    if (animFrameRef.current) cancelAnimationFrame(animFrameRef.current);
-
-    const startT = idleProgressRef.current / 100;
-    const startAngle = getRenderedCurveAngle(mapRef.current, curve, startT);
-    const duration = feedback?.type === "correct" ? 1400 : 2200;
-    const startTime = performance.now();
-    const isWrong = feedback?.type === "wrong";
-
-    if (isWrong) {
-      const el = planeMarker.current?.getElement();
-      if (el) {
-        const inner = el.querySelector(".game-plane-wrapper") as HTMLElement | null;
-        if (inner) {
-          inner.style.setProperty("--plane-rotate", `rotate(${getPlaneRotation(startAngle)}deg)`);
-          inner.classList.add("stutter");
-          setTimeout(() => inner.classList.remove("stutter"), 1200);
-        }
-      }
-    }
-
-    const animate = (now: number) => {
-      const elapsed = now - startTime;
-      const p = Math.min(elapsed / duration, 1);
-
-      let ease: number;
-      if (isWrong) {
-        if (p < 0.15) { ease = p * 0.05; }
-        else if (p < 0.35) { ease = 0.0075 + (p - 0.15) * 0.02; }
-        else if (p < 0.7) {
-          const recovery = (p - 0.35) / 0.35;
-          ease = 0.0115 + recovery * recovery * 0.4;
-        } else {
-          const finalP = (p - 0.7) / 0.3;
-          ease = 0.4115 + (1 - Math.pow(1 - finalP, 2)) * 0.5885;
-        }
-      } else {
-        ease = p * p * p * (p * (p * 6 - 15) + 10);
-      }
-
-      const currentT = startT + (targetT - startT) * ease;
-      const currentPoint = interpolatePointAlongCurve(curve, currentT);
-      const angle = getRenderedCurveAngle(mapRef.current, curve, currentT);
-
-      planeMarker.current?.setLatLng([currentPoint.lat, currentPoint.lng]);
-      currentPos.current = { ...currentPoint, angle };
-
-      const el = planeMarker.current?.getElement();
-      if (el) {
-        const inner = el.querySelector(".game-plane-wrapper") as HTMLElement | null;
-        if (inner && !inner.classList.contains("stutter")) {
-          const brightness = isWrong && p < 0.5 ? 0.5 + p : 1;
-          inner.style.transform = `rotate(${getPlaneRotation(angle)}deg)`;
-          inner.style.filter = `brightness(${brightness})`;
-        }
-      }
-
-      const curveIndex = Math.round(currentT * (curve.length - 1));
-      const slice = curve.slice(0, curveIndex + 1);
-      progressLine.current?.setLatLngs(slice);
-      trailLine.current?.setLatLngs(slice);
-
-      if (p < 1) {
-        animFrameRef.current = requestAnimationFrame(animate);
-      } else {
-        currentPos.current = target;
-        idleProgressRef.current = progress;
-        lastProgressRef.current = progress;
-        nextPointMarker.current?.remove();
-      }
-    };
-
-    animFrameRef.current = requestAnimationFrame(animate);
-    return () => {
-      if (animFrameRef.current) cancelAnimationFrame(animFrameRef.current);
-    };
-  }, [progress, feedback]);
-
-  // Continuous idle drift — plane slowly creeps forward between answers
-  useEffect(() => {
-    const curve = flightCurve.current;
-    if (!curve.length || !planeMarker.current) return;
-
-    let lastTime = performance.now();
-    const DRIFT_SPEED = 0.8; // percent per second — steady normal pace
-
-    const idleDrift = (now: number) => {
-      const dt = (now - lastTime) / 1000;
-      lastTime = now;
-
-      // Only drift when no answer-triggered animation is running
-      if (animFrameRef.current == null || idleProgressRef.current >= lastProgressRef.current) {
-        const maxDrift = Math.min(lastProgressRef.current + 4, 99); // don't drift past target + small buffer
-        const actualMax = Math.max(maxDrift, progress);
-        
-        if (idleProgressRef.current < actualMax && idleProgressRef.current < 99) {
-          idleProgressRef.current = Math.min(idleProgressRef.current + DRIFT_SPEED * dt, actualMax);
-          
-          const driftT = idleProgressRef.current / 100;
-          const pos = { ...interpolatePointAlongCurve(curve, driftT), angle: getRenderedCurveAngle(mapRef.current, curve, driftT) };
-          
-          planeMarker.current?.setLatLng([pos.lat, pos.lng]);
-          currentPos.current = pos;
-          
-          const el = planeMarker.current?.getElement();
-          if (el) {
-            const inner = el.querySelector(".game-plane-wrapper") as HTMLElement | null;
-            if (inner && !inner.classList.contains("stutter")) {
-              inner.style.transform = `rotate(${getPlaneRotation(pos.angle)}deg)`;
-              inner.style.filter = `brightness(1)`;
-            }
-          }
-
-          // Update trail lines
-          const curveIndex = Math.round(driftT * (curve.length - 1));
-          const slice = curve.slice(0, curveIndex + 1);
-          progressLine.current?.setLatLngs(slice);
-          trailLine.current?.setLatLngs(slice);
-        }
-      }
-
-      idleFrameRef.current = requestAnimationFrame(idleDrift);
-    };
-
-    idleFrameRef.current = requestAnimationFrame(idleDrift);
-    return () => {
-      if (idleFrameRef.current) cancelAnimationFrame(idleFrameRef.current);
-    };
-  }, [start, end]);
+  }, [progress]);
 
   function updateNextPoint(curve: L.LatLng[], targetT: number) {
     const map = mapRef.current;
@@ -641,7 +506,7 @@ export function GameMap({
           align-items: center;
           justify-content: center;
           transform-origin: center center;
-          transition: transform 0.15s ease-out;
+          transition: transform 1s linear;
         }
 
         .game-plane-3d-container {
@@ -741,19 +606,7 @@ export function GameMap({
           50% { opacity: 0.3; transform: translateX(-50%) scaleY(0.25) scaleX(0.9); }
         }
 
-        /* Speed decrease stutter on wrong answer */
-        .game-plane-wrapper.stutter {
-          animation: plane-stutter 0.8s ease-out forwards;
-        }
-        @keyframes plane-stutter {
-          0% { filter: brightness(1); }
-          10% { transform: var(--plane-rotate) translateX(-3px); filter: brightness(0.7); }
-          20% { transform: var(--plane-rotate) translateX(2px); filter: brightness(0.85); }
-          35% { transform: var(--plane-rotate) translateX(-2px); filter: brightness(0.75); }
-          50% { transform: var(--plane-rotate) translateX(1px); filter: brightness(0.9); }
-          70% { transform: var(--plane-rotate); filter: brightness(0.95); }
-          100% { filter: brightness(1); }
-        }
+        /* Stutter removed — plane flies smoothly */
 
         @keyframes plane-glow {
           0% { transform: scale(0.8); opacity: 0.3; }
