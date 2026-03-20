@@ -19,7 +19,7 @@ interface GameMapProps {
   level?: number;
 }
 
-const PLANE_SIZE = 300;
+const PLANE_SIZE = 200;
 const PLANE_IMAGE_HEADING_OFFSET = 90;
 
 function makePlaneIcon() {
@@ -496,7 +496,7 @@ export function GameMap({
     if (!curve.length || !planeMarker.current) return;
 
     let lastTime = performance.now();
-    const DRIFT_SPEED = 0.35; // percent per second — slow, gentle drift
+    const DRIFT_SPEED = 0.8; // percent per second — steady normal pace
 
     const idleDrift = (now: number) => {
       const dt = (now - lastTime) / 1000;
@@ -644,8 +644,8 @@ export function GameMap({
         }
 
         .game-plane-img {
-          width: 270px;
-          height: 270px;
+          width: 180px;
+          height: 180px;
           object-fit: contain;
           filter: drop-shadow(0 6px 12px rgba(0,0,0,0.45)) drop-shadow(0 2px 4px rgba(0,0,0,0.3));
           pointer-events: none;
