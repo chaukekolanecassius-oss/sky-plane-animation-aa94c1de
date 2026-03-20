@@ -835,7 +835,7 @@ export function GameMap({
       <div className="relative rounded-2xl overflow-hidden">
         <div
           style={{
-            transform: `rotate(${rotation}deg)`,
+            transform: `rotate(${rotation}deg) scale(${rotation % 360 !== 0 ? 1.45 : 1})`,
             transition: "transform 0.5s cubic-bezier(0.4, 0, 0.2, 1)",
           }}
         >
