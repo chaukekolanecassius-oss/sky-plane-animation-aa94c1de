@@ -269,6 +269,7 @@ export function useGameState(topic: Topic, educationLevel: EducationLevel) {
     progress,
     questionsRequired,
     timeRemaining,
+    landingComplete,
     submitAnswer,
     clearFeedback,
     clearLevelUp,
