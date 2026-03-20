@@ -195,13 +195,26 @@ function GameScreen({ topic, educationLevel, onBack }: GameScreenProps) {
       {game.journeyComplete && !game.journeyWon && (
         <div className="fixed inset-0 z-[2000] bg-black/70 backdrop-blur-sm flex items-center justify-center p-4 animate-fade-in">
           <div className="surface-elevated rounded-2xl p-8 max-w-md w-full text-center space-y-5">
-            <div className="text-6xl">⏱️</div>
-            <h2 className="text-2xl font-bold text-destructive">Time's Up!</h2>
-            <p className="text-muted-foreground">
-              The plane landed before you could answer all 3 questions. Don't give up — try again!
+            {/* Plane flying back animation */}
+            <div className="relative h-16 flex items-center justify-center overflow-hidden">
+              <div className="absolute text-4xl animate-bounce" style={{ animation: 'planeBack 2s ease-in-out infinite' }}>
+                ✈️
+              </div>
+              <style>{`
+                @keyframes planeBack {
+                  0% { transform: translateX(60px) scaleX(-1); }
+                  50% { transform: translateX(-60px) scaleX(-1); }
+                  100% { transform: translateX(60px) scaleX(-1); }
+                }
+              `}</style>
+            </div>
+            <h2 className="text-2xl font-bold text-destructive">Oops! Bad Luck 😔</h2>
+            <p className="text-lg text-muted-foreground font-medium">
+              Try again — you'll get it next time!
             </p>
             <p className="text-sm text-muted-foreground">
-              You answered <span className="font-bold text-foreground">{game.answeredThisTrip}</span> of 3 questions
+              You answered <span className="font-bold text-foreground">{game.answeredThisTrip}</span> of 3 questions.
+              The plane is heading back to <span className="font-bold text-foreground">{game.origin.name}</span>.
             </p>
             <Button onClick={game.startNewJourney} size="lg" className="w-full rounded-xl">
               Try Again ✈️

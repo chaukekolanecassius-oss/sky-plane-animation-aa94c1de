@@ -160,7 +160,7 @@ export function DestinationReached({
 
         <Button onClick={onNewJourney} size="lg" className="w-full rounded-xl text-sm font-semibold">
           <Plane className="w-4 h-4 mr-2" />
-          {isMaxLevel ? "New Journey" : `Start Level ${nextLevel} Journey`}
+          {isMaxLevel ? "New Journey" : `Continue to Next Destination 🚀`}
         </Button>
       </div>
     </div>
