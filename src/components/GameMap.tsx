@@ -230,7 +230,7 @@ export function GameMap({
     const map = L.map(containerRef.current, {
       center: [10, 20],
       zoom: 2,
-      minZoom: 2,
+      minZoom: 1,
       maxZoom: 8,
       zoomControl: true,
       attributionControl: false,
