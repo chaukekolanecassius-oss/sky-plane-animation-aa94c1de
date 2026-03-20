@@ -163,67 +163,7 @@ export function GameMap({
     }
   }, []);
 
-  // Track question count for "new question" announcements
-  const questionCountRef = useRef(0);
   const lastNarrationProgress = useRef(0);
-
-  // Pilot announcements on feedback — asks next question after each answer
-  useEffect(() => {
-    if (!feedback) return;
-    if (feedback.type === "correct") {
-      questionCountRef.current += 1;
-      playPilotAnnouncement("correct");
-
-      // After brief celebration, narrate country info then ask next question
-      if (progress < 90) {
-        const country = progress < 50 ? originName : destName;
-        setTimeout(() => {
-          playPilotAnnouncement("newQuestion", { country });
-        }, 2500);
-      }
-    } else {
-      playPilotAnnouncement("wrong");
-    }
-  }, [feedback]);
-
-  // Periodic context narration — every ~25% progress, announce country + time
-  useEffect(() => {
-    const step = Math.floor(progress / 25) * 25;
-    if (step > lastNarrationProgress.current && step > 0 && step < 100) {
-      lastNarrationProgress.current = step;
-      const country = progress < 50 ? originName : destName;
-      playContextAnnouncement(originName, destName, timeRemaining, progress, country);
-    }
-  }, [progress, originName, destName, timeRemaining]);
-
-  // Halfway, landing & context announcements
-  useEffect(() => {
-    if (progress >= 45 && progress < 60 && !halfwayAnnouncedRef.current) {
-      halfwayAnnouncedRef.current = true;
-      playPilotAnnouncement("halfway");
-    }
-    if (progress >= 95) {
-      playPilotAnnouncement("landing", { destination: destName });
-    }
-  }, [progress, originName, destName, start, end]);
-
-  // Reset halfway ref on new route
-  useEffect(() => {
-    halfwayAnnouncedRef.current = false;
-  }, [start, end]);
-
-  // Show floating feedback text
-  useEffect(() => {
-    if (!feedback) return;
-    if (feedback.type === "correct") {
-      const km = Math.round(Math.random() * 300 + 100);
-      setFloatingText({ text: `+${km} km ✈️`, type: "correct" });
-    } else {
-      setFloatingText({ text: "-200 km", type: "wrong" });
-    }
-    const timer = setTimeout(() => setFloatingText(null), 1500);
-    return () => clearTimeout(timer);
-  }, [feedback]);
 
   // Init map
   useEffect(() => {
