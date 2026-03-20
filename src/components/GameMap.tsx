@@ -661,25 +661,6 @@ export function GameMap({
           )}
         </div>
 
-        {/* Floating feedback text */}
-        {floatingText && (
-          <div className="map-floating-text">
-            <span
-              className="font-mono-game font-bold text-2xl px-4 py-2 rounded-full backdrop-blur-sm"
-              style={{
-                color: floatingText.type === "correct" ? "hsl(152, 65%, 55%)" : "hsl(0, 65%, 60%)",
-                background: floatingText.type === "correct" ? "hsla(152, 65%, 55%, 0.15)" : "hsla(0, 65%, 60%, 0.15)",
-                textShadow: floatingText.type === "correct"
-                  ? "0 0 20px hsla(152, 65%, 55%, 0.5)"
-                  : "0 0 20px hsla(0, 65%, 60%, 0.3)",
-              }}
-            >
-              {floatingText.text}
-            </span>
-          </div>
-        )}
-
-        {/* Burst effect removed — no math feedback */}
       </div>
     </>
   );
