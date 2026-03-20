@@ -84,7 +84,8 @@ function GameScreen({ topic, educationLevel, onBack }: GameScreenProps) {
   const handlePreFlightComplete = useCallback(() => {
     setShowPreFlight(false);
     setPreFlightDone(true);
-  }, []);
+    game.startFlight();
+  }, [game.startFlight]);
 
   const handleResetHistory = useCallback(() => {
     clearTripHistory();
