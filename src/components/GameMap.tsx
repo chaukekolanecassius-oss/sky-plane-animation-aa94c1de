@@ -156,7 +156,7 @@ export function GameMap({
     }
   }, [feedback]);
 
-  // Halfway & landing announcements
+  // Halfway, landing & context announcements
   useEffect(() => {
     if (progress >= 45 && progress < 60 && !halfwayAnnouncedRef.current) {
       halfwayAnnouncedRef.current = true;
@@ -165,7 +165,18 @@ export function GameMap({
     if (progress >= 95) {
       playPilotAnnouncement("landing");
     }
-  }, [progress]);
+    // Contextual country/distance announcements at ~25% and ~65%
+    if (progress >= 20 && progress < 35) {
+      const totalKm = start.distanceTo(end) / 1000;
+      const kmLeft = Math.round(totalKm * (1 - progress / 100));
+      playContextAnnouncement(originName, destName, kmLeft, progress);
+    }
+    if (progress >= 60 && progress < 75) {
+      const totalKm = start.distanceTo(end) / 1000;
+      const kmLeft = Math.round(totalKm * (1 - progress / 100));
+      playContextAnnouncement(originName, destName, kmLeft, progress);
+    }
+  }, [progress, originName, destName, start, end]);
 
   // Reset halfway ref on new route
   useEffect(() => {
