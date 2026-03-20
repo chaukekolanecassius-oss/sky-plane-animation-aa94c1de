@@ -135,6 +135,7 @@ export function GameMap({
   const [rotation, setRotation] = useState(0);
   const hasPilotedRef = useRef(false);
   const halfwayAnnouncedRef = useRef(false);
+  const fixedHeadingRef = useRef<number>(0);
 
   const handleRotateLeft = useCallback(() => setRotation(r => r - 45), []);
   const handleRotateRight = useCallback(() => setRotation(r => r + 45), []);
@@ -370,8 +371,9 @@ export function GameMap({
     locationMarkers.current = [originM, destM];
     planeMarker.current = L.marker(start, { icon: makePlaneIcon(originName), zIndexOffset: 1000 }).addTo(map);
 
-    // Set initial plane rotation toward destination
+    // Set fixed plane heading toward destination (locked for entire flight)
     const initAngle = getRenderedCurveAngle(mapRef.current, curve, 0);
+    fixedHeadingRef.current = initAngle;
     const el = planeMarker.current.getElement();
     if (el) {
       const inner = el.querySelector(".game-plane-wrapper") as HTMLElement | null;
@@ -410,7 +412,7 @@ export function GameMap({
       const el = planeMarker.current.getElement();
       if (el) {
         const inner = el.querySelector(".game-plane-wrapper") as HTMLElement | null;
-        if (inner) inner.style.transform = `rotate(${getPlaneRotation(target.angle)}deg)`;
+        if (inner) inner.style.transform = `rotate(${getPlaneRotation(fixedHeadingRef.current)}deg)`;
       }
       return;
     }
@@ -428,7 +430,7 @@ export function GameMap({
       if (el) {
         const inner = el.querySelector(".game-plane-wrapper") as HTMLElement | null;
         if (inner) {
-          inner.style.setProperty("--plane-rotate", `rotate(${getPlaneRotation(startAngle)}deg)`);
+          inner.style.setProperty("--plane-rotate", `rotate(${getPlaneRotation(fixedHeadingRef.current)}deg)`);
           inner.classList.add("stutter");
           setTimeout(() => inner.classList.remove("stutter"), 1200);
         }
@@ -466,7 +468,7 @@ export function GameMap({
         const inner = el.querySelector(".game-plane-wrapper") as HTMLElement | null;
         if (inner && !inner.classList.contains("stutter")) {
           const brightness = isWrong && p < 0.5 ? 0.5 + p : 1;
-          inner.style.transform = `rotate(${getPlaneRotation(angle)}deg)`;
+          inner.style.transform = `rotate(${getPlaneRotation(fixedHeadingRef.current)}deg)`;
           inner.style.filter = `brightness(${brightness})`;
         }
       }
@@ -522,7 +524,7 @@ export function GameMap({
           if (el) {
             const inner = el.querySelector(".game-plane-wrapper") as HTMLElement | null;
             if (inner && !inner.classList.contains("stutter")) {
-              inner.style.transform = `rotate(${getPlaneRotation(pos.angle)}deg)`;
+              inner.style.transform = `rotate(${getPlaneRotation(fixedHeadingRef.current)}deg)`;
               inner.style.filter = `brightness(1)`;
             }
           }
