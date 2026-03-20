@@ -119,6 +119,7 @@ function GameScreen({ topic, educationLevel, onBack }: GameScreenProps) {
           tripHistory={tripHistory}
           feedback={game.feedback}
           level={game.level}
+          timeRemaining={game.timeRemaining}
         />
 
         {/* Legend & stats overlay */}
