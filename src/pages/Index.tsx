@@ -168,14 +168,6 @@ function GameScreen({ topic, educationLevel, onBack }: GameScreenProps) {
         totalFlightTime={game.flightTimeSeconds}
       />
 
-      {/* In-flight educational popups */}
-      {preFlightDone && !game.journeyComplete && (
-        <InFlightPopup
-          progress={game.progress}
-          originName={game.origin.name}
-          destName={game.destination.name}
-        />
-      )}
 
       {/* Pre-flight country info overlay */}
       {showPreFlight && (
