@@ -143,25 +143,25 @@ export function useGameState(topic: Topic, educationLevel: EducationLevel) {
       setLandingComplete(false);
       return;
     }
-    // Animate from current position to 100 over ~2.5s
+    // Continue at the same pace: 1 tick per second, same % per tick as during flight
     const elapsed = state.flightTimeSeconds - timeRemaining;
     const currentPct = Math.min((elapsed / state.flightTimeSeconds) * 100, 99);
     setLandingProgress(currentPct);
 
-    const remaining = 100 - currentPct;
-    const steps = 25;
-    const stepTime = 2500 / steps;
-    let step = 0;
+    const pctPerSecond = 100 / state.flightTimeSeconds;
+    const tickMs = 1000; // same 1-second ticks
+    let current = currentPct;
 
     const interval = setInterval(() => {
-      step++;
-      const pct = currentPct + (remaining * step) / steps;
-      setLandingProgress(Math.min(pct, 100));
-      if (step >= steps) {
+      current += pctPerSecond;
+      if (current >= 100) {
+        setLandingProgress(100);
         clearInterval(interval);
         setLandingComplete(true);
+      } else {
+        setLandingProgress(current);
       }
-    }, stepTime);
+    }, tickMs);
 
     return () => clearInterval(interval);
   }, [state.journeyComplete, state.journeyWon, state.flightTimeSeconds, timeRemaining]);
