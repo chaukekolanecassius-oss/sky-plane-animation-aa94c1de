@@ -204,42 +204,48 @@ export function stopEngineSound() {
 // Pilot announcements using SpeechSynthesis
 const PILOT_MESSAGES = {
   takeoff: [
-    "Ladies and gentlemen, this is your captain speaking. We are now departing from {origin}. Our destination today is {destination}. Sit back, relax, and enjoy the flight!",
-    "Good day passengers. Welcome aboard Sky Explorer Airlines. We are leaving {origin} now. Engines at full thrust — wheels up! I'll share some interesting facts about the countries we pass along the way.",
-    "Welcome aboard! We're taking off from {origin}, heading to {destination}. I'll be your guide — pointing out landmarks and sharing fun facts as we fly!",
+    "Ladies and gentlemen, this is your captain speaking. We are now departing from {origin}. Our destination today is {destination}. Pay close attention during our flight — I'll be sharing facts and there will be a quiz when we land!",
+    "Good day passengers. Welcome aboard Sky Explorer Airlines. We are leaving {origin} now, heading to {destination}. Listen carefully to everything I say — you'll need to remember it for the travel quiz at landing!",
+    "Welcome aboard! We're taking off from {origin}, destination: {destination}. I'll be your guide, sharing facts about every country we pass. Remember the details — quiz time at landing!",
   ],
   halfway: [
-    "Attention passengers, we have reached cruising altitude. We are now halfway to our destination. What a beautiful view from up here!",
-    "This is your captain. We are at the midpoint of our journey. Sit back and enjoy the scenery below.",
+    "Attention passengers, we are now halfway to {destination}. What a beautiful view from up here! Keep listening — more facts coming your way.",
+    "This is your captain. We are at the midpoint of our journey to {destination}. Stay alert — everything I mention could appear in the quiz!",
   ],
   landing: [
-    "Attention passengers, we have arrived at {destination}! Welcome to {destination}. Thank you for flying with Sky Explorer Airlines. Time for a quick travel quiz!",
-    "Ladies and gentlemen, we've touched down in {destination}! Another wonderful journey. Let's see how much you remember from our flight!",
-    "This is your captain. We have landed safely at {destination}. I hope you enjoyed the facts along the way — now test your knowledge!",
+    "Attention passengers, we have arrived at {destination}! Welcome to {destination}. Thank you for flying with Sky Explorer Airlines. Now let's see how much you remember!",
+    "Ladies and gentlemen, we've touched down in {destination}! Time for the travel quiz — let's see if you were paying attention!",
+    "This is your captain. We have landed safely at {destination}. I hope you remembered all those facts — quiz time!",
   ],
-  newQuestion: [
-    "We are now flying over {country}. {funFact} What a wonderful sight below!",
-    "Attention passengers, we are passing through {country} airspace. {funFact} Keep watching — more amazing sights ahead!",
-    "This is your captain. We've entered {country}. {funFact} Remember these details — there might be a quiz later!",
-    "We're cruising over {country} now. {funFact} I hope you're paying attention — you'll need to remember this!",
+  flyover: [
+    "We are now flying over {country}. Here's an interesting fact: {funFact} Remember this — it might be in the quiz!",
+    "Attention passengers, we are passing through {country} airspace. Did you know? {funFact} Keep that in mind!",
+    "This is your captain. We've entered {country}. {funFact} Pay attention — you'll need to recall this later!",
+    "We're cruising over {country} now. {funFact} Make sure you remember which countries we fly over!",
+  ],
+  destFacts: [
+    "As we approach {destination}, here's what you should know: The temperature there is {temp}, with {climate} weather. The best time to visit is {bestTime}. Must-see attractions include {attractions}.",
+    "Getting closer to {destination}! Quick briefing: expect {temp} temperatures and {climate} conditions. Don't miss {attractions}! Best visiting season: {bestTime}.",
   ],
 };
 
 let lastPilotTime = 0;
-const PILOT_COOLDOWN = 5000;
+const PILOT_COOLDOWN = 3000;
 
 /** Track whether the pilot (high-priority) is currently speaking */
 let pilotSpeaking = false;
 
+/** Queue of messages waiting to be spoken */
+let messageQueue: string[] = [];
+let processingQueue = false;
+
 function speakMessage(msg: string, isPilot = true) {
   if (!("speechSynthesis" in window)) return;
 
-  // Pilot announcements cancel everything; question reads wait for pilot
   if (isPilot) {
     speechSynthesis.cancel();
     pilotSpeaking = true;
   } else if (pilotSpeaking || speechSynthesis.speaking) {
-    // Don't interrupt the pilot with answer feedback / question reads
     return;
   }
 
@@ -255,14 +261,38 @@ function speakMessage(msg: string, isPilot = true) {
   else if (english) utterance.voice = english;
 
   if (isPilot) {
-    utterance.onend = () => { pilotSpeaking = false; };
-    utterance.onerror = () => { pilotSpeaking = false; };
+    utterance.onend = () => {
+      pilotSpeaking = false;
+      processNextInQueue();
+    };
+    utterance.onerror = () => {
+      pilotSpeaking = false;
+      processNextInQueue();
+    };
   }
 
   speechSynthesis.speak(utterance);
 }
 
-// Fun facts / mini stories about each country
+function processNextInQueue() {
+  if (messageQueue.length === 0) {
+    processingQueue = false;
+    return;
+  }
+  const next = messageQueue.shift()!;
+  setTimeout(() => speakMessage(next), 1500);
+}
+
+/** Queue a message to be spoken after the current one finishes */
+export function queuePilotMessage(msg: string) {
+  messageQueue.push(msg);
+  if (!processingQueue && !pilotSpeaking) {
+    processingQueue = true;
+    processNextInQueue();
+  }
+}
+
+// Fun facts about each country
 const COUNTRY_FACTS: Record<string, string[]> = {
   "South Africa": [
     "Did you know South Africa has three capital cities? Pretoria, Cape Town, and Bloemfontein!",
@@ -348,10 +378,10 @@ function getCountryFact(country: string): string {
 
 export function playPilotAnnouncement(
   type: keyof typeof PILOT_MESSAGES,
-  context?: { origin?: string; destination?: string; country?: string }
+  context?: { origin?: string; destination?: string; country?: string; temp?: string; climate?: string; bestTime?: string; attractions?: string }
 ) {
   const now = Date.now();
-  if (type !== "takeoff" && type !== "landing" && type !== "newQuestion" && now - lastPilotTime < PILOT_COOLDOWN) return;
+  if (type !== "takeoff" && type !== "landing" && type !== "flyover" && type !== "destFacts" && now - lastPilotTime < PILOT_COOLDOWN) return;
 
   const messages = PILOT_MESSAGES[type];
   let msg = messages[Math.floor(Math.random() * messages.length)];
@@ -362,12 +392,16 @@ export function playPilotAnnouncement(
     msg = msg.replace(/\{country\}/g, context.country);
     msg = msg.replace(/\{funFact\}/g, getCountryFact(context.country));
   }
+  if (context?.temp) msg = msg.replace(/\{temp\}/g, context.temp);
+  if (context?.climate) msg = msg.replace(/\{climate\}/g, context.climate);
+  if (context?.bestTime) msg = msg.replace(/\{bestTime\}/g, context.bestTime);
+  if (context?.attractions) msg = msg.replace(/\{attractions\}/g, context.attractions);
 
   speakMessage(msg);
   lastPilotTime = now;
 }
 
-// Context-aware announcements: country info & distance remaining
+// Context-aware announcements
 let lastContextTime = 0;
 const CONTEXT_COOLDOWN = 20000;
 
@@ -392,7 +426,6 @@ export function playContextAnnouncement(
 
   let msg: string;
   if (progress < 40) {
-  if (progress < 40) {
     msg = `Attention passengers, we are currently passing over ${currentCountry}. We have approximately ${timeStr} before landing in ${destCountry}. Enjoy the view!`;
   } else if (progress < 75) {
     msg = `We are now flying over ${currentCountry}, making good progress. About ${timeStr} until we land in ${destCountry}. What a journey!`;
@@ -404,6 +437,8 @@ export function playContextAnnouncement(
 }
 
 export function stopPilotAnnouncements() {
+  messageQueue = [];
+  processingQueue = false;
   if ("speechSynthesis" in window) {
     speechSynthesis.cancel();
   }
