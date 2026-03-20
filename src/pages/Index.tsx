@@ -180,8 +180,14 @@ function GameScreen({ topic, educationLevel, onBack }: GameScreenProps) {
         />
       )}
 
-      {game.showLevelUp && (
-        <LevelUpOverlay level={game.level} onDismiss={game.clearLevelUp} />
+      {game.showLevelComplete && (
+        <LevelCompleteOverlay
+          level={game.level}
+          onContinue={() => {
+            game.clearLevelComplete();
+            game.startNewJourney();
+          }}
+        />
       )}
 
       {game.journeyComplete && game.journeyWon && game.landingComplete && (
