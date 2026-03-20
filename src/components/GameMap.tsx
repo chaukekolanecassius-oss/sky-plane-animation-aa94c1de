@@ -369,7 +369,7 @@ export function GameMap({
       .addTo(map);
 
     locationMarkers.current = [originM, destM];
-    planeMarker.current = L.marker(start, { icon: makePlaneIcon(), zIndexOffset: 1000 }).addTo(map);
+    planeMarker.current = L.marker(start, { icon: makePlaneIcon(originName), zIndexOffset: 1000 }).addTo(map);
 
     // Set initial plane rotation toward destination
     const initAngle = getRenderedCurveAngle(mapRef.current, curve, 0);
