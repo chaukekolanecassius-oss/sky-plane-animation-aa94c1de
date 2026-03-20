@@ -403,3 +403,53 @@ export function stopPilotAnnouncements() {
     speechSynthesis.cancel();
   }
 }
+
+const QUESTION_INTROS = [
+  "Here's your next question.",
+  "Alright navigator, solve this one.",
+  "Next challenge coming up.",
+  "Let's see if you can crack this.",
+  "Try this one, captain.",
+  "Here we go, next question.",
+];
+
+/** Read a math question aloud with a short pilot intro */
+export function speakQuestion(questionText: string) {
+  if (!("speechSynthesis" in window)) return;
+
+  // Don't interrupt important announcements, just queue after a short delay
+  const intro = QUESTION_INTROS[Math.floor(Math.random() * QUESTION_INTROS.length)];
+  // Convert math notation to speakable text
+  const spoken = questionText
+    .replace(/×/g, " times ")
+    .replace(/÷/g, " divided by ")
+    .replace(/\+/g, " plus ")
+    .replace(/-/g, " minus ")
+    .replace(/\^/g, " to the power of ")
+    .replace(/√/g, "square root of ")
+    .replace(/π/g, "pi")
+    .replace(/\(/g, ", open bracket, ")
+    .replace(/\)/g, ", close bracket, ");
+
+  const msg = `${intro} What is ${spoken}?`;
+
+  const utterance = new SpeechSynthesisUtterance(msg);
+  utterance.rate = 0.92;
+  utterance.pitch = 0.85;
+  utterance.volume = 0.7;
+
+  const voices = speechSynthesis.getVoices();
+  const preferred = voices.find((v) => v.lang.startsWith("en") && v.name.toLowerCase().includes("male"));
+  const english = voices.find((v) => v.lang.startsWith("en"));
+  if (preferred) utterance.voice = preferred;
+  else if (english) utterance.voice = english;
+
+  // Wait for any current speech to finish, then speak
+  setTimeout(() => {
+    if (!speechSynthesis.speaking) {
+      speechSynthesis.speak(utterance);
+    } else {
+      speechSynthesis.speak(utterance); // queue it
+    }
+  }, 500);
+}
