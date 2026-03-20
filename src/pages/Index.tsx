@@ -164,6 +164,8 @@ function GameScreen({ topic, educationLevel, onBack }: GameScreenProps) {
         currentLevel={game.level}
         correctSinceLevel={game.correctSinceLevel}
         questionsRequired={game.questionsRequired}
+        timeRemaining={game.timeRemaining}
+        totalFlightTime={game.flightTimeSeconds}
       />
 
       {/* In-flight educational popups */}
