@@ -412,7 +412,7 @@ export function GameMap({
       const el = planeMarker.current.getElement();
       if (el) {
         const inner = el.querySelector(".game-plane-wrapper") as HTMLElement | null;
-        if (inner) inner.style.transform = `rotate(${getPlaneRotation(target.angle)}deg)`;
+        if (inner) inner.style.transform = `rotate(${getPlaneRotation(fixedHeadingRef.current)}deg)`;
       }
       return;
     }
