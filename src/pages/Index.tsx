@@ -183,7 +183,7 @@ function GameScreen({ topic, educationLevel, onBack }: GameScreenProps) {
         <LevelUpOverlay level={game.level} onDismiss={game.clearLevelUp} />
       )}
 
-      {game.journeyComplete && game.journeyWon && (
+      {game.journeyComplete && game.journeyWon && game.landingComplete && (
         <DestinationReached
           destination={game.destination.name}
           score={game.score}
