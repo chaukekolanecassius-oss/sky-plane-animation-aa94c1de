@@ -424,7 +424,7 @@ export function GameMap({
     const startLat = prev.lat;
     const startLng = prev.lng;
     const startAngle = prev.angle;
-    const duration = feedback?.type === "correct" ? 800 : 1800;
+    const duration = feedback?.type === "correct" ? 1400 : 2200;
     const startTime = performance.now();
     const isWrong = feedback?.type === "wrong";
 
