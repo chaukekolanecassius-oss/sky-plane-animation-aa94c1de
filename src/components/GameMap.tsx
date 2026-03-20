@@ -18,7 +18,7 @@ interface GameMapProps {
   level?: number;
 }
 
-const PLANE_SIZE = 120;
+const PLANE_SIZE = 160;
 
 // Country flag color bands for plane fill
 const COUNTRY_FLAG_BANDS: Record<string, { colors: string[]; layout: "horizontal" | "vertical" }> = {
