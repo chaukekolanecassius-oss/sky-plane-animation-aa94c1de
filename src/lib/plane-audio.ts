@@ -378,7 +378,7 @@ function getCountryFact(country: string): string {
 
 export function playPilotAnnouncement(
   type: keyof typeof PILOT_MESSAGES,
-  context?: { origin?: string; destination?: string; country?: string; temp?: string; climate?: string; bestTime?: string; attractions?: string }
+  context?: Record<string, string | undefined>
 ) {
   const now = Date.now();
   if (type !== "takeoff" && type !== "landing" && type !== "flyover" && type !== "destFacts" && now - lastPilotTime < PILOT_COOLDOWN) return;
@@ -386,16 +386,19 @@ export function playPilotAnnouncement(
   const messages = PILOT_MESSAGES[type];
   let msg = messages[Math.floor(Math.random() * messages.length)];
   
-  if (context?.origin) msg = msg.replace(/\{origin\}/g, context.origin);
-  if (context?.destination) msg = msg.replace(/\{destination\}/g, context.destination);
+  // Replace all {placeholder} tokens with context values
+  if (context) {
+    for (const [key, value] of Object.entries(context)) {
+      if (value) {
+        msg = msg.replace(new RegExp(`\\{${key}\\}`, "g"), value);
+      }
+    }
+  }
+  
+  // Replace {funFact} with a country-specific fact if country is provided
   if (context?.country) {
-    msg = msg.replace(/\{country\}/g, context.country);
     msg = msg.replace(/\{funFact\}/g, getCountryFact(context.country));
   }
-  if (context?.temp) msg = msg.replace(/\{temp\}/g, context.temp);
-  if (context?.climate) msg = msg.replace(/\{climate\}/g, context.climate);
-  if (context?.bestTime) msg = msg.replace(/\{bestTime\}/g, context.bestTime);
-  if (context?.attractions) msg = msg.replace(/\{attractions\}/g, context.attractions);
 
   speakMessage(msg);
   lastPilotTime = now;
