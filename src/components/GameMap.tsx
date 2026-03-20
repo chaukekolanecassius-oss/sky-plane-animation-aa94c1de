@@ -431,7 +431,7 @@ export function GameMap({
       if (el) {
         const inner = el.querySelector(".game-plane-wrapper") as HTMLElement | null;
         if (inner) {
-          inner.style.setProperty("--plane-rotate", `rotate(${getPlaneRotation(fixedHeadingRef.current)}deg)`);
+          inner.style.setProperty("--plane-rotate", `rotate(${getPlaneRotation(startAngle)}deg)`);
           inner.classList.add("stutter");
           setTimeout(() => inner.classList.remove("stutter"), 1200);
         }
