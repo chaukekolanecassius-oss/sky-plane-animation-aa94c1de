@@ -25,7 +25,7 @@ function makePlaneIcon() {
     html: `<div class="game-plane-wrapper">
       <div class="game-plane-glow"></div>
       <div class="game-plane-heartbeat">
-        <svg class="game-plane-svg" viewBox="0 0 512 512" width="48" height="48">
+        <svg class="game-plane-svg" viewBox="0 0 512 512" width="58" height="58">
           <path d="M505.4 308.3L296 212.2V54.5c0-30.2-24.5-54.5-40-54.5S216 24.3 216 54.5v157.7L6.6 308.3c-4.2 2-6.6 6.3-6.6 10.9v31.7c0 6.4 5.8 11.2 12 9.9L216 320v96l-48 36v28c0 4.8 3.7 8.9 8.4 9.8l79.6 17.8 79.6-17.8c4.7-.9 8.4-5 8.4-9.8v-28l-48-36v-96l204 40.8c6.2 1.2 12-3.5 12-9.9v-31.7c0-4.6-2.4-8.9-6.6-10.9z" fill="white" stroke="hsl(210,80%,65%)" stroke-width="8"/>
         </svg>
       </div>
