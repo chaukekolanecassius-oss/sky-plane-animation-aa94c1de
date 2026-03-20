@@ -116,7 +116,6 @@ export function GameMap({
   destLat,
   destLng,
   tripHistory = [],
-  feedback,
   level = 1,
   timeRemaining = 0,
 }: GameMapProps) {
