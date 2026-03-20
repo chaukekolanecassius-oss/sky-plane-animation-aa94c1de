@@ -168,6 +168,29 @@ export function GameMap({
     }
   }, []);
 
+  // Halfway & landing announcements with flight stats
+  useEffect(() => {
+    if (progress >= 45 && progress < 60 && !halfwayAnnouncedRef.current) {
+      halfwayAnnouncedRef.current = true;
+      playPilotAnnouncement("halfway", {
+        destination: destName,
+        ...flightContext,
+      });
+    }
+    if (progress >= 95) {
+      playPilotAnnouncement("landing", {
+        origin: originName,
+        destination: destName,
+        ...flightContext,
+      });
+    }
+  }, [progress, originName, destName, flightContext]);
+
+  // Reset halfway ref on new route
+  useEffect(() => {
+    halfwayAnnouncedRef.current = false;
+  }, [start, end]);
+
   const lastNarrationProgress = useRef(0);
 
   // Init map
