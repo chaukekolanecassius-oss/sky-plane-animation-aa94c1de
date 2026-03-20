@@ -2,6 +2,7 @@ import { useState, useEffect, useRef } from "react";
 import { Send } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { speakQuestion } from "@/lib/plane-audio";
 
 interface MathQuestionProps {
   questionText: string;
@@ -34,6 +35,7 @@ export function MathQuestion({
   useEffect(() => {
     setValue("");
     inputRef.current?.focus();
+    speakQuestion(questionText);
   }, [questionText]);
 
   const handleSubmit = (e: React.FormEvent) => {
