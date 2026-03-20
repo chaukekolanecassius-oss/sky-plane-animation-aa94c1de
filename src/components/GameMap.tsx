@@ -371,8 +371,9 @@ export function GameMap({
     locationMarkers.current = [originM, destM];
     planeMarker.current = L.marker(start, { icon: makePlaneIcon(originName), zIndexOffset: 1000 }).addTo(map);
 
-    // Set initial plane rotation toward destination
+    // Set fixed plane heading toward destination (locked for entire flight)
     const initAngle = getRenderedCurveAngle(mapRef.current, curve, 0);
+    fixedHeadingRef.current = initAngle;
     const el = planeMarker.current.getElement();
     if (el) {
       const inner = el.querySelector(".game-plane-wrapper") as HTMLElement | null;
