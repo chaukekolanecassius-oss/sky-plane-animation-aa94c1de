@@ -8,8 +8,9 @@ interface TravelQuizProps {
   destination: string;
   origin: string;
   questions: QuizQuestion[];
-  onComplete: (correctCount: number) => void;
+  onComplete: (correctCount: number, totalQuestions: number) => void;
   onNewJourney: () => void;
+  onRetry: () => void;
   totalScore: number;
 }
 
