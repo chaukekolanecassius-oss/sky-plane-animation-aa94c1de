@@ -198,14 +198,27 @@ export function GameMap({
   useEffect(() => {
     if (!hasPilotedRef.current) {
       hasPilotedRef.current = true;
-      setTimeout(() => playPilotAnnouncement("takeoff"), 1500);
+      setTimeout(() => playPilotAnnouncement("takeoff", { origin: originName, destination: destName }), 1500);
     }
   }, []);
+
+  // Track question count for "new question" announcements
+  const questionCountRef = useRef(0);
 
   // Pilot announcements on feedback
   useEffect(() => {
     if (!feedback) return;
     if (feedback.type === "correct") {
+      questionCountRef.current += 1;
+      // After the first correct answer, announce new question with country context
+      if (questionCountRef.current > 0 && progress < 90) {
+        // Pick a nearby country based on progress
+        const nearbyCountries = [originName, destName];
+        const country = progress < 50 ? originName : destName;
+        setTimeout(() => {
+          playPilotAnnouncement("newQuestion", { country });
+        }, 2000);
+      }
       playPilotAnnouncement("correct");
     } else {
       playPilotAnnouncement("wrong");
@@ -219,18 +232,7 @@ export function GameMap({
       playPilotAnnouncement("halfway");
     }
     if (progress >= 95) {
-      playPilotAnnouncement("landing");
-    }
-    // Contextual country/distance announcements at ~25% and ~65%
-    if (progress >= 20 && progress < 35) {
-      const totalKm = start.distanceTo(end) / 1000;
-      const kmLeft = Math.round(totalKm * (1 - progress / 100));
-      playContextAnnouncement(originName, destName, kmLeft, progress);
-    }
-    if (progress >= 60 && progress < 75) {
-      const totalKm = start.distanceTo(end) / 1000;
-      const kmLeft = Math.round(totalKm * (1 - progress / 100));
-      playContextAnnouncement(originName, destName, kmLeft, progress);
+      playPilotAnnouncement("landing", { destination: destName });
     }
   }, [progress, originName, destName, start, end]);
 
