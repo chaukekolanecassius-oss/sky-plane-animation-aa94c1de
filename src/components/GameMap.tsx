@@ -293,16 +293,16 @@ export function GameMap({
     tripHistory.forEach((trip) => {
       const path = trip.path.map(([lat, lng]) => L.latLng(lat, lng));
       const line = L.polyline(path, {
-        color: "hsl(340, 75%, 55%)",
-        weight: 2.5,
+        color: "hsl(0, 85%, 60%)",
+        weight: 3.5,
         opacity: 0,
-        dashArray: "6 8",
+        dashArray: "8 6",
       }).addTo(map);
       let opacity = 0;
       const fadeIn = () => {
-        opacity = Math.min(opacity + 0.05, 0.6);
+        opacity = Math.min(opacity + 0.05, 1);
         line.setStyle({ opacity });
-        if (opacity < 0.6) requestAnimationFrame(fadeIn);
+        if (opacity < 1) requestAnimationFrame(fadeIn);
       };
       requestAnimationFrame(fadeIn);
       historyLines.current.push(line);
