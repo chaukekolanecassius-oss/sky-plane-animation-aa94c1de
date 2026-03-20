@@ -149,6 +149,10 @@ function GameScreen() {
     flight.startNewJourney();
   }, [flight.startNewJourney]);
 
+  const handleRetry = useCallback(() => {
+    flight.restartLevel();
+  }, [flight.restartLevel]);
+
   return (
     <div className="min-h-screen flex flex-col items-center px-4 py-6 md:py-10 max-w-5xl mx-auto gap-5 relative">
       <FloatingClouds />
