@@ -62,8 +62,8 @@ export function GameHeader({
           <div className="badge-pill hover:scale-105 transition-transform">
             LVL <span className="text-primary font-semibold">{level}</span>
           </div>
-          <div className="badge-pill hover:scale-105 transition-transform">
-            Trip <span className="text-primary font-semibold">{tripNumber}</span>
+          <div className="badge-pill hover:scale-105 transition-transform flex items-center gap-1.5">
+            <StarDisplay filledStars={starsInLevel} totalStars={3} size="sm" />
           </div>
           {streak > 1 && (
             <div className="badge-pill flex items-center gap-1 animate-scale-in border-gold/30 hover:scale-105 transition-transform">
