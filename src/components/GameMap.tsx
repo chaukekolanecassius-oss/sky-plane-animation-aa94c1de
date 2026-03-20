@@ -249,11 +249,17 @@ export function GameMap({
       maxZoom: 8,
       zoomControl: true,
       attributionControl: false,
+      worldCopyJump: true,
     });
 
     L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}", {
       maxZoom: 19,
       attribution: "Tiles &copy; Esri",
+    }).addTo(map);
+
+    L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}", {
+      maxZoom: 19,
+      attribution: "Labels &copy; Esri",
     }).addTo(map);
 
     mapRef.current = map;
