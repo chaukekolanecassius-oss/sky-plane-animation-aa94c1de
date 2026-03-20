@@ -26,7 +26,34 @@ function makePlaneIcon() {
       <div class="game-plane-glow"></div>
       <div class="game-plane-heartbeat">
         <svg class="game-plane-svg" viewBox="0 0 512 512" width="58" height="58">
-          <path d="M505.4 308.3L296 212.2V54.5c0-30.2-24.5-54.5-40-54.5S216 24.3 216 54.5v157.7L6.6 308.3c-4.2 2-6.6 6.3-6.6 10.9v31.7c0 6.4 5.8 11.2 12 9.9L216 320v96l-48 36v28c0 4.8 3.7 8.9 8.4 9.8l79.6 17.8 79.6-17.8c4.7-.9 8.4-5 8.4-9.8v-28l-48-36v-96l204 40.8c6.2 1.2 12-3.5 12-9.9v-31.7c0-4.6-2.4-8.9-6.6-10.9z" fill="white" stroke="hsl(210,80%,65%)" stroke-width="8"/>
+          <defs>
+            <clipPath id="plane-clip">
+              <path d="M505.4 308.3L296 212.2V54.5c0-30.2-24.5-54.5-40-54.5S216 24.3 216 54.5v157.7L6.6 308.3c-4.2 2-6.6 6.3-6.6 10.9v31.7c0 6.4 5.8 11.2 12 9.9L216 320v96l-48 36v28c0 4.8 3.7 8.9 8.4 9.8l79.6 17.8 79.6-17.8c4.7-.9 8.4-5 8.4-9.8v-28l-48-36v-96l204 40.8c6.2 1.2 12-3.5 12-9.9v-31.7c0-4.6-2.4-8.9-6.6-10.9z"/>
+            </clipPath>
+          </defs>
+          <!-- SA Flag as plane fill -->
+          <g clip-path="url(#plane-clip)">
+            <!-- Red top band -->
+            <rect x="0" y="0" width="512" height="85" fill="#DE3831"/>
+            <!-- White stripe -->
+            <rect x="0" y="85" width="512" height="25" fill="#FFFFFF"/>
+            <!-- Green Y-band background -->
+            <rect x="0" y="110" width="512" height="292" fill="#007A4D"/>
+            <!-- White stripe bottom -->
+            <rect x="0" y="402" width="512" height="25" fill="#FFFFFF"/>
+            <!-- Blue bottom band -->
+            <rect x="0" y="427" width="512" height="85" fill="#002395"/>
+            <!-- Green Y shape -->
+            <polygon points="0,0 200,256 0,512 160,512 280,340 512,340 512,172 280,172 160,0" fill="#007A4D"/>
+            <!-- White Y outline -->
+            <polygon points="0,30 180,256 0,482 0,512 40,512 210,290 512,290 512,340 280,340 160,512 120,512 0,400 0,370 100,256 0,142 0,112 120,0 160,0 280,172 512,172 512,222 210,222 40,0 0,0" fill="#FFFFFF" opacity="0.35"/>
+            <!-- Black Y inner -->
+            <polygon points="0,85 160,256 0,427 0,370 100,256 0,142" fill="#000000"/>
+            <!-- Gold Y border -->
+            <polygon points="0,60 175,256 0,452 0,427 145,256 0,85" fill="#FFB612" opacity="0.8"/>
+          </g>
+          <!-- Plane outline -->
+          <path d="M505.4 308.3L296 212.2V54.5c0-30.2-24.5-54.5-40-54.5S216 24.3 216 54.5v157.7L6.6 308.3c-4.2 2-6.6 6.3-6.6 10.9v31.7c0 6.4 5.8 11.2 12 9.9L216 320v96l-48 36v28c0 4.8 3.7 8.9 8.4 9.8l79.6 17.8 79.6-17.8c4.7-.9 8.4-5 8.4-9.8v-28l-48-36v-96l204 40.8c6.2 1.2 12-3.5 12-9.9v-31.7c0-4.6-2.4-8.9-6.6-10.9z" fill="none" stroke="hsl(210,80%,65%)" stroke-width="6"/>
         </svg>
       </div>
     </div>`,
