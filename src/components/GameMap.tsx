@@ -646,6 +646,9 @@ export function GameMap({
 
         .game-plane-3d-container {
           position: relative;
+          display: flex;
+          align-items: center;
+          justify-content: center;
         }
 
         .game-plane-img {
