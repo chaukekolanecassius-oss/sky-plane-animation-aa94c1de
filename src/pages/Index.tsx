@@ -175,6 +175,7 @@ function GameScreen() {
           tripHistory={tripHistory}
           level={1}
           timeRemaining={flight.timeRemaining}
+          flightContext={flightContext}
         />
 
         {/* Legend & stats overlay */}
