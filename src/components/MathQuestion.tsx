@@ -54,7 +54,6 @@ export function MathQuestion({
   useEffect(() => {
     setValue("");
     inputRef.current?.focus();
-    speakQuestion(questionText);
   }, [questionText]);
 
   const handleSubmit = (e: React.FormEvent) => {
