@@ -356,7 +356,6 @@ export function playPilotAnnouncement(
   const messages = PILOT_MESSAGES[type];
   let msg = messages[Math.floor(Math.random() * messages.length)];
   
-  // Replace placeholders
   if (context?.origin) msg = msg.replace(/\{origin\}/g, context.origin);
   if (context?.destination) msg = msg.replace(/\{destination\}/g, context.destination);
   if (context?.country) {
