@@ -368,7 +368,7 @@ export function GameMap({
     planeMarker.current = L.marker(start, { icon: makePlaneIcon(), zIndexOffset: 1000 }).addTo(map);
 
     // Set initial plane rotation toward destination
-    const initAngle = getRenderedCurveAngle(map, curve, 0);
+    const initAngle = getRenderedCurveAngle(mapRef.current, curve, 0);
     const el = planeMarker.current.getElement();
     if (el) {
       const inner = el.querySelector(".game-plane-wrapper") as HTMLElement | null;
@@ -390,7 +390,7 @@ export function GameMap({
 
     const targetT = progress / 100;
     const prev = currentPos.current;
-    const target = { ...interpolatePointAlongCurve(curve, targetT), angle: getRenderedCurveAngle(map, curve, targetT) };
+    const target = { ...interpolatePointAlongCurve(curve, targetT), angle: getRenderedCurveAngle(mapRef.current, curve, targetT) };
 
     updateNextPoint(curve, targetT);
 
