@@ -209,26 +209,36 @@ export function GameMap({
 
   // Track question count for "new question" announcements
   const questionCountRef = useRef(0);
+  const lastNarrationProgress = useRef(0);
 
-  // Pilot announcements on feedback
+  // Pilot announcements on feedback — asks next question after each answer
   useEffect(() => {
     if (!feedback) return;
     if (feedback.type === "correct") {
       questionCountRef.current += 1;
-      // After the first correct answer, announce new question with country context
-      if (questionCountRef.current > 0 && progress < 90) {
-        // Pick a nearby country based on progress
-        const nearbyCountries = [originName, destName];
+      playPilotAnnouncement("correct");
+
+      // After brief celebration, narrate country info then ask next question
+      if (progress < 90) {
         const country = progress < 50 ? originName : destName;
         setTimeout(() => {
           playPilotAnnouncement("newQuestion", { country });
-        }, 2000);
+        }, 2500);
       }
-      playPilotAnnouncement("correct");
     } else {
       playPilotAnnouncement("wrong");
     }
   }, [feedback]);
+
+  // Periodic context narration as the plane drifts — every ~20% progress
+  useEffect(() => {
+    const step = Math.floor(progress / 20) * 20;
+    if (step > lastNarrationProgress.current && step > 0 && step < 100) {
+      lastNarrationProgress.current = step;
+      const kmLeft = Math.round(((100 - progress) / 100) * 8000);
+      playContextAnnouncement(originName, destName, kmLeft, progress);
+    }
+  }, [progress, originName, destName]);
 
   // Halfway, landing & context announcements
   useEffect(() => {
