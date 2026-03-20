@@ -101,10 +101,9 @@ function GameScreen({ topic, educationLevel, onBack }: GameScreenProps) {
         streak={game.streak}
         origin={game.origin.name}
         destination={game.destination.name}
-        distanceTravelled={game.distanceTraveled}
-        totalDistance={game.totalDistance}
         progress={game.progress}
         topicLabel={TOPIC_LABELS[topic]}
+        tripNumber={game.tripNumber}
         onBack={onBack}
       />
 
