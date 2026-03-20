@@ -669,6 +669,39 @@ export function GameMap({
           animation: shadow-pulse 3s ease-in-out infinite;
         }
 
+        /* Country flag on the plane body */
+        .game-plane-flag {
+          position: absolute;
+          top: 50%;
+          left: 50%;
+          transform: translate(-50%, -50%);
+          font-size: 28px;
+          z-index: 10;
+          pointer-events: none;
+          filter: drop-shadow(0 1px 3px rgba(0,0,0,0.5));
+          line-height: 1;
+        }
+
+        /* Red tail light — blinks behind the plane */
+        .game-plane-tail-light {
+          position: absolute;
+          bottom: 18px;
+          left: 50%;
+          transform: translateX(-50%);
+          width: 10px;
+          height: 10px;
+          border-radius: 50%;
+          background: #ff0000;
+          box-shadow: 0 0 8px 4px rgba(255, 0, 0, 0.7), 0 0 20px 8px rgba(255, 0, 0, 0.3);
+          z-index: 10;
+          animation: tail-blink 1s ease-in-out infinite;
+        }
+
+        @keyframes tail-blink {
+          0%, 100% { opacity: 1; box-shadow: 0 0 8px 4px rgba(255,0,0,0.8), 0 0 20px 8px rgba(255,0,0,0.4); }
+          50% { opacity: 0.15; box-shadow: 0 0 3px 1px rgba(255,0,0,0.3); }
+        }
+
         /* Engine glow underneath */
         .game-plane-glow {
           position: absolute;
