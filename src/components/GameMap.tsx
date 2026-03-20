@@ -178,8 +178,13 @@ export function GameMap({
   const historyLines = useRef<L.Polyline[]>([]);
   const dashAnimRef = useRef<number | null>(null);
   const [floatingText, setFloatingText] = useState<{ text: string; type: "correct" | "wrong" } | null>(null);
+  const [rotation, setRotation] = useState(0);
   const hasPilotedRef = useRef(false);
   const halfwayAnnouncedRef = useRef(false);
+
+  const handleRotateLeft = useCallback(() => setRotation(r => r - 45), []);
+  const handleRotateRight = useCallback(() => setRotation(r => r + 45), []);
+  const handleResetRotation = useCallback(() => setRotation(0), []);
 
   const colors = LEVEL_COLORS[Math.min(level - 1, LEVEL_COLORS.length - 1)];
   const start = useMemo(() => L.latLng(originLat, originLng), [originLat, originLng]);
