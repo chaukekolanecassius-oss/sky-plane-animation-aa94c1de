@@ -400,7 +400,7 @@ export function GameMap({
     if (el) {
       const inner = el.querySelector(".game-plane-wrapper") as HTMLElement | null;
       if (inner) {
-        inner.style.transform = `rotate(${getPlaneRotation(fixedHeadingRef.current)}deg)`;
+        inner.style.transform = `rotate(${getPlaneRotation(angle)}deg)`;
       }
     }
 
@@ -506,7 +506,7 @@ export function GameMap({
           align-items: center;
           justify-content: center;
           transform-origin: center center;
-          transition: transform 1s linear;
+          transition: transform 3s ease-in-out;
         }
 
         .game-plane-3d-container {
