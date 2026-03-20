@@ -69,10 +69,8 @@ export function TravelQuiz({ destination, origin, questions, onComplete, onNewJo
             </p>
             <p className="text-sm text-muted-foreground">
               {correctCount === questions.length
-                ? "Perfect score! You're an amazing traveller! 🌟"
-                : correctCount >= questions.length / 2
-                ? "Great job! You paid attention to the pilot! ✈️"
-                : "Keep listening to the pilot next time! 👂"}
+                ? "Perfect score! You're moving to the next level! 🌟"
+                : "You need a perfect score to advance. Try again! 🔄"}
             </p>
           </div>
 
