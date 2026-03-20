@@ -571,6 +571,25 @@ export function GameMap({
           animation: plane-glow 2s ease-in-out infinite alternate;
         }
 
+        /* Red blinking navigation light on top */
+        .game-plane-red-light {
+          position: absolute;
+          top: 8px;
+          left: 50%;
+          transform: translateX(-50%);
+          width: 8px;
+          height: 8px;
+          border-radius: 50%;
+          background: #ff0000;
+          box-shadow: 0 0 6px 3px rgba(255, 0, 0, 0.7), 0 0 14px 6px rgba(255, 0, 0, 0.3);
+          z-index: 10;
+          animation: red-blink 1s ease-in-out infinite;
+        }
+        @keyframes red-blink {
+          0%, 100% { opacity: 1; box-shadow: 0 0 6px 3px rgba(255,0,0,0.8), 0 0 16px 8px rgba(255,0,0,0.4); }
+          50% { opacity: 0.15; box-shadow: 0 0 2px 1px rgba(255,0,0,0.3); }
+        }
+
         /* Heartbeat wrapper around the SVG */
         .game-plane-heartbeat {
           position: relative;
