@@ -363,11 +363,13 @@ export function useFlightState() {
     return countries[idx];
   }, [progress, state.flightLog.countriesPassed]);
 
-  const submitQuizAnswers = useCallback((correctCount: number) => {
+  const submitQuizAnswers = useCallback((correctCount: number, totalQuestions: number) => {
+    const allCorrect = correctCount === totalQuestions;
     setState(prev => ({
       ...prev,
       score: prev.score + correctCount * 100,
       showQuiz: false,
+      quizPassed: allCorrect,
     }));
   }, []);
 
