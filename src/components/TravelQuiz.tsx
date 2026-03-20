@@ -36,7 +36,7 @@ export function TravelQuiz({ destination, origin, questions, onComplete, onNewJo
   const handleNext = () => {
     if (currentQ + 1 >= questions.length) {
       const finalCorrect = correctCount;
-      onComplete(finalCorrect);
+      onComplete(finalCorrect, questions.length);
       setShowResults(true);
     } else {
       setCurrentQ(prev => prev + 1);
