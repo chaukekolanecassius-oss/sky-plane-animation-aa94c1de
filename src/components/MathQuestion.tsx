@@ -3,7 +3,6 @@ import { Send } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { speakQuestion } from "@/lib/plane-audio";
-import { Input } from "@/components/ui/input";
 
 interface MathQuestionProps {
   questionText: string;
