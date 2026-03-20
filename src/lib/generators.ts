@@ -15,266 +15,245 @@ function randInt(min: number, max: number): number {
   return Math.floor(Math.random() * (max - min + 1)) + min;
 }
 
-// ── Addition ──
+// ── Addition (simple across all levels) ──
 function generateAddition(level: number): MathQuestion {
-  let a: number, b: number, text: string, answer: number;
+  let a: number, b: number;
   switch (level) {
-    case 1: a = randInt(1, 10); b = randInt(1, 10); break;
-    case 2: a = randInt(10, 50); b = randInt(10, 50); break;
-    case 3: a = randInt(50, 200); b = randInt(50, 200); break;
-    case 4: a = randInt(100, 500); b = randInt(100, 500); break;
-    default: a = randInt(200, 1000); b = randInt(200, 1000);
+    case 1: a = randInt(1, 5); b = randInt(1, 5); break;
+    case 2: a = randInt(2, 10); b = randInt(2, 10); break;
+    case 3: a = randInt(5, 15); b = randInt(5, 15); break;
+    case 4: a = randInt(10, 25); b = randInt(5, 20); break;
+    default: a = randInt(10, 30); b = randInt(10, 30);
   }
-  text = `${a} + ${b}`;
-  answer = a + b;
-  return { text, answer, topic: "addition", level };
+  return { text: `${a} + ${b}`, answer: a + b, topic: "addition", level };
 }
 
-// ── Subtraction ──
+// ── Subtraction (simple, no negatives) ──
 function generateSubtraction(level: number): MathQuestion {
   let a: number, b: number;
   switch (level) {
-    case 1: a = randInt(5, 20); b = randInt(1, a); break;
-    case 2: a = randInt(20, 100); b = randInt(10, a); break;
-    case 3: a = randInt(100, 500); b = randInt(50, a); break;
-    case 4: a = randInt(200, 1000); b = randInt(100, a); break;
-    default: a = randInt(500, 2000); b = randInt(200, a);
+    case 1: a = randInt(5, 10); b = randInt(1, 4); break;
+    case 2: a = randInt(10, 20); b = randInt(1, 9); break;
+    case 3: a = randInt(15, 30); b = randInt(5, 14); break;
+    case 4: a = randInt(20, 40); b = randInt(5, 19); break;
+    default: a = randInt(25, 50); b = randInt(10, 24);
   }
   return { text: `${a} − ${b}`, answer: a - b, topic: "subtraction", level };
 }
 
-// ── Multiplication ──
+// ── Multiplication (small numbers) ──
 function generateMultiplication(level: number): MathQuestion {
   let a: number, b: number;
   switch (level) {
-    case 1: a = randInt(2, 5); b = randInt(2, 5); break;
-    case 2: a = randInt(3, 10); b = randInt(3, 10); break;
-    case 3: a = randInt(5, 12); b = randInt(5, 12); break;
-    case 4: a = randInt(10, 20); b = randInt(5, 15); break;
-    default: a = randInt(12, 25); b = randInt(10, 20);
+    case 1: a = randInt(2, 3); b = randInt(2, 3); break;
+    case 2: a = randInt(2, 5); b = randInt(2, 5); break;
+    case 3: a = randInt(2, 6); b = randInt(2, 6); break;
+    case 4: a = randInt(3, 7); b = randInt(2, 5); break;
+    default: a = randInt(3, 8); b = randInt(2, 6);
   }
   return { text: `${a} × ${b}`, answer: a * b, topic: "multiplication", level };
 }
 
-// ── Division ──
+// ── Division (always clean, small) ──
 function generateDivision(level: number): MathQuestion {
   let divisor: number, answer: number;
   switch (level) {
-    case 1: divisor = randInt(2, 5); answer = randInt(2, 5); break;
-    case 2: divisor = randInt(2, 10); answer = randInt(2, 10); break;
-    case 3: divisor = randInt(3, 12); answer = randInt(3, 15); break;
-    case 4: divisor = randInt(5, 15); answer = randInt(5, 20); break;
-    default: divisor = randInt(7, 20); answer = randInt(10, 30);
+    case 1: divisor = randInt(2, 3); answer = randInt(1, 4); break;
+    case 2: divisor = randInt(2, 5); answer = randInt(1, 5); break;
+    case 3: divisor = randInt(2, 5); answer = randInt(2, 6); break;
+    case 4: divisor = randInt(2, 6); answer = randInt(2, 7); break;
+    default: divisor = randInt(2, 7); answer = randInt(2, 8);
   }
   const dividend = divisor * answer;
   return { text: `${dividend} ÷ ${divisor}`, answer, topic: "division", level };
 }
 
-// ── Fractions ──
+// ── Fractions (same denominator, simple) ──
 function generateFractions(level: number): MathQuestion {
   let text: string, answer: number;
   switch (level) {
     case 1: {
-      const n1 = randInt(1, 5), d = randInt(2, 6), n2 = randInt(1, 5);
+      const n1 = randInt(1, 3), d = randInt(2, 4), n2 = randInt(1, 3);
       answer = round3((n1 + n2) / d);
       text = `${n1}/${d} + ${n2}/${d}`;
       break;
     }
     case 2: {
-      const n1 = randInt(3, 9), d = randInt(2, 6), n2 = randInt(1, n1 - 1);
+      const n1 = randInt(3, 6), d = randInt(2, 4), n2 = randInt(1, n1 - 1);
       answer = round3((n1 - n2) / d);
       text = `${n1}/${d} − ${n2}/${d}`;
       break;
     }
     case 3: {
-      const n1 = randInt(1, 5), d1 = randInt(2, 5), n2 = randInt(1, 5), d2 = d1 * randInt(1, 3);
-      answer = round3(n1 / d1 + n2 / d2);
-      text = `${n1}/${d1} + ${n2}/${d2}`;
+      const n1 = randInt(1, 3), d = randInt(2, 4), n2 = randInt(1, 3);
+      answer = round3((n1 + n2) / d);
+      text = `${n1}/${d} + ${n2}/${d}`;
       break;
     }
     case 4: {
-      const n1 = randInt(1, 6), d1 = randInt(2, 5), n2 = randInt(1, 6), d2 = randInt(2, 5);
+      const n1 = randInt(1, 3), d1 = randInt(2, 3), n2 = randInt(1, 3), d2 = randInt(2, 3);
       answer = round3((n1 * n2) / (d1 * d2));
       text = `${n1}/${d1} × ${n2}/${d2}`;
       break;
     }
     default: {
-      const w = randInt(1, 5), n = randInt(1, 4), d = randInt(2, 5), n2 = randInt(1, 4), d2 = randInt(2, 5);
-      answer = round3(w + n / d - n2 / d2);
-      text = `${w} + ${n}/${d} − ${n2}/${d2}`;
+      const n1 = randInt(1, 4), d = randInt(2, 4), n2 = randInt(1, 3);
+      answer = round3((n1 + n2) / d);
+      text = `${n1}/${d} + ${n2}/${d}`;
     }
   }
   return { text: text!, answer: answer!, topic: "fractions", level };
 }
 
-// ── Algebra ──
+// ── Algebra (very simple equations) ──
 function generateAlgebra(level: number): MathQuestion {
   let text: string, answer: number;
   switch (level) {
     case 1: {
-      answer = randInt(1, 15);
-      const b = randInt(1, 10);
+      answer = randInt(1, 8);
+      const b = randInt(1, 5);
       text = `x + ${b} = ${answer + b}`;
       break;
     }
     case 2: {
-      answer = randInt(1, 10);
-      const c = randInt(2, 5), d = randInt(1, 10);
-      text = `${c}x + ${d} = ${c * answer + d}`;
+      answer = randInt(1, 6);
+      const c = randInt(2, 3);
+      text = `${c}x = ${c * answer}`;
       break;
     }
     case 3: {
-      answer = randInt(2, 12);
-      const c = randInt(2, 5), b = randInt(1, 8);
-      text = `${c}x − ${b} = ${c * answer - b}`;
+      answer = randInt(1, 6);
+      const c = randInt(2, 3), d = randInt(1, 5);
+      text = `${c}x + ${d} = ${c * answer + d}`;
       break;
     }
     case 4: {
-      answer = randInt(1, 10);
-      const c = randInt(2, 4), inner = randInt(1, 8);
-      text = `${c}(x + ${inner}) = ${c * (answer + inner)}`;
+      answer = randInt(1, 5);
+      const c = randInt(2, 3), b = randInt(1, 4);
+      text = `${c}x − ${b} = ${c * answer - b}`;
       break;
     }
     default: {
-      answer = randInt(2, 15);
-      const a = randInt(3, 6), b = randInt(1, 10), c = randInt(1, 3);
-      text = `${a}x + ${b} = ${c}x + ${(a - c) * answer + b}`;
+      answer = randInt(1, 8);
+      const a = randInt(2, 4), b = randInt(1, 5);
+      text = `${a}x + ${b} = ${a * answer + b}`;
     }
   }
   return { text: text!, answer: answer!, topic: "algebra", level };
 }
 
-// ── Functions ──
+// ── Functions (simple evaluation) ──
 function generateFunctions(level: number): MathQuestion {
   let text: string, answer: number;
   switch (level) {
     case 1: {
-      const a = randInt(1, 5), b = randInt(1, 10), x = randInt(1, 5);
+      const a = randInt(1, 3), b = randInt(1, 5), x = randInt(1, 3);
       answer = a * x + b;
       text = `f(x) = ${a}x + ${b}, f(${x})`;
       break;
     }
     case 2: {
-      const a = randInt(1, 3), b = randInt(1, 5), x = randInt(1, 4);
+      const a = 1, b = randInt(1, 5), x = randInt(1, 3);
       answer = a * x * x + b;
-      text = `f(x) = ${a}x² + ${b}, f(${x})`;
+      text = `f(x) = x² + ${b}, f(${x})`;
       break;
     }
     case 3: {
-      const a = randInt(1, 3), b = randInt(1, 5), c = randInt(1, 8), x = randInt(1, 4);
-      answer = a * x * x + b * x + c;
-      text = `f(x) = ${a}x² + ${b}x + ${c}, f(${x})`;
+      const a = randInt(1, 2), b = randInt(1, 3), x = randInt(1, 3);
+      answer = a * x * x + b * x;
+      text = `f(x) = ${a}x² + ${b}x, f(${x})`;
       break;
     }
     case 4: {
-      const a = randInt(2, 4), b = randInt(1, 6), x = randInt(1, 3);
-      answer = a * x * x * x + b;
-      text = `f(x) = ${a}x³ + ${b}, f(${x})`;
+      const a = randInt(2, 4), b = randInt(1, 5), x = randInt(1, 2);
+      answer = a * x + b;
+      text = `f(x) = ${a}x + ${b}, f(${x})`;
       break;
     }
     default: {
-      const a = randInt(1, 3), b = randInt(1, 4), c = randInt(1, 5), x = randInt(1, 3);
-      answer = a * x * x * x + b * x * x + c * x;
-      text = `f(x) = ${a}x³ + ${b}x² + ${c}x, f(${x})`;
+      const a = 1, b = randInt(1, 3), x = randInt(1, 3);
+      answer = a * x * x + b;
+      text = `f(x) = x² + ${b}, f(${x})`;
     }
   }
   return { text: text!, answer: answer!, topic: "functions", level };
 }
 
-// ── Trigonometry ──
+// ── Trigonometry (only common angles, simple) ──
 const TRIG_TABLE: { angle: number; sin: number; cos: number; tan: number }[] = [
   { angle: 0, sin: 0, cos: 1, tan: 0 },
   { angle: 30, sin: 0.5, cos: 0.87, tan: 0.58 },
   { angle: 45, sin: 0.71, cos: 0.71, tan: 1 },
   { angle: 60, sin: 0.87, cos: 0.5, tan: 1.73 },
-  { angle: 90, sin: 1, cos: 0, tan: Infinity },
 ];
 
 function generateTrigonometry(level: number): MathQuestion {
-  const validEntries = TRIG_TABLE.filter(e => e.angle !== 90);
   let text: string, answer: number;
+  const e = TRIG_TABLE[randInt(0, TRIG_TABLE.length - 1)];
   switch (level) {
-    case 1: {
-      const e = validEntries[randInt(0, validEntries.length - 1)];
-      text = `sin(${e.angle}°)`;
-      answer = e.sin;
-      break;
-    }
-    case 2: {
-      const e = validEntries[randInt(0, validEntries.length - 1)];
-      text = `cos(${e.angle}°)`;
-      answer = e.cos;
-      break;
-    }
-    case 3: {
-      const e = validEntries.filter(x => x.tan !== Infinity)[randInt(0, 3)];
-      text = `tan(${e.angle}°)`;
-      answer = e.tan;
-      break;
-    }
+    case 1: { text = `sin(${e.angle}°)`; answer = e.sin; break; }
+    case 2: { text = `cos(${e.angle}°)`; answer = e.cos; break; }
+    case 3: { text = `tan(${e.angle}°)`; answer = e.tan; break; }
     case 4: {
-      const e = validEntries[randInt(0, validEntries.length - 1)];
-      const m = randInt(2, 4);
+      const m = randInt(2, 3);
       answer = round3(m * e.sin);
       text = `${m} × sin(${e.angle}°)`;
       break;
     }
     default: {
-      const e1 = validEntries[randInt(0, validEntries.length - 1)];
-      const e2 = validEntries[randInt(0, validEntries.length - 1)];
-      answer = round3(e1.sin + e2.cos);
-      text = `sin(${e1.angle}°) + cos(${e2.angle}°)`;
+      const e2 = TRIG_TABLE[randInt(0, TRIG_TABLE.length - 1)];
+      answer = round3(e.sin + e2.cos);
+      text = `sin(${e.angle}°) + cos(${e2.angle}°)`;
     }
   }
   return { text: text!, answer: answer!, topic: "trigonometry", level };
 }
 
-// ── Linear Equations ──
+// ── Linear Equations (simple) ──
 function generateLinearEquations(level: number): MathQuestion {
   let text: string, answer: number;
   switch (level) {
     case 1: {
-      answer = randInt(1, 10);
-      const b = randInt(1, 10);
+      answer = randInt(1, 8);
+      const b = randInt(1, 5);
       text = `x + ${b} = ${answer + b}`;
       break;
     }
     case 2: {
-      answer = randInt(1, 10);
-      const a = randInt(2, 5);
+      answer = randInt(1, 6);
+      const a = randInt(2, 4);
       text = `${a}x = ${a * answer}`;
       break;
     }
     case 3: {
-      answer = randInt(1, 8);
-      const a = randInt(2, 5), b = randInt(1, 10);
+      answer = randInt(1, 6);
+      const a = randInt(2, 3), b = randInt(1, 5);
       text = `${a}x + ${b} = ${a * answer + b}`;
       break;
     }
     case 4: {
-      answer = randInt(1, 10);
-      const a = randInt(2, 5), b = randInt(1, 8), c = randInt(1, 3);
-      text = `${a}x − ${b} = ${c}x + ${(a - c) * answer - b}`;
+      answer = randInt(1, 5);
+      const a = randInt(2, 4), b = randInt(1, 5);
+      text = `${a}x − ${b} = ${a * answer - b}`;
       break;
     }
     default: {
-      answer = randInt(1, 8);
-      const a = randInt(2, 6), b = randInt(1, 10), c = randInt(2, 5), d = randInt(1, 8);
-      const rhs = a * answer + b - d;
-      text = `${a}x + ${b} − ${d} = ${c}x + ${rhs - c * answer}`;
+      answer = randInt(1, 6);
+      const a = randInt(2, 4), b = randInt(1, 5);
+      text = `${a}x + ${b} = ${a * answer + b}`;
     }
   }
   return { text: text!, answer: answer!, topic: "linear-equations", level };
 }
 
-// ── Probability ──
+// ── Probability (simple, friendly numbers) ──
 function generateProbability(level: number): MathQuestion {
   let text: string, answer: number;
   switch (level) {
     case 1: {
-      const fav = randInt(1, 5), total = fav + randInt(1, 10);
+      const fav = randInt(1, 3), total = randInt(4, 8);
       answer = round3(fav / total);
-      text = `P(event) if ${fav} favorable out of ${total}`;
+      text = `${fav} out of ${total}. What is the probability?`;
       break;
     }
     case 2: {
@@ -284,141 +263,133 @@ function generateProbability(level: number): MathQuestion {
       break;
     }
     case 3: {
-      const red = randInt(2, 6), blue = randInt(2, 6), total = red + blue;
+      const red = randInt(2, 4), blue = randInt(2, 4), total = red + blue;
       answer = round3(red / total);
-      text = `${red} red, ${blue} blue marbles. P(red)`;
+      text = `${red} red, ${blue} blue balls. P(red)?`;
       break;
     }
     case 4: {
-      const p1 = round3(randInt(1, 5) / 10), p2 = round3(randInt(1, 5) / 10);
-      answer = round3(p1 * p2);
-      text = `P(A) = ${p1}, P(B) = ${p2}, P(A and B) if independent`;
+      const fav = randInt(1, 4), total = randInt(5, 10);
+      answer = round3(fav / total);
+      text = `${fav} favorable out of ${total}. P(event)?`;
       break;
     }
     default: {
-      const p1 = round3(randInt(2, 6) / 10), p2 = round3(randInt(2, 6) / 10);
-      answer = round3(p1 + p2 - p1 * p2);
-      text = `P(A) = ${p1}, P(B) = ${p2}, P(A or B) if independent`;
+      const fav = randInt(2, 5), total = 10;
+      answer = round3(fav / total);
+      text = `${fav} out of ${total}. What is the probability?`;
     }
   }
   return { text: text!, answer: answer!, topic: "probability", level };
 }
 
-// ── Statistics ──
+// ── Statistics (small data sets, simple operations) ──
 function generateStatistics(level: number): MathQuestion {
   let text: string, answer: number;
   switch (level) {
     case 1: {
-      const nums = Array.from({ length: 4 }, () => randInt(2, 15));
+      const nums = Array.from({ length: 3 }, () => randInt(2, 8));
       answer = round3(nums.reduce((s, n) => s + n, 0) / nums.length);
       text = `Mean of [${nums.join(", ")}]`;
       break;
     }
     case 2: {
-      const nums = Array.from({ length: 5 }, () => randInt(1, 20)).sort((a, b) => a - b);
-      answer = nums[2];
+      const nums = Array.from({ length: 3 }, () => randInt(1, 10)).sort((a, b) => a - b);
+      answer = nums[1];
       text = `Median of [${nums.join(", ")}]`;
       break;
     }
     case 3: {
-      const nums = Array.from({ length: 5 }, () => randInt(3, 20));
+      const nums = Array.from({ length: 4 }, () => randInt(2, 10));
       const sorted = [...nums].sort((a, b) => a - b);
       answer = sorted[sorted.length - 1] - sorted[0];
       text = `Range of [${nums.join(", ")}]`;
       break;
     }
     case 4: {
-      const nums = Array.from({ length: 4 }, () => randInt(2, 15));
-      const mean = nums.reduce((s, n) => s + n, 0) / nums.length;
-      const variance = nums.reduce((s, n) => s + (n - mean) ** 2, 0) / nums.length;
-      answer = round3(variance);
-      text = `Variance of [${nums.join(", ")}]`;
+      const nums = Array.from({ length: 3 }, () => randInt(2, 8));
+      answer = round3(nums.reduce((s, n) => s + n, 0) / nums.length);
+      text = `Mean of [${nums.join(", ")}]`;
       break;
     }
     default: {
-      const nums = Array.from({ length: 4 }, () => randInt(2, 12));
-      const mean = nums.reduce((s, n) => s + n, 0) / nums.length;
-      const variance = nums.reduce((s, n) => s + (n - mean) ** 2, 0) / nums.length;
-      answer = round3(Math.sqrt(variance));
-      text = `Std dev of [${nums.join(", ")}]`;
+      const nums = Array.from({ length: 5 }, () => randInt(1, 10)).sort((a, b) => a - b);
+      answer = nums[2];
+      text = `Median of [${nums.join(", ")}]`;
     }
   }
   return { text: text!, answer: answer!, topic: "statistics", level };
 }
 
-// ── Calculus ──
+// ── Calculus (simplified, small numbers) ──
 function generateCalculus(level: number): MathQuestion {
   let text: string, answer: number;
   switch (level) {
     case 1: {
-      // derivative of ax^n at point
-      const a = randInt(1, 5), n = 2, x = randInt(1, 4);
-      answer = a * n * Math.pow(x, n - 1);
+      const a = randInt(1, 3), x = randInt(1, 3);
+      answer = a * 2 * x;
       text = `f(x) = ${a}x², f'(${x})`;
       break;
     }
     case 2: {
-      const a = randInt(1, 4), b = randInt(1, 8), x = randInt(1, 5);
+      const a = randInt(1, 3), b = randInt(1, 4), x = randInt(1, 3);
       answer = a * 2 * x + b;
       text = `f(x) = ${a}x² + ${b}x, f'(${x})`;
       break;
     }
     case 3: {
-      // definite integral of ax from 0 to b
-      const a = randInt(1, 5), b = randInt(1, 5);
+      const a = randInt(1, 3), b = randInt(1, 3);
       answer = round3((a * b * b) / 2);
       text = `∫(0 to ${b}) ${a}x dx`;
       break;
     }
     case 4: {
-      const a = randInt(1, 3), b = randInt(1, 4);
-      answer = round3((a * b * b * b) / 3);
-      text = `∫(0 to ${b}) ${a}x² dx`;
+      const a = randInt(1, 2), x = randInt(1, 2);
+      answer = a * 3 * x * x;
+      text = `f(x) = ${a}x³, f'(${x})`;
       break;
     }
     default: {
-      const a = randInt(1, 3), c = randInt(1, 5), x = randInt(1, 3);
-      answer = a * 3 * x * x + c;
-      text = `f(x) = ${a}x³ + ${c}x, f'(${x})`;
+      const a = randInt(1, 3), x = randInt(1, 2);
+      answer = a * 2 * x;
+      text = `f(x) = ${a}x², f'(${x})`;
     }
   }
   return { text: text!, answer: answer!, topic: "calculus", level };
 }
 
-// ── Advanced Calculus ──
+// ── Advanced Calculus (kept simple) ──
 function generateAdvancedCalculus(level: number): MathQuestion {
   let text: string, answer: number;
   switch (level) {
     case 1: {
-      const a = randInt(1, 4), x = randInt(1, 3);
+      const a = randInt(1, 3), x = randInt(1, 2);
       answer = a * 6 * x;
       text = `f(x) = ${a}x³, f''(${x})`;
       break;
     }
     case 2: {
-      const a = randInt(1, 3), b = randInt(1, 5), upper = randInt(1, 3);
-      answer = round3((a * Math.pow(upper, 4)) / 4 + (b * Math.pow(upper, 2)) / 2);
-      text = `∫(0 to ${upper}) (${a}x³ + ${b}x) dx`;
+      const a = randInt(1, 2), b = randInt(1, 3);
+      answer = round3((a * b * b) / 2);
+      text = `∫(0 to ${b}) ${a}x dx`;
       break;
     }
     case 3: {
-      const a = randInt(1, 3), b = randInt(1, 4), x = randInt(1, 3);
-      // f(x) = a*x^4 + b*x^2, f'(x) = 4ax^3 + 2bx
-      answer = 4 * a * x * x * x + 2 * b * x;
-      text = `f(x) = ${a}x⁴ + ${b}x², f'(${x})`;
+      const a = randInt(1, 2), x = randInt(1, 2);
+      answer = a * 2 * x;
+      text = `f(x) = ${a}x², f'(${x})`;
       break;
     }
     case 4: {
-      const a = randInt(1, 3), b = randInt(1, 4), x = randInt(1, 3);
-      // f''(x) of ax^4 + bx^2 = 12ax^2 + 2b
-      answer = 12 * a * x * x + 2 * b;
-      text = `f(x) = ${a}x⁴ + ${b}x², f''(${x})`;
+      const a = randInt(1, 2), x = randInt(1, 2);
+      answer = a * 6 * x;
+      text = `f(x) = ${a}x³, f''(${x})`;
       break;
     }
     default: {
-      const a = randInt(1, 2), b = randInt(1, 3), u = randInt(1, 2);
-      answer = round3((a * Math.pow(u, 5)) / 5 + (b * Math.pow(u, 3)) / 3);
-      text = `∫(0 to ${u}) (${a}x⁴ + ${b}x²) dx`;
+      const a = randInt(1, 2), b = randInt(1, 2);
+      answer = round3((a * b * b) / 2);
+      text = `∫(0 to ${b}) ${a}x dx`;
     }
   }
   return { text: text!, answer: answer!, topic: "advanced-calculus", level };
@@ -468,7 +439,6 @@ export function generateQuestion(
     }
     attempts++;
   }
-  // Fallback
   if (topic === "mixed") {
     const pick = singleTopics[Math.floor(Math.random() * singleTopics.length)];
     return GENERATORS[pick](level);
