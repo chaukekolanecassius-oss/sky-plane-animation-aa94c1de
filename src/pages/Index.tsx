@@ -168,6 +168,7 @@ function GameScreen({ topic, educationLevel, onBack }: GameScreenProps) {
         questionsRequired={game.questionsRequired}
         timeRemaining={game.timeRemaining}
         totalFlightTime={game.flightTimeSeconds}
+        starsInLevel={game.starsInLevel}
       />
 
 
