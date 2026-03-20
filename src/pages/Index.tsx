@@ -243,6 +243,11 @@ function GameScreen() {
           originName={flight.origin.name}
           destinationName={flight.destination.name}
           onComplete={handlePreFlightComplete}
+          distanceKm={flight.flightLog.distanceKm}
+          takeoffTime={flight.flightLog.takeoffTime}
+          landingTime={flight.flightLog.estimatedLandingTime}
+          flightDuration={flightContext.flightDuration}
+          flyoverCountries={flight.flightLog.countriesPassed.map(c => c.name)}
         />
       )}
 
