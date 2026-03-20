@@ -156,11 +156,15 @@ export function GameMap({
     };
   }, []);
 
-  // Pilot takeoff announcement
+  // Pilot takeoff announcement with full flight details
   useEffect(() => {
     if (!hasPilotedRef.current) {
       hasPilotedRef.current = true;
-      setTimeout(() => playPilotAnnouncement("takeoff", { origin: originName, destination: destName }), 1500);
+      setTimeout(() => playPilotAnnouncement("takeoff", {
+        origin: originName,
+        destination: destName,
+        ...flightContext,
+      }), 1500);
     }
   }, []);
 
