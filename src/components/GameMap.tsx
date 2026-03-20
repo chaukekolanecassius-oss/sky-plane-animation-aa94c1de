@@ -20,7 +20,7 @@ interface GameMapProps {
   level?: number;
 }
 
-const PLANE_SIZE = 200;
+const PLANE_SIZE = 300;
 const PLANE_IMAGE_HEADING_OFFSET = 90;
 
 function makePlaneIcon(originCountry: string) {
@@ -413,7 +413,7 @@ export function GameMap({
       const el = planeMarker.current.getElement();
       if (el) {
         const inner = el.querySelector(".game-plane-wrapper") as HTMLElement | null;
-        if (inner) inner.style.transform = `rotate(${getPlaneRotation(fixedHeadingRef.current)}deg)`;
+        if (inner) inner.style.transform = `rotate(${getPlaneRotation(target.angle)}deg)`;
       }
       return;
     }
@@ -431,7 +431,7 @@ export function GameMap({
       if (el) {
         const inner = el.querySelector(".game-plane-wrapper") as HTMLElement | null;
         if (inner) {
-          inner.style.setProperty("--plane-rotate", `rotate(${getPlaneRotation(fixedHeadingRef.current)}deg)`);
+          inner.style.setProperty("--plane-rotate", `rotate(${getPlaneRotation(startAngle)}deg)`);
           inner.classList.add("stutter");
           setTimeout(() => inner.classList.remove("stutter"), 1200);
         }
@@ -469,7 +469,7 @@ export function GameMap({
         const inner = el.querySelector(".game-plane-wrapper") as HTMLElement | null;
         if (inner && !inner.classList.contains("stutter")) {
           const brightness = isWrong && p < 0.5 ? 0.5 + p : 1;
-          inner.style.transform = `rotate(${getPlaneRotation(fixedHeadingRef.current)}deg)`;
+          inner.style.transform = `rotate(${getPlaneRotation(angle)}deg)`;
           inner.style.filter = `brightness(${brightness})`;
         }
       }
@@ -525,7 +525,7 @@ export function GameMap({
           if (el) {
             const inner = el.querySelector(".game-plane-wrapper") as HTMLElement | null;
             if (inner && !inner.classList.contains("stutter")) {
-              inner.style.transform = `rotate(${getPlaneRotation(fixedHeadingRef.current)}deg)`;
+              inner.style.transform = `rotate(${getPlaneRotation(pos.angle)}deg)`;
               inner.style.filter = `brightness(1)`;
             }
           }
@@ -652,8 +652,8 @@ export function GameMap({
         }
 
         .game-plane-img {
-          width: 180px;
-          height: 180px;
+          width: 270px;
+          height: 270px;
           object-fit: contain;
           filter: drop-shadow(0 6px 12px rgba(0,0,0,0.45)) drop-shadow(0 2px 4px rgba(0,0,0,0.3));
           pointer-events: none;
@@ -679,9 +679,9 @@ export function GameMap({
           position: absolute;
           top: 0;
           left: 0;
-          width: 180px;
-          height: 180px;
-          font-size: 150px;
+          width: 270px;
+          height: 270px;
+          font-size: 220px;
           line-height: 1;
           z-index: 15;
           pointer-events: none;
