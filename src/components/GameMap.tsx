@@ -29,6 +29,7 @@ function makePlaneIcon(originCountry: string) {
     html: `<div class="game-plane-wrapper">
       <div class="game-plane-shadow"></div>
       <div class="game-plane-3d-container">
+        <div class="game-plane-flag-body">${flag}</div>
         <img src="${planeTopdownImage}" class="game-plane-img" alt="plane" draggable="false" />
         <div class="game-plane-tail-light"></div>
       </div>
@@ -670,21 +671,29 @@ export function GameMap({
           animation: shadow-pulse 3s ease-in-out infinite;
         }
 
-        /* Flag emoji covering the plane fuselage */
+        /* Flag emoji masked to the plane shape */
         .game-plane-flag-body {
           position: absolute;
           top: 0;
           left: 0;
-          width: 100%;
-          height: 100%;
-          font-size: 120px;
+          width: 180px;
+          height: 180px;
+          font-size: 150px;
           line-height: 1;
           z-index: 15;
           pointer-events: none;
           display: flex;
           align-items: center;
           justify-content: center;
-          opacity: 0.8;
+          opacity: 0.7;
+          -webkit-mask-image: url('${planeTopdownImage}');
+          mask-image: url('${planeTopdownImage}');
+          -webkit-mask-size: contain;
+          mask-size: contain;
+          -webkit-mask-repeat: no-repeat;
+          mask-repeat: no-repeat;
+          -webkit-mask-position: center;
+          mask-position: center;
         }
 
         /* Red tail light — blinks behind the plane */
