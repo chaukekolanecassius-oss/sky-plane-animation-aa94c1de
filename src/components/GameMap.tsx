@@ -817,17 +817,71 @@ export function GameMap({
           pointer-events: none;
           animation: burst 0.8s ease-out forwards;
         }
-        @keyframes burst {
-          0% { transform: translate(-50%, -50%) scale(0); opacity: 0.8; }
-          100% { transform: translate(-50%, -50%) scale(3); opacity: 0; }
+        /* Rotation controls */
+        .map-rotate-controls {
+          position: absolute;
+          bottom: 12px;
+          right: 12px;
+          z-index: 1000;
+          display: flex;
+          flex-direction: column;
+          gap: 4px;
+        }
+        .map-rotate-btn {
+          width: 32px;
+          height: 32px;
+          border-radius: 8px;
+          background: hsl(var(--background) / 0.85);
+          backdrop-filter: blur(8px);
+          border: 1px solid hsl(var(--border));
+          color: hsl(var(--foreground));
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          cursor: pointer;
+          font-size: 14px;
+          font-weight: 600;
+          transition: all 0.15s ease;
+          user-select: none;
+        }
+        .map-rotate-btn:hover {
+          background: hsl(var(--primary) / 0.2);
+          border-color: hsl(var(--primary) / 0.4);
+          color: hsl(var(--primary));
+        }
+        .map-rotate-btn:active {
+          transform: scale(0.92);
+        }
+        .map-rotate-indicator {
+          font-size: 10px;
+          text-align: center;
+          color: hsl(var(--muted-foreground));
+          font-family: var(--font-mono);
         }
       `}</style>
-      <div className="relative">
+      <div className="relative rounded-2xl overflow-hidden">
         <div
-          ref={containerRef}
-          className="relative isolate z-0 w-full rounded-2xl overflow-hidden border border-border shadow-lg"
-          style={{ height: 480 }}
-        />
+          style={{
+            transform: `rotate(${rotation}deg)`,
+            transition: "transform 0.5s cubic-bezier(0.4, 0, 0.2, 1)",
+          }}
+        >
+          <div
+            ref={containerRef}
+            className="relative isolate z-0 w-full border border-border shadow-lg"
+            style={{ height: 480 }}
+          />
+        </div>
+
+        {/* Rotation controls */}
+        <div className="map-rotate-controls">
+          <button className="map-rotate-btn" onClick={handleRotateLeft} title="Rotate left 45°">↶</button>
+          <button className="map-rotate-btn" onClick={handleResetRotation} title="Reset rotation">⊙</button>
+          <button className="map-rotate-btn" onClick={handleRotateRight} title="Rotate right 45°">↷</button>
+          {rotation !== 0 && (
+            <div className="map-rotate-indicator">{((rotation % 360) + 360) % 360}°</div>
+          )}
+        </div>
 
         {/* Floating feedback text */}
         {floatingText && (
