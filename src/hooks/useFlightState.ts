@@ -308,6 +308,7 @@ export function useFlightState() {
       flightLog: buildFlightLog(origin.name, destination.name, flyovers, origin.lat, origin.lng, destination.lat, destination.lng),
       quizQuestions: [],
       showQuiz: false,
+      quizPassed: null,
     };
   });
 
