@@ -180,7 +180,7 @@ function GameScreen({ topic, educationLevel, onBack }: GameScreenProps) {
         />
       )}
 
-      {game.showLevelComplete && (
+      {game.showLevelComplete && game.landingComplete && (
         <LevelCompleteOverlay
           level={game.level}
           onContinue={() => {
@@ -190,7 +190,7 @@ function GameScreen({ topic, educationLevel, onBack }: GameScreenProps) {
         />
       )}
 
-      {game.journeyComplete && game.journeyWon && game.landingComplete && (
+      {game.journeyComplete && game.journeyWon && game.landingComplete && !game.showLevelComplete && (
         <DestinationReached
           destination={game.destination.name}
           score={game.score}
