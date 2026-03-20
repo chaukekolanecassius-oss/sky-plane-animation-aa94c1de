@@ -23,12 +23,15 @@ interface GameMapProps {
 const PLANE_SIZE = 200;
 const PLANE_IMAGE_HEADING_OFFSET = 90;
 
-function makePlaneIcon() {
+function makePlaneIcon(originCountry: string) {
+  const flag = getCountryInfo(originCountry).flag;
   return L.divIcon({
     html: `<div class="game-plane-wrapper">
       <div class="game-plane-shadow"></div>
       <div class="game-plane-3d-container">
         <img src="${planeTopdownImage}" class="game-plane-img" alt="plane" draggable="false" />
+        <div class="game-plane-flag">${flag}</div>
+        <div class="game-plane-tail-light"></div>
       </div>
       <div class="game-plane-glow"></div>
     </div>`,
