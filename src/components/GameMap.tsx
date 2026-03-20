@@ -506,7 +506,7 @@ export function GameMap({
           align-items: center;
           justify-content: center;
           transform-origin: center center;
-          transition: transform 0.15s ease-out;
+          transition: transform 1s linear;
         }
 
         .game-plane-3d-container {
