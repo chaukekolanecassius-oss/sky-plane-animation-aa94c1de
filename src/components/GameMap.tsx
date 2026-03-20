@@ -99,6 +99,8 @@ export function GameMap({
   const halfwayAnnouncedRef = useRef(false);
   const questionCountRef = useRef(0);
   const [globeReady, setGlobeReady] = useState(false);
+  const [containerWidth, setContainerWidth] = useState(900);
+  const containerRef = useRef<HTMLDivElement>(null);
 
   const colors = LEVEL_COLORS[Math.min(level - 1, LEVEL_COLORS.length - 1)];
 
