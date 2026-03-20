@@ -25,6 +25,8 @@ interface GameState {
   streak: number;
   answeredThisTrip: number;
   showLevelUp: boolean;
+  showLevelComplete: boolean;
+  starsInLevel: number;
   topic: Topic;
   educationLevel: EducationLevel;
   flightTimeSeconds: number;
