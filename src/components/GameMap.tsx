@@ -18,6 +18,7 @@ interface GameMapProps {
   tripHistory?: TripRecord[];
   level?: number;
   timeRemaining?: number;
+  flightContext?: Record<string, string>;
 }
 
 const PLANE_SIZE = 200;
@@ -118,6 +119,7 @@ export function GameMap({
   tripHistory = [],
   level = 1,
   timeRemaining = 0,
+  flightContext,
 }: GameMapProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const mapRef = useRef<L.Map | null>(null);
@@ -154,13 +156,40 @@ export function GameMap({
     };
   }, []);
 
-  // Pilot takeoff announcement
+  // Pilot takeoff announcement with full flight details
   useEffect(() => {
     if (!hasPilotedRef.current) {
       hasPilotedRef.current = true;
-      setTimeout(() => playPilotAnnouncement("takeoff", { origin: originName, destination: destName }), 1500);
+      setTimeout(() => playPilotAnnouncement("takeoff", {
+        origin: originName,
+        destination: destName,
+        ...flightContext,
+      }), 1500);
     }
   }, []);
+
+  // Halfway & landing announcements with flight stats
+  useEffect(() => {
+    if (progress >= 45 && progress < 60 && !halfwayAnnouncedRef.current) {
+      halfwayAnnouncedRef.current = true;
+      playPilotAnnouncement("halfway", {
+        destination: destName,
+        ...flightContext,
+      });
+    }
+    if (progress >= 95) {
+      playPilotAnnouncement("landing", {
+        origin: originName,
+        destination: destName,
+        ...flightContext,
+      });
+    }
+  }, [progress, originName, destName, flightContext]);
+
+  // Reset halfway ref on new route
+  useEffect(() => {
+    halfwayAnnouncedRef.current = false;
+  }, [start, end]);
 
   const lastNarrationProgress = useRef(0);
 

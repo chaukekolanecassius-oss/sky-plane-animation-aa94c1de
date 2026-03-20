@@ -25,15 +25,41 @@ function GameScreen() {
 
   const TOTAL_COUNTRIES = COUNTRIES.length;
 
+  // Helper to build flight context for pilot
+  const flightContext = useMemo(() => {
+    const log = flight.flightLog;
+    const durationH = Math.floor(log.flightDurationMinutes / 60);
+    const durationM = log.flightDurationMinutes % 60;
+    const flightDuration = durationH > 0
+      ? `${durationH} hour${durationH !== 1 ? "s" : ""} and ${durationM} minutes`
+      : `${durationM} minutes`;
+    return {
+      origin: flight.origin.name,
+      destination: flight.destination.name,
+      takeoffTime: log.takeoffTime,
+      landingTime: log.estimatedLandingTime,
+      distanceKm: log.distanceKm.toLocaleString(),
+      halfDistanceKm: Math.round(log.distanceKm / 2).toLocaleString(),
+      flightDuration,
+      flyoverCount: String(log.countriesPassed.length),
+      flyoverList: log.countriesPassed.map(c => c.name).join(", "),
+    };
+  }, [flight.flightLog, flight.origin.name, flight.destination.name]);
+
   // Narrate flyover countries as we pass them
   useEffect(() => {
     if (!preFlightDone || flight.flightComplete) return;
     const current = flight.currentFlyoverCountry;
     if (!current || narratedFlyoversRef.current.has(current.name)) return;
     
+    const flyoverIndex = flight.flightLog.countriesPassed.findIndex(c => c.name === current.name);
     narratedFlyoversRef.current.add(current.name);
-    playPilotAnnouncement("flyover", { country: current.name });
-  }, [flight.currentFlyoverCountry, preFlightDone, flight.flightComplete]);
+    playPilotAnnouncement("flyover", {
+      country: current.name,
+      flyoverNumber: String(flyoverIndex + 1),
+      flyoverCount: flightContext.flyoverCount,
+    });
+  }, [flight.currentFlyoverCountry, preFlightDone, flight.flightComplete, flight.flightLog.countriesPassed, flightContext.flyoverCount]);
 
   // Narrate destination facts when approaching (at ~70% progress)
   useEffect(() => {
@@ -47,9 +73,10 @@ function GameScreen() {
         climate: destInfo.weather.climate,
         bestTime: destInfo.weather.bestTime,
         attractions: destInfo.attractions.slice(0, 3).join(", "),
+        landingTime: flightContext.landingTime,
       });
     }
-  }, [flight.progress, preFlightDone, flight.flightComplete, flight.destination.name]);
+  }, [flight.progress, preFlightDone, flight.flightComplete, flight.destination.name, flightContext.landingTime]);
 
   // Reset narration refs on new journey
   useEffect(() => {
@@ -148,6 +175,7 @@ function GameScreen() {
           tripHistory={tripHistory}
           level={1}
           timeRemaining={flight.timeRemaining}
+          flightContext={flightContext}
         />
 
         {/* Legend & stats overlay */}
@@ -186,19 +214,26 @@ function GameScreen() {
       </div>
 
       {/* In-flight info panel */}
-      {preFlightDone && !flight.flightComplete && flight.currentFlyoverCountry && (
-        <div className="w-full surface rounded-xl p-4 animate-fade-in">
-          <div className="flex items-center gap-3">
-            <span className="text-2xl">✈️</span>
-            <div>
-              <p className="text-sm font-semibold text-foreground">
-                Flying over {flight.currentFlyoverCountry.name}
-              </p>
-              <p className="text-xs text-muted-foreground">
-                {flight.currentFlyoverCountry.fact}
-              </p>
-            </div>
+      {preFlightDone && !flight.flightComplete && (
+        <div className="w-full surface rounded-xl p-4 animate-fade-in space-y-2">
+          <div className="flex items-center justify-between text-xs text-muted-foreground">
+            <span>🛫 Takeoff: <span className="font-semibold text-foreground">{flight.flightLog.takeoffTime}</span></span>
+            <span>📏 Distance: <span className="font-semibold text-foreground">{flight.flightLog.distanceKm.toLocaleString()} km</span></span>
+            <span>🛬 Landing: <span className="font-semibold text-foreground">{flight.flightLog.estimatedLandingTime}</span></span>
           </div>
+          {flight.currentFlyoverCountry && (
+            <div className="flex items-center gap-3">
+              <span className="text-2xl">✈️</span>
+              <div>
+                <p className="text-sm font-semibold text-foreground">
+                  Flying over {flight.currentFlyoverCountry.name} ({narratedFlyoversRef.current.size} of {flight.flightLog.countriesPassed.length} countries)
+                </p>
+                <p className="text-xs text-muted-foreground">
+                  {flight.currentFlyoverCountry.fact}
+                </p>
+              </div>
+            </div>
+          )}
         </div>
       )}
 
@@ -208,6 +243,11 @@ function GameScreen() {
           originName={flight.origin.name}
           destinationName={flight.destination.name}
           onComplete={handlePreFlightComplete}
+          distanceKm={flight.flightLog.distanceKm}
+          takeoffTime={flight.flightLog.takeoffTime}
+          landingTime={flight.flightLog.estimatedLandingTime}
+          flightDuration={flightContext.flightDuration}
+          flyoverCountries={flight.flightLog.countriesPassed.map(c => c.name)}
         />
       )}
 

@@ -10,6 +10,10 @@ export interface FlightLog {
   destAttractions: string[];
   originHistory: string;
   destHistory: string;
+  distanceKm: number;
+  takeoffTime: string;
+  estimatedLandingTime: string;
+  flightDurationMinutes: number;
 }
 
 export interface QuizQuestion {
@@ -46,6 +50,47 @@ function getFlightTime(tripNumber: number): number {
   return 35 + tripNumber * 5;
 }
 
+/** Calculate distance between two lat/lng points in km (Haversine) */
+function calcDistanceKm(lat1: number, lng1: number, lat2: number, lng2: number): number {
+  const R = 6371;
+  const dLat = (lat2 - lat1) * Math.PI / 180;
+  const dLng = (lng2 - lng1) * Math.PI / 180;
+  const a = Math.sin(dLat / 2) ** 2 + Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) * Math.sin(dLng / 2) ** 2;
+  return Math.round(R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a)));
+}
+
+/** Generate a realistic takeoff time */
+function generateTakeoffTime(): string {
+  const hours = Math.floor(Math.random() * 14) + 6; // 06:00 - 20:00
+  const minutes = [0, 15, 30, 45][Math.floor(Math.random() * 4)];
+  const ampm = hours >= 12 ? "PM" : "AM";
+  const h12 = hours > 12 ? hours - 12 : hours;
+  return `${h12}:${minutes.toString().padStart(2, "0")} ${ampm}`;
+}
+
+/** Calculate landing time from takeoff + duration */
+function calcLandingTime(takeoffTime: string, durationMinutes: number): string {
+  const match = takeoffTime.match(/(\d+):(\d+)\s*(AM|PM)/);
+  if (!match) return "Unknown";
+  let hours = parseInt(match[1]);
+  const mins = parseInt(match[2]);
+  const ampm = match[3];
+  if (ampm === "PM" && hours !== 12) hours += 12;
+  if (ampm === "AM" && hours === 12) hours = 0;
+  const totalMins = hours * 60 + mins + durationMinutes;
+  const landH = Math.floor(totalMins / 60) % 24;
+  const landM = totalMins % 60;
+  const landAmpm = landH >= 12 ? "PM" : "AM";
+  const landH12 = landH > 12 ? landH - 12 : landH === 0 ? 12 : landH;
+  return `${landH12}:${landM.toString().padStart(2, "0")} ${landAmpm}`;
+}
+
+/** Estimate realistic flight duration based on distance */
+function estimateFlightDuration(distanceKm: number): number {
+  // Average commercial speed ~850 km/h
+  return Math.round((distanceKm / 850) * 60);
+}
+
 function generateQuizQuestions(log: FlightLog, originName: string, destName: string): QuizQuestion[] {
   const questions: QuizQuestion[] = [];
   const allCountries = COUNTRIES.map(c => c.name);
@@ -80,12 +125,72 @@ function generateQuizQuestions(log: FlightLog, originName: string, destName: str
     });
   }
 
-  // Q4: Fact-based question about destination
+  // Q4: Distance question
+  {
+    const correctDist = `${log.distanceKm.toLocaleString()} km`;
+    const wrongDists = [
+      `${(log.distanceKm + Math.round(Math.random() * 3000 + 1000)).toLocaleString()} km`,
+      `${Math.max(500, log.distanceKm - Math.round(Math.random() * 3000 + 1000)).toLocaleString()} km`,
+      `${(log.distanceKm + Math.round(Math.random() * 5000 + 2000)).toLocaleString()} km`,
+    ];
+    const distOptions = [correctDist, ...wrongDists].sort(() => Math.random() - 0.5);
+    questions.push({
+      question: `How far did we fly from ${originName} to ${destName}?`,
+      options: distOptions,
+      correctIndex: distOptions.indexOf(correctDist),
+    });
+  }
+
+  // Q5: Takeoff time question
+  {
+    const correctTime = log.takeoffTime;
+    const wrongTimes = ["7:30 AM", "10:15 AM", "2:45 PM", "6:00 PM", "8:30 AM", "11:00 AM", "4:15 PM"]
+      .filter(t => t !== correctTime)
+      .sort(() => Math.random() - 0.5)
+      .slice(0, 3);
+    const timeOptions = [correctTime, ...wrongTimes].sort(() => Math.random() - 0.5);
+    questions.push({
+      question: "What time did we take off?",
+      options: timeOptions,
+      correctIndex: timeOptions.indexOf(correctTime),
+    });
+  }
+
+  // Q6: Landing time question
+  {
+    const correctLanding = log.estimatedLandingTime;
+    const wrongLandings = ["9:45 AM", "1:30 PM", "5:15 PM", "8:00 PM", "3:00 PM", "12:30 PM", "7:45 PM"]
+      .filter(t => t !== correctLanding)
+      .sort(() => Math.random() - 0.5)
+      .slice(0, 3);
+    const landOptions = [correctLanding, ...wrongLandings].sort(() => Math.random() - 0.5);
+    questions.push({
+      question: "What time did we land?",
+      options: landOptions,
+      correctIndex: landOptions.indexOf(correctLanding),
+    });
+  }
+
+  // Q7: Flight duration question
+  {
+    const correctDuration = `${Math.floor(log.flightDurationMinutes / 60)} hours ${log.flightDurationMinutes % 60} minutes`;
+    const wrongDurations = [
+      `${Math.floor(log.flightDurationMinutes / 60) + 2} hours ${(log.flightDurationMinutes + 30) % 60} minutes`,
+      `${Math.max(1, Math.floor(log.flightDurationMinutes / 60) - 1)} hours ${(log.flightDurationMinutes + 15) % 60} minutes`,
+      `${Math.floor(log.flightDurationMinutes / 60) + 1} hours ${(log.flightDurationMinutes + 45) % 60} minutes`,
+    ];
+    const durOptions = [correctDuration, ...wrongDurations].sort(() => Math.random() - 0.5);
+    questions.push({
+      question: `How long was our flight from ${originName} to ${destName}?`,
+      options: durOptions,
+      correctIndex: durOptions.indexOf(correctDuration),
+    });
+  }
+
+  // Q8: Fact-based question about destination
   const destInfo = getCountryInfo(destName);
   if (destInfo.funFact) {
-    const factQ = `What is a fun fact about ${destName}?`;
     const correctFact = destInfo.funFact;
-    // Get wrong facts from other countries
     const wrongFacts = allCountries
       .filter(c => c !== destName)
       .map(c => getCountryInfo(c).funFact)
@@ -94,13 +199,13 @@ function generateQuizQuestions(log: FlightLog, originName: string, destName: str
       .slice(0, 3);
     const factOptions = [correctFact, ...wrongFacts].sort(() => Math.random() - 0.5);
     questions.push({
-      question: factQ,
+      question: `What is a fun fact about ${destName}?`,
       options: factOptions,
       correctIndex: factOptions.indexOf(correctFact),
     });
   }
 
-  // Q5: Weather question
+  // Q9: Weather question
   if (log.destWeather.temp) {
     const correctTemp = log.destWeather.temp;
     const wrongTemps = allCountries
@@ -117,7 +222,7 @@ function generateQuizQuestions(log: FlightLog, originName: string, destName: str
     });
   }
 
-  // Q6: Famous attraction
+  // Q10: Famous attraction
   if (destInfo.attractions.length > 0) {
     const correctAttraction = destInfo.attractions[0];
     const wrongAttractions = allCountries
@@ -134,31 +239,36 @@ function generateQuizQuestions(log: FlightLog, originName: string, destName: str
     });
   }
 
-  // Q7: Origin history question  
-  if (log.originHistory) {
-    const originInfo = getCountryInfo(originName);
-    const correctHistory = originInfo.history;
-    const wrongHistories = allCountries
-      .filter(c => c !== originName)
-      .map(c => getCountryInfo(c).history)
-      .filter(h => h !== correctHistory)
-      .sort(() => Math.random() - 0.5)
-      .slice(0, 3);
-    const histOptions = [correctHistory, ...wrongHistories].sort(() => Math.random() - 0.5);
+  // Q11: How many countries did we fly over?
+  {
+    const correctCount = `${log.countriesPassed.length} countries`;
+    const wrongCounts = [
+      `${log.countriesPassed.length + 2} countries`,
+      `${Math.max(1, log.countriesPassed.length - 1)} countries`,
+      `${log.countriesPassed.length + 1} countries`,
+    ].filter(c => c !== correctCount);
+    const countOptions = [correctCount, ...wrongCounts.slice(0, 3)].sort(() => Math.random() - 0.5);
     questions.push({
-      question: `Which of these describes ${originName}?`,
-      options: histOptions,
-      correctIndex: histOptions.indexOf(correctHistory),
+      question: "How many countries did we fly over during this trip?",
+      options: countOptions,
+      correctIndex: countOptions.indexOf(correctCount),
     });
   }
 
-  // Shuffle and pick 5
-  return questions.sort(() => Math.random() - 0.5).slice(0, 5);
+  // Shuffle and pick 6
+  return questions.sort(() => Math.random() - 0.5).slice(0, 6);
 }
 
-function buildFlightLog(originName: string, destName: string, flyoverCountries: string[]): FlightLog {
+function buildFlightLog(
+  originName: string, destName: string, flyoverCountries: string[],
+  originLat: number, originLng: number, destLat: number, destLng: number
+): FlightLog {
   const originInfo = getCountryInfo(originName);
   const destInfo = getCountryInfo(destName);
+  const distanceKm = calcDistanceKm(originLat, originLng, destLat, destLng);
+  const flightDurationMinutes = estimateFlightDuration(distanceKm);
+  const takeoffTime = generateTakeoffTime();
+  const estimatedLandingTime = calcLandingTime(takeoffTime, flightDurationMinutes);
 
   return {
     originFacts: [originInfo.funFact],
@@ -175,6 +285,10 @@ function buildFlightLog(originName: string, destName: string, flyoverCountries: 
     destAttractions: destInfo.attractions,
     originHistory: originInfo.history,
     destHistory: destInfo.history,
+    distanceKm,
+    takeoffTime,
+    estimatedLandingTime,
+    flightDurationMinutes,
   };
 }
 
@@ -190,7 +304,7 @@ export function useFlightState() {
       flightComplete: false,
       tripNumber: 1,
       score: 0,
-      flightLog: buildFlightLog(origin.name, destination.name, flyovers),
+      flightLog: buildFlightLog(origin.name, destination.name, flyovers, origin.lat, origin.lng, destination.lat, destination.lng),
       quizQuestions: [],
       showQuiz: false,
     };
@@ -200,7 +314,6 @@ export function useFlightState() {
   const timerRef = useRef<ReturnType<typeof setInterval> | null>(null);
   const flyoverCountriesRef = useRef<string[]>([]);
 
-  // Initialize flyover countries
   useEffect(() => {
     flyoverCountriesRef.current = state.flightLog.countriesPassed.map(c => c.name);
   }, [state.flightLog]);
@@ -243,7 +356,6 @@ export function useFlightState() {
     return Math.min((elapsed / state.flightTimeSeconds) * 100, 100);
   }, [state.flightStarted, state.flightTimeSeconds, timeRemaining, state.flightComplete]);
 
-  // Current flyover country based on progress
   const currentFlyoverCountry = useMemo(() => {
     const countries = state.flightLog.countriesPassed;
     if (countries.length === 0) return null;
@@ -272,7 +384,7 @@ export function useFlightState() {
         flightComplete: false,
         tripNumber: nextTrip,
         score: prev.score,
-        flightLog: buildFlightLog(origin.name, destination.name, flyovers),
+        flightLog: buildFlightLog(origin.name, destination.name, flyovers, origin.lat, origin.lng, destination.lat, destination.lng),
         quizQuestions: [],
         showQuiz: false,
       };
