@@ -29,7 +29,6 @@ function makePlaneIcon(originCountry: string) {
     html: `<div class="game-plane-wrapper">
       <div class="game-plane-shadow"></div>
       <div class="game-plane-3d-container">
-        <div class="game-plane-flag-body">${flag}</div>
         <img src="${planeTopdownImage}" class="game-plane-img" alt="plane" draggable="false" />
         <div class="game-plane-tail-light"></div>
       </div>
