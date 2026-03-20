@@ -1,6 +1,7 @@
 import { useEffect, useRef, useMemo, useState } from "react";
 import L from "leaflet";
 import "leaflet/dist/leaflet.css";
+import { startEngineSound, stopEngineSound, playPilotAnnouncement, stopPilotAnnouncements } from "@/lib/plane-audio";
 
 import type { TripRecord } from "@/lib/trip-history";
 
@@ -23,9 +24,11 @@ function makePlaneIcon() {
   return L.divIcon({
     html: `<div class="game-plane-wrapper">
       <div class="game-plane-glow"></div>
-      <svg class="game-plane-svg" viewBox="0 0 512 512" width="48" height="48">
-        <path d="M505.4 308.3L296 212.2V54.5c0-30.2-24.5-54.5-40-54.5S216 24.3 216 54.5v157.7L6.6 308.3c-4.2 2-6.6 6.3-6.6 10.9v31.7c0 6.4 5.8 11.2 12 9.9L216 320v96l-48 36v28c0 4.8 3.7 8.9 8.4 9.8l79.6 17.8 79.6-17.8c4.7-.9 8.4-5 8.4-9.8v-28l-48-36v-96l204 40.8c6.2 1.2 12-3.5 12-9.9v-31.7c0-4.6-2.4-8.9-6.6-10.9z" fill="white" stroke="hsl(210,80%,65%)" stroke-width="8"/>
-      </svg>
+      <div class="game-plane-heartbeat">
+        <svg class="game-plane-svg" viewBox="0 0 512 512" width="48" height="48">
+          <path d="M505.4 308.3L296 212.2V54.5c0-30.2-24.5-54.5-40-54.5S216 24.3 216 54.5v157.7L6.6 308.3c-4.2 2-6.6 6.3-6.6 10.9v31.7c0 6.4 5.8 11.2 12 9.9L216 320v96l-48 36v28c0 4.8 3.7 8.9 8.4 9.8l79.6 17.8 79.6-17.8c4.7-.9 8.4-5 8.4-9.8v-28l-48-36v-96l204 40.8c6.2 1.2 12-3.5 12-9.9v-31.7c0-4.6-2.4-8.9-6.6-10.9z" fill="white" stroke="hsl(210,80%,65%)" stroke-width="8"/>
+        </svg>
+      </div>
     </div>`,
     className: "",
     iconSize: [PLANE_SIZE, PLANE_SIZE],
@@ -38,7 +41,11 @@ function interpolateAlongCurve(
   t: number
 ): { lat: number; lng: number; angle: number } {
   if (points.length < 2 || t <= 0) {
-    return { lat: points[0].lat, lng: points[0].lng, angle: 0 };
+    const next = points.length > 1 ? points[1] : points[0];
+    const angle = points.length > 1
+      ? (Math.atan2(next.lat - points[0].lat, next.lng - points[0].lng) * 180) / Math.PI
+      : 0;
+    return { lat: points[0].lat, lng: points[0].lng, angle };
   }
   if (t >= 1) {
     const last = points[points.length - 1];
@@ -113,11 +120,57 @@ export function GameMap({
   const animFrameRef = useRef<number | null>(null);
   const currentPos = useRef<{ lat: number; lng: number; angle: number } | null>(null);
   const historyLines = useRef<L.Polyline[]>([]);
+  const dashAnimRef = useRef<number | null>(null);
   const [floatingText, setFloatingText] = useState<{ text: string; type: "correct" | "wrong" } | null>(null);
+  const hasPilotedRef = useRef(false);
+  const halfwayAnnouncedRef = useRef(false);
 
   const colors = LEVEL_COLORS[Math.min(level - 1, LEVEL_COLORS.length - 1)];
   const start = useMemo(() => L.latLng(originLat, originLng), [originLat, originLng]);
   const end = useMemo(() => L.latLng(destLat, destLng), [destLat, destLng]);
+
+  // Engine sound lifecycle
+  useEffect(() => {
+    startEngineSound();
+    return () => {
+      stopEngineSound();
+      stopPilotAnnouncements();
+    };
+  }, []);
+
+  // Pilot takeoff announcement
+  useEffect(() => {
+    if (!hasPilotedRef.current) {
+      hasPilotedRef.current = true;
+      setTimeout(() => playPilotAnnouncement("takeoff"), 1500);
+    }
+  }, []);
+
+  // Pilot announcements on feedback
+  useEffect(() => {
+    if (!feedback) return;
+    if (feedback.type === "correct") {
+      playPilotAnnouncement("correct");
+    } else {
+      playPilotAnnouncement("wrong");
+    }
+  }, [feedback]);
+
+  // Halfway & landing announcements
+  useEffect(() => {
+    if (progress >= 45 && progress < 60 && !halfwayAnnouncedRef.current) {
+      halfwayAnnouncedRef.current = true;
+      playPilotAnnouncement("halfway");
+    }
+    if (progress >= 95) {
+      playPilotAnnouncement("landing");
+    }
+  }, [progress]);
+
+  // Reset halfway ref on new route
+  useEffect(() => {
+    halfwayAnnouncedRef.current = false;
+  }, [start, end]);
 
   // Show floating feedback text
   useEffect(() => {
@@ -144,7 +197,6 @@ export function GameMap({
       attributionControl: false,
     });
 
-    // Colorful map tiles - Stamen Watercolor style with labels
     L.tileLayer("https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png", {
       subdomains: "abcd",
       maxZoom: 19,
@@ -182,6 +234,27 @@ export function GameMap({
     });
   }, [tripHistory, start, end]);
 
+  // Animate dashed route line (moving dots)
+  useEffect(() => {
+    const line = routeLine.current;
+    if (!line) return;
+
+    let offset = 0;
+    const animateDashes = () => {
+      offset = (offset + 0.5) % 28; // 8+6+8+6 = 28 total dash pattern
+      const el = (line as any)._path as SVGPathElement | undefined;
+      if (el) {
+        el.style.strokeDashoffset = `${offset}`;
+      }
+      dashAnimRef.current = requestAnimationFrame(animateDashes);
+    };
+    dashAnimRef.current = requestAnimationFrame(animateDashes);
+
+    return () => {
+      if (dashAnimRef.current) cancelAnimationFrame(dashAnimRef.current);
+    };
+  }, [start, end, colors]);
+
   // Set up current route
   useEffect(() => {
     const map = mapRef.current;
@@ -198,12 +271,12 @@ export function GameMap({
     const curve = buildFlightCurve(start, end);
     flightCurve.current = curve;
 
-    // Dashed route preview
+    // Dashed route preview (animated via dashAnimRef)
     routeLine.current = L.polyline(curve, {
       color: colors.trail,
-      weight: 2,
+      weight: 2.5,
       dashArray: "8 6",
-      opacity: 0.3,
+      opacity: 0.5,
     }).addTo(map);
 
     // Glowing progress line
@@ -220,7 +293,7 @@ export function GameMap({
       opacity: 0.3,
     }).addTo(map);
 
-    // Origin marker with pulsing ring
+    // Origin marker
     const originIcon = L.divIcon({
       html: `<div class="map-origin-marker">
         <div class="map-marker-pulse" style="background:${colors.origin}"></div>
@@ -252,6 +325,15 @@ export function GameMap({
 
     locationMarkers.current = [originM, destM];
     planeMarker.current = L.marker(start, { icon: makePlaneIcon(), zIndexOffset: 1000 }).addTo(map);
+
+    // Set initial plane rotation toward destination
+    const initAngle = interpolateAlongCurve(curve, 0).angle;
+    const el = planeMarker.current.getElement();
+    if (el) {
+      const inner = el.querySelector(".game-plane-wrapper") as HTMLElement | null;
+      if (inner) inner.style.transform = `rotate(${-initAngle}deg)`;
+    }
+
     map.fitBounds(L.latLngBounds(start, end).pad(0.15), { maxZoom: 6 });
   }, [start, end, originName, destName, colors]);
 
@@ -273,6 +355,13 @@ export function GameMap({
       const slice = curve.slice(0, curveIndex + 1);
       progressLine.current.setLatLngs(slice);
       trailLine.current.setLatLngs(slice);
+
+      // Set initial rotation
+      const el = planeMarker.current.getElement();
+      if (el) {
+        const inner = el.querySelector(".game-plane-wrapper") as HTMLElement | null;
+        if (inner) inner.style.transform = `rotate(${-target.angle}deg)`;
+      }
       return;
     }
 
@@ -300,6 +389,7 @@ export function GameMap({
         const inner = el.querySelector(".game-plane-wrapper") as HTMLElement | null;
         if (inner) {
           const tilt = feedback?.type === "correct" ? Math.sin(p * Math.PI) * 8 : 0;
+          // rotate so plane faces along the curve direction
           inner.style.transform = `rotate(${-angle}deg) skewY(${tilt}deg)`;
         }
       }
@@ -417,7 +507,7 @@ export function GameMap({
           align-items: center;
           justify-content: center;
           transform-origin: center center;
-          transition: transform 0.1s ease-out;
+          transition: transform 0.15s ease-out;
         }
         .game-plane-glow {
           position: absolute;
@@ -427,12 +517,29 @@ export function GameMap({
           background: radial-gradient(circle, hsla(210, 80%, 65%, 0.5) 0%, transparent 70%);
           animation: plane-glow 2s ease-in-out infinite alternate;
         }
-        .game-plane-svg {
+
+        /* Heartbeat wrapper around the SVG */
+        .game-plane-heartbeat {
           position: relative;
           z-index: 2;
+          animation: plane-heartbeat 1.2s ease-in-out infinite;
+        }
+
+        .game-plane-svg {
           filter: drop-shadow(0 0 10px hsla(210, 80%, 65%, 0.6)) drop-shadow(0 2px 4px rgba(0,0,0,0.3));
+          /* Point UP: the SVG path points up naturally, rotate -45 so it faces top-right,
+             then the wrapper rotation aligns it to the curve direction */
           transform: rotate(-45deg);
         }
+
+        @keyframes plane-heartbeat {
+          0%, 100% { transform: scale(1); }
+          15% { transform: scale(1.12); }
+          30% { transform: scale(0.95); }
+          45% { transform: scale(1.08); }
+          60% { transform: scale(1); }
+        }
+
         @keyframes plane-glow {
           0% { transform: scale(0.8); opacity: 0.5; }
           100% { transform: scale(1.4); opacity: 0.9; }
