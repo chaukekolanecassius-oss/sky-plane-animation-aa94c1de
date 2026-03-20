@@ -14,7 +14,7 @@ interface TravelQuizProps {
   totalScore: number;
 }
 
-export function TravelQuiz({ destination, origin, questions, onComplete, onNewJourney, totalScore }: TravelQuizProps) {
+export function TravelQuiz({ destination, origin, questions, onComplete, onNewJourney, onRetry, totalScore }: TravelQuizProps) {
   const [currentQ, setCurrentQ] = useState(0);
   const [selectedAnswer, setSelectedAnswer] = useState<number | null>(null);
   const [answered, setAnswered] = useState(false);
