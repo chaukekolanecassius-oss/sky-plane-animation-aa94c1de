@@ -20,40 +20,56 @@ interface GameMapProps {
 
 const PLANE_SIZE = 120;
 
-function makePlaneIcon() {
+// Country flag color bands for plane fill
+const COUNTRY_FLAG_BANDS: Record<string, { colors: string[]; layout: "horizontal" | "vertical" }> = {
+  "South Africa": { colors: ["#DE3831", "#FFFFFF", "#007A4D", "#FFFFFF", "#002395"], layout: "horizontal" },
+  "Egypt": { colors: ["#CE1126", "#FFFFFF", "#000000"], layout: "horizontal" },
+  "France": { colors: ["#002395", "#FFFFFF", "#ED2939"], layout: "vertical" },
+  "Japan": { colors: ["#FFFFFF", "#BC002D", "#FFFFFF"], layout: "horizontal" },
+  "Brazil": { colors: ["#009C3B", "#FFDF00", "#002776"], layout: "horizontal" },
+  "India": { colors: ["#FF9933", "#FFFFFF", "#138808"], layout: "horizontal" },
+  "Australia": { colors: ["#00008B", "#FFFFFF", "#FF0000"], layout: "horizontal" },
+  "Canada": { colors: ["#FF0000", "#FFFFFF", "#FF0000"], layout: "vertical" },
+  "Kenya": { colors: ["#000000", "#BB0000", "#006600"], layout: "horizontal" },
+  "Germany": { colors: ["#000000", "#DD0000", "#FFCC00"], layout: "horizontal" },
+  "Mexico": { colors: ["#006847", "#FFFFFF", "#CE1126"], layout: "vertical" },
+  "Thailand": { colors: ["#A51931", "#F4F5F8", "#2D2A4A", "#F4F5F8", "#A51931"], layout: "horizontal" },
+};
+
+function buildFlagSVG(country: string): string {
+  const flag = COUNTRY_FLAG_BANDS[country];
+  if (!flag) {
+    // Default: white fill
+    return `<rect x="0" y="0" width="512" height="512" fill="white"/>`;
+  }
+  const n = flag.colors.length;
+  if (flag.layout === "vertical") {
+    const w = 512 / n;
+    return flag.colors.map((c, i) => `<rect x="${i * w}" y="0" width="${w + 1}" height="512" fill="${c}"/>`).join("");
+  }
+  const h = 512 / n;
+  return flag.colors.map((c, i) => `<rect x="0" y="${i * h}" width="512" height="${h + 1}" fill="${c}"/>`).join("");
+}
+
+const PLANE_PATH = "M505.4 308.3L296 212.2V54.5c0-30.2-24.5-54.5-40-54.5S216 24.3 216 54.5v157.7L6.6 308.3c-4.2 2-6.6 6.3-6.6 10.9v31.7c0 6.4 5.8 11.2 12 9.9L216 320v96l-48 36v28c0 4.8 3.7 8.9 8.4 9.8l79.6 17.8 79.6-17.8c4.7-.9 8.4-5 8.4-9.8v-28l-48-36v-96l204 40.8c6.2 1.2 12-3.5 12-9.9v-31.7c0-4.6-2.4-8.9-6.6-10.9z";
+
+function makePlaneIcon(originCountry: string) {
+  const flagBands = buildFlagSVG(originCountry);
   return L.divIcon({
     html: `<div class="game-plane-wrapper">
       <div class="game-plane-glow"></div>
+      <div class="game-plane-red-light"></div>
       <div class="game-plane-heartbeat">
         <svg class="game-plane-svg" viewBox="0 0 512 512" width="58" height="58">
           <defs>
             <clipPath id="plane-clip">
-              <path d="M505.4 308.3L296 212.2V54.5c0-30.2-24.5-54.5-40-54.5S216 24.3 216 54.5v157.7L6.6 308.3c-4.2 2-6.6 6.3-6.6 10.9v31.7c0 6.4 5.8 11.2 12 9.9L216 320v96l-48 36v28c0 4.8 3.7 8.9 8.4 9.8l79.6 17.8 79.6-17.8c4.7-.9 8.4-5 8.4-9.8v-28l-48-36v-96l204 40.8c6.2 1.2 12-3.5 12-9.9v-31.7c0-4.6-2.4-8.9-6.6-10.9z"/>
+              <path d="${PLANE_PATH}"/>
             </clipPath>
           </defs>
-          <!-- SA Flag as plane fill -->
           <g clip-path="url(#plane-clip)">
-            <!-- Red top band -->
-            <rect x="0" y="0" width="512" height="85" fill="#DE3831"/>
-            <!-- White stripe -->
-            <rect x="0" y="85" width="512" height="25" fill="#FFFFFF"/>
-            <!-- Green Y-band background -->
-            <rect x="0" y="110" width="512" height="292" fill="#007A4D"/>
-            <!-- White stripe bottom -->
-            <rect x="0" y="402" width="512" height="25" fill="#FFFFFF"/>
-            <!-- Blue bottom band -->
-            <rect x="0" y="427" width="512" height="85" fill="#002395"/>
-            <!-- Green Y shape -->
-            <polygon points="0,0 200,256 0,512 160,512 280,340 512,340 512,172 280,172 160,0" fill="#007A4D"/>
-            <!-- White Y outline -->
-            <polygon points="0,30 180,256 0,482 0,512 40,512 210,290 512,290 512,340 280,340 160,512 120,512 0,400 0,370 100,256 0,142 0,112 120,0 160,0 280,172 512,172 512,222 210,222 40,0 0,0" fill="#FFFFFF" opacity="0.35"/>
-            <!-- Black Y inner -->
-            <polygon points="0,85 160,256 0,427 0,370 100,256 0,142" fill="#000000"/>
-            <!-- Gold Y border -->
-            <polygon points="0,60 175,256 0,452 0,427 145,256 0,85" fill="#FFB612" opacity="0.8"/>
+            ${flagBands}
           </g>
-          <!-- Plane outline -->
-          <path d="M505.4 308.3L296 212.2V54.5c0-30.2-24.5-54.5-40-54.5S216 24.3 216 54.5v157.7L6.6 308.3c-4.2 2-6.6 6.3-6.6 10.9v31.7c0 6.4 5.8 11.2 12 9.9L216 320v96l-48 36v28c0 4.8 3.7 8.9 8.4 9.8l79.6 17.8 79.6-17.8c4.7-.9 8.4-5 8.4-9.8v-28l-48-36v-96l204 40.8c6.2 1.2 12-3.5 12-9.9v-31.7c0-4.6-2.4-8.9-6.6-10.9z" fill="none" stroke="hsl(210,80%,65%)" stroke-width="6"/>
+          <path d="${PLANE_PATH}" fill="none" stroke="rgba(255,255,255,0.6)" stroke-width="6"/>
         </svg>
       </div>
     </div>`,
