@@ -1,5 +1,4 @@
 import { Plane, MapPin, Trophy, Zap, ArrowLeft } from "lucide-react";
-import { StarDisplay } from "@/components/StarDisplay";
 
 interface GameHeaderProps {
   score: number;
