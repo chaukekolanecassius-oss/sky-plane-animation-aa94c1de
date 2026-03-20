@@ -16,6 +16,7 @@ interface MathQuestionProps {
   questionsRequired: number;
   timeRemaining: number;
   totalFlightTime: number;
+  starsInLevel: number;
 }
 
 const ENCOURAGING_WRONG = [
