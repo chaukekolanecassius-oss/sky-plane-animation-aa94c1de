@@ -18,6 +18,7 @@ interface GameMapProps {
   tripHistory?: TripRecord[];
   level?: number;
   timeRemaining?: number;
+  flightContext?: Record<string, string>;
 }
 
 const PLANE_SIZE = 200;
