@@ -131,6 +131,39 @@ export function PreFlightOverlay({ originName, destinationName, onComplete, dist
                 <p className="text-sm text-foreground/85 leading-relaxed">{info.history}</p>
               </div>
 
+              {/* Flight stats (origin phase) */}
+              {phase === "origin" && distanceKm && (
+                <div className="surface rounded-xl p-3 flex flex-wrap gap-3 text-xs">
+                  <div className="flex items-center gap-1.5">
+                    <span>🛫</span>
+                    <span className="text-muted-foreground">Takeoff:</span>
+                    <span className="font-semibold text-foreground">{takeoffTime}</span>
+                  </div>
+                  <div className="flex items-center gap-1.5">
+                    <span>📏</span>
+                    <span className="text-muted-foreground">Distance:</span>
+                    <span className="font-semibold text-foreground">{distanceKm.toLocaleString()} km</span>
+                  </div>
+                  <div className="flex items-center gap-1.5">
+                    <span>⏱️</span>
+                    <span className="text-muted-foreground">Duration:</span>
+                    <span className="font-semibold text-foreground">{flightDuration}</span>
+                  </div>
+                  <div className="flex items-center gap-1.5">
+                    <span>🛬</span>
+                    <span className="text-muted-foreground">Landing:</span>
+                    <span className="font-semibold text-foreground">{landingTime}</span>
+                  </div>
+                  {flyoverCountries && flyoverCountries.length > 0 && (
+                    <div className="flex items-center gap-1.5 basis-full">
+                      <span>🌍</span>
+                      <span className="text-muted-foreground">Countries we'll pass:</span>
+                      <span className="font-semibold text-foreground">{flyoverCountries.join(", ")}</span>
+                    </div>
+                  )}
+                </div>
+              )}
+
               {/* Fun fact */}
               <div className="surface rounded-xl p-3 flex items-start gap-3 border-l-2 border-gold">
                 <Lightbulb className="w-4 h-4 text-gold mt-0.5 shrink-0" />
