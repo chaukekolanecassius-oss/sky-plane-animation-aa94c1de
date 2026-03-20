@@ -20,7 +20,7 @@ interface GameMapProps {
   level?: number;
 }
 
-const PLANE_SIZE = 135;
+const PLANE_SIZE = 200;
 const PLANE_IMAGE_HEADING_OFFSET = 90;
 
 function makePlaneIcon(originCountry: string) {
