@@ -417,7 +417,12 @@ export function GameMap({
     map.fitBounds(L.latLngBounds(start, end).pad(0.15), { maxZoom: 6 });
   }, [start, end, originName, destName, colors]);
 
-  // Animate plane
+  // Continuous idle drift — the plane always moves slowly forward
+  const idleProgressRef = useRef(0);
+  const lastProgressRef = useRef(0);
+  const idleFrameRef = useRef<number | null>(null);
+
+  // When actual progress changes (answer submitted), animate a jump
   useEffect(() => {
     const curve = flightCurve.current;
     if (!curve.length || !planeMarker.current || !progressLine.current || !trailLine.current) return;
@@ -430,13 +435,14 @@ export function GameMap({
 
     if (!prev) {
       currentPos.current = target;
+      idleProgressRef.current = progress;
+      lastProgressRef.current = progress;
       planeMarker.current.setLatLng([target.lat, target.lng]);
       const curveIndex = Math.round(targetT * (curve.length - 1));
       const slice = curve.slice(0, curveIndex + 1);
       progressLine.current.setLatLngs(slice);
       trailLine.current.setLatLngs(slice);
 
-      // Set initial rotation
       const el = planeMarker.current.getElement();
       if (el) {
         const inner = el.querySelector(".game-plane-wrapper") as HTMLElement | null;
@@ -454,7 +460,6 @@ export function GameMap({
     const startTime = performance.now();
     const isWrong = feedback?.type === "wrong";
 
-    // Dim and shake the plane on wrong answer
     if (isWrong) {
       const el = planeMarker.current?.getElement();
       if (el) {
@@ -473,24 +478,16 @@ export function GameMap({
 
       let ease: number;
       if (isWrong) {
-        // Decelerate → pause → slowly recover → smooth finish
-        if (p < 0.15) {
-          // Quick deceleration (barely moves)
-          ease = p * 0.05;
-        } else if (p < 0.35) {
-          // Nearly stopped — stalling
-          ease = 0.0075 + (p - 0.15) * 0.02;
-        } else if (p < 0.7) {
-          // Gradual speed recovery
+        if (p < 0.15) { ease = p * 0.05; }
+        else if (p < 0.35) { ease = 0.0075 + (p - 0.15) * 0.02; }
+        else if (p < 0.7) {
           const recovery = (p - 0.35) / 0.35;
           ease = 0.0115 + recovery * recovery * 0.4;
         } else {
-          // Smooth cruise to target
           const finalP = (p - 0.7) / 0.3;
           ease = 0.4115 + (1 - Math.pow(1 - finalP, 2)) * 0.5885;
         }
       } else {
-        // Ultra-smooth movement using smootherstep (Ken Perlin)
         ease = p * p * p * (p * (p * 6 - 15) + 10);
       }
 
@@ -505,7 +502,6 @@ export function GameMap({
         const inner = el.querySelector(".game-plane-wrapper") as HTMLElement | null;
         if (inner && !inner.classList.contains("stutter")) {
           const tilt = feedback?.type === "correct" ? Math.sin(p * Math.PI) * 6 : 0;
-          // Dim the plane during wrong-answer deceleration
           const brightness = isWrong && p < 0.5 ? 0.5 + p : 1;
           inner.style.transform = `rotate(${90 - angle}deg) skewY(${tilt}deg)`;
           inner.style.filter = `brightness(${brightness})`;
@@ -521,6 +517,8 @@ export function GameMap({
         animFrameRef.current = requestAnimationFrame(animate);
       } else {
         currentPos.current = target;
+        idleProgressRef.current = progress;
+        lastProgressRef.current = progress;
         nextPointMarker.current?.remove();
       }
     };
@@ -530,6 +528,58 @@ export function GameMap({
       if (animFrameRef.current) cancelAnimationFrame(animFrameRef.current);
     };
   }, [progress, feedback]);
+
+  // Continuous idle drift — plane slowly creeps forward between answers
+  useEffect(() => {
+    const curve = flightCurve.current;
+    if (!curve.length || !planeMarker.current) return;
+
+    let lastTime = performance.now();
+    const DRIFT_SPEED = 0.35; // percent per second — slow, gentle drift
+
+    const idleDrift = (now: number) => {
+      const dt = (now - lastTime) / 1000;
+      lastTime = now;
+
+      // Only drift when no answer-triggered animation is running
+      if (animFrameRef.current == null || idleProgressRef.current >= lastProgressRef.current) {
+        const maxDrift = Math.min(lastProgressRef.current + 4, 99); // don't drift past target + small buffer
+        const actualMax = Math.max(maxDrift, progress);
+        
+        if (idleProgressRef.current < actualMax && idleProgressRef.current < 99) {
+          idleProgressRef.current = Math.min(idleProgressRef.current + DRIFT_SPEED * dt, actualMax);
+          
+          const driftT = idleProgressRef.current / 100;
+          const pos = interpolateAlongCurve(curve, driftT);
+          
+          planeMarker.current?.setLatLng([pos.lat, pos.lng]);
+          currentPos.current = pos;
+          
+          const el = planeMarker.current?.getElement();
+          if (el) {
+            const inner = el.querySelector(".game-plane-wrapper") as HTMLElement | null;
+            if (inner && !inner.classList.contains("stutter")) {
+              inner.style.transform = `rotate(${90 - pos.angle}deg)`;
+              inner.style.filter = `brightness(1)`;
+            }
+          }
+
+          // Update trail lines
+          const curveIndex = Math.round(driftT * (curve.length - 1));
+          const slice = curve.slice(0, curveIndex + 1);
+          progressLine.current?.setLatLngs(slice);
+          trailLine.current?.setLatLngs(slice);
+        }
+      }
+
+      idleFrameRef.current = requestAnimationFrame(idleDrift);
+    };
+
+    idleFrameRef.current = requestAnimationFrame(idleDrift);
+    return () => {
+      if (idleFrameRef.current) cancelAnimationFrame(idleFrameRef.current);
+    };
+  }, [start, end]);
 
   function updateNextPoint(curve: L.LatLng[], targetT: number) {
     const map = mapRef.current;
