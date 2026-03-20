@@ -3,6 +3,7 @@ import L from "leaflet";
 import "leaflet/dist/leaflet.css";
 import { startEngineSound, stopEngineSound, playPilotAnnouncement, playContextAnnouncement, stopPilotAnnouncements } from "@/lib/plane-audio";
 import planeTopdownImage from "@/assets/plane-topdown.png";
+import { getCountryInfo } from "@/lib/country-data";
 
 import type { TripRecord } from "@/lib/trip-history";
 
