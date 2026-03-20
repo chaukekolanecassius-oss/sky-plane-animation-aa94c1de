@@ -365,7 +365,7 @@ export function GameMap({
     const el = planeMarker.current.getElement();
     if (el) {
       const inner = el.querySelector(".game-plane-wrapper") as HTMLElement | null;
-      if (inner) inner.style.transform = `rotate(${90 - initAngle}deg)`;
+      if (inner) inner.style.transform = `rotate(${135 - initAngle}deg)`;
     }
 
     map.fitBounds(L.latLngBounds(start, end).pad(0.15), { maxZoom: 6 });
@@ -400,7 +400,7 @@ export function GameMap({
       const el = planeMarker.current.getElement();
       if (el) {
         const inner = el.querySelector(".game-plane-wrapper") as HTMLElement | null;
-        if (inner) inner.style.transform = `rotate(${90 - target.angle}deg)`;
+        if (inner) inner.style.transform = `rotate(${135 - target.angle}deg)`;
       }
       return;
     }
@@ -419,7 +419,7 @@ export function GameMap({
       if (el) {
         const inner = el.querySelector(".game-plane-wrapper") as HTMLElement | null;
         if (inner) {
-          inner.style.setProperty("--plane-rotate", `rotate(${90 - startAngle}deg)`);
+          inner.style.setProperty("--plane-rotate", `rotate(${135 - startAngle}deg)`);
           inner.classList.add("stutter");
           setTimeout(() => inner.classList.remove("stutter"), 1200);
         }
@@ -457,7 +457,7 @@ export function GameMap({
         if (inner && !inner.classList.contains("stutter")) {
           const tilt = feedback?.type === "correct" ? Math.sin(p * Math.PI) * 6 : 0;
           const brightness = isWrong && p < 0.5 ? 0.5 + p : 1;
-          inner.style.transform = `rotate(${90 - angle}deg) skewY(${tilt}deg)`;
+          inner.style.transform = `rotate(${135 - angle}deg) skewY(${tilt}deg)`;
           inner.style.filter = `brightness(${brightness})`;
         }
       }
@@ -513,7 +513,7 @@ export function GameMap({
           if (el) {
             const inner = el.querySelector(".game-plane-wrapper") as HTMLElement | null;
             if (inner && !inner.classList.contains("stutter")) {
-              inner.style.transform = `rotate(${90 - pos.angle}deg)`;
+              inner.style.transform = `rotate(${135 - pos.angle}deg)`;
               inner.style.filter = `brightness(1)`;
             }
           }
