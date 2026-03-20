@@ -392,9 +392,10 @@ export function playContextAnnouncement(
 
   let msg: string;
   if (progress < 40) {
-    msg = `Attention passengers, we are currently passing over ${currentCountry}. We have approximately ${timeStr} before landing in ${destCountry}. Keep solving those questions!`;
+  if (progress < 40) {
+    msg = `Attention passengers, we are currently passing over ${currentCountry}. We have approximately ${timeStr} before landing in ${destCountry}. Enjoy the view!`;
   } else if (progress < 75) {
-    msg = `We are now flying over ${currentCountry}, making good progress. About ${timeStr} until we land in ${destCountry}. Stay focused, navigator!`;
+    msg = `We are now flying over ${currentCountry}, making good progress. About ${timeStr} until we land in ${destCountry}. What a journey!`;
   } else {
     msg = `Passengers, we are approaching ${destCountry}. Only ${timeStr} remaining. Almost there!`;
   }
@@ -406,18 +407,4 @@ export function stopPilotAnnouncements() {
   if ("speechSynthesis" in window) {
     speechSynthesis.cancel();
   }
-}
-
-const QUESTION_INTROS = [
-  "Here's your next question.",
-  "Alright navigator, solve this one.",
-  "Next challenge coming up.",
-  "Let's see if you can crack this.",
-  "Try this one, captain.",
-  "Here we go, next question.",
-];
-
-/** No longer reads math questions aloud — the pilot stays out of the math */
-export function speakQuestion(_questionText: string) {
-  // Intentionally silent — pilot doesn't help with math
 }
