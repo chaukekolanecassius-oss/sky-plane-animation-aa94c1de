@@ -31,11 +31,11 @@ export function PreFlightOverlay({ originName, destinationName, onComplete, dist
 
     let text = "";
     if (phase === "origin") {
-      text = `Departing from ${origin.name}. ${origin.history}. Fun fact: ${origin.funFact}. Remember these details — they might appear in the travel quiz when we land!`;
+      text = `Departing from ${origin.name} at ${takeoffTime || "scheduled time"}. ${origin.history}. Fun fact: ${origin.funFact}. ${distanceKm ? `Our flight will cover ${distanceKm.toLocaleString()} kilometres to ${dest.name}, taking approximately ${flightDuration || "a few hours"}.` : ""} ${flyoverCountries?.length ? `We'll fly over ${flyoverCountries.length} countries: ${flyoverCountries.join(", ")}.` : ""} Remember these details — they'll appear in the travel quiz when we land!`;
     } else if (phase === "destination") {
-      text = `Our destination is ${dest.name}. ${dest.history}. The temperature there is ${dest.weather.temp}, with ${dest.weather.climate} weather. Best time to visit: ${dest.weather.bestTime}. Must-see attractions include ${dest.attractions.slice(0, 3).join(", ")}. Pay attention — you'll be quizzed on this!`;
+      text = `Our destination is ${dest.name}. ${dest.history}. The temperature there is ${dest.weather.temp}, with ${dest.weather.climate} weather. Best time to visit: ${dest.weather.bestTime}. Must-see attractions include ${dest.attractions.slice(0, 3).join(", ")}. ${landingTime ? `Estimated landing time: ${landingTime}.` : ""} Pay attention — you'll be quizzed on all of this!`;
     } else if (phase === "safety") {
-      text = `Safety reminder: ${safetyTip.tip}. Have a safe and enjoyable flight! Remember everything the pilot tells you during the flight — there's a quiz at landing!`;
+      text = `Safety reminder: ${safetyTip.tip}. Have a safe and enjoyable flight! Listen carefully to everything the pilot says during the flight — there's a quiz at landing!`;
     }
 
     const utterance = new SpeechSynthesisUtterance(text);
