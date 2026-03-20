@@ -32,6 +32,7 @@ export function GameHeader({
   progress,
   topicLabel,
   tripNumber,
+  starsInLevel,
   onBack,
 }: GameHeaderProps) {
   const gradient = LEVEL_GRADIENTS[Math.min(level - 1, LEVEL_GRADIENTS.length - 1)];
