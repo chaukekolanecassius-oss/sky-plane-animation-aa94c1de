@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef, useCallback } from "react";
 import { getCountryInfo } from "@/lib/country-data";
-import { MapPin, Lightbulb, SkipForward, History, ArrowRight } from "lucide-react";
+import { SAFETY_TIPS } from "@/lib/country-data";
+import { MapPin, Lightbulb, SkipForward, ArrowRight, Shield, Thermometer, Clock } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
 interface PreFlightOverlayProps {
@@ -10,48 +11,41 @@ interface PreFlightOverlayProps {
 }
 
 export function PreFlightOverlay({ originName, destinationName, onComplete }: PreFlightOverlayProps) {
-  const [phase, setPhase] = useState<"origin" | "destination" | "out">("origin");
+  const [phase, setPhase] = useState<"origin" | "destination" | "safety" | "out">("origin");
   const dest = getCountryInfo(destinationName);
   const origin = getCountryInfo(originName);
-  const info = phase === "origin" ? origin : dest;
-  const ttsFinishedRef = useRef(false);
   const userSkippedRef = useRef(false);
+  const [safetyTip] = useState(() => SAFETY_TIPS[Math.floor(Math.random() * SAFETY_TIPS.length)]);
 
-  // Speak and wait for TTS to finish before allowing auto-advance
+  const info = phase === "origin" ? origin : dest;
+
+  // TTS narration per phase
   useEffect(() => {
-    if (phase === "out") return;
-    ttsFinishedRef.current = false;
+    if (phase === "out" || !("speechSynthesis" in window)) return;
+    speechSynthesis.cancel();
 
-    if (!("speechSynthesis" in window)) {
-      // No TTS — use a fallback timer (8s reading time)
-      const timer = setTimeout(() => { ttsFinishedRef.current = true; }, 8000);
-      return () => clearTimeout(timer);
+    let text = "";
+    if (phase === "origin") {
+      text = `Departing from ${origin.name}. ${origin.history}. Fun fact: ${origin.funFact}`;
+    } else if (phase === "destination") {
+      text = `Heading to ${dest.name}. ${dest.history}. The weather there is ${dest.weather.temp}, ${dest.weather.climate}. Best time to visit: ${dest.weather.bestTime}.`;
+    } else if (phase === "safety") {
+      text = `Safety reminder: ${safetyTip.tip}. Have a safe and enjoyable flight!`;
     }
 
-    speechSynthesis.cancel();
-    const label = phase === "origin" ? "Departing from" : "Heading to";
-    const text = `${label} ${info.name}. ${info.history}. ${info.funFact}`;
     const utterance = new SpeechSynthesisUtterance(text);
     utterance.rate = 0.9;
     utterance.pitch = 0.85;
     utterance.volume = 0.75;
-
     const voices = speechSynthesis.getVoices();
     const eng = voices.find((v) => v.lang.startsWith("en"));
     if (eng) utterance.voice = eng;
-
-    utterance.onend = () => {
-      ttsFinishedRef.current = true;
-    };
-
     speechSynthesis.speak(utterance);
 
     return () => {
-      if (userSkippedRef.current) {
-        speechSynthesis.cancel();
-      }
+      if (userSkippedRef.current) speechSynthesis.cancel();
     };
-  }, [phase, info]);
+  }, [phase, origin, dest, safetyTip]);
 
   const handleSkip = useCallback(() => {
     userSkippedRef.current = true;
@@ -61,11 +55,10 @@ export function PreFlightOverlay({ originName, destinationName, onComplete }: Pr
   }, [onComplete]);
 
   const handleNext = useCallback(() => {
-    if (phase === "origin") {
-      speechSynthesis?.cancel();
-      setPhase("destination");
-    } else if (phase === "destination") {
-      speechSynthesis?.cancel();
+    speechSynthesis?.cancel();
+    if (phase === "origin") setPhase("destination");
+    else if (phase === "destination") setPhase("safety");
+    else if (phase === "safety") {
       setPhase("out");
       setTimeout(onComplete, 300);
     }
@@ -73,27 +66,17 @@ export function PreFlightOverlay({ originName, destinationName, onComplete }: Pr
 
   if (phase === "out") return null;
 
+  const phaseIndex = phase === "origin" ? 0 : phase === "destination" ? 1 : 2;
+
   return (
     <div
       className="fixed inset-0 flex items-center justify-center bg-background/90 backdrop-blur-lg"
-      style={{
-        zIndex: 10000,
-        animation: "preflight-fade-in 0.5s ease-out forwards",
-      }}
+      style={{ zIndex: 10000, animation: "preflight-fade-in 0.5s ease-out forwards" }}
     >
       <style>{`
-        @keyframes preflight-fade-in {
-          from { opacity: 0; }
-          to { opacity: 1; }
-        }
-        @keyframes preflight-card-in {
-          0% { opacity: 0; transform: translateY(30px) scale(0.95); }
-          100% { opacity: 1; transform: translateY(0) scale(1); }
-        }
-        @keyframes preflight-flag-pulse {
-          0%, 100% { transform: scale(1); }
-          50% { transform: scale(1.1); }
-        }
+        @keyframes preflight-fade-in { from { opacity: 0; } to { opacity: 1; } }
+        @keyframes preflight-card-in { 0% { opacity: 0; transform: translateY(30px) scale(0.95); } 100% { opacity: 1; transform: translateY(0) scale(1); } }
+        @keyframes preflight-flag-pulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.1); } }
       `}</style>
 
       <div
@@ -102,81 +85,124 @@ export function PreFlightOverlay({ originName, destinationName, onComplete }: Pr
         key={phase}
       >
         {/* Phase indicator */}
-        <div className="flex items-center justify-center gap-3 text-xs text-muted-foreground">
-          <div className={`px-3 py-1 rounded-full border ${phase === "origin" ? "bg-primary/20 border-primary text-primary" : "border-border"}`}>
-            Departure
-          </div>
-          <div className="w-8 h-px bg-border" />
-          <div className={`px-3 py-1 rounded-full border ${phase === "destination" ? "bg-accent/20 border-accent text-accent" : "border-border"}`}>
-            Destination
-          </div>
+        <div className="flex items-center justify-center gap-2 text-xs text-muted-foreground">
+          {[
+            { label: "Departure", active: phase === "origin" },
+            { label: "Destination", active: phase === "destination" },
+            { label: "Safety", active: phase === "safety" },
+          ].map((step, i) => (
+            <div key={step.label} className="flex items-center gap-2">
+              {i > 0 && <div className="w-6 h-px bg-border" />}
+              <div className={`px-2.5 py-1 rounded-full border text-[10px] font-medium ${
+                step.active ? "bg-primary/20 border-primary text-primary" : phaseIndex > i ? "bg-muted border-muted text-muted-foreground" : "border-border"
+              }`}>
+                {step.label}
+              </div>
+            </div>
+          ))}
         </div>
 
         {/* Main card */}
         <div className="surface-elevated rounded-2xl p-6 space-y-4">
-          <div className="flex items-center gap-4">
-            <div
-              className="text-5xl"
-              style={{ animation: "preflight-flag-pulse 2s ease-in-out infinite" }}
-            >
-              {info.flag}
-            </div>
-            <div>
-              <p className="text-xs font-medium text-muted-foreground uppercase tracking-wider">
-                {phase === "origin" ? "✈ Departing from" : "🎯 Flying to"}
-              </p>
-              <h2 className="text-2xl font-bold text-foreground">{info.name}</h2>
-              <p className="text-xs text-muted-foreground">{info.region}</p>
-            </div>
-          </div>
+          {/* ORIGIN or DESTINATION phase */}
+          {(phase === "origin" || phase === "destination") && (
+            <>
+              <div className="flex items-center gap-4">
+                <div className="text-5xl" style={{ animation: "preflight-flag-pulse 2s ease-in-out infinite" }}>
+                  {info.flag}
+                </div>
+                <div>
+                  <p className="text-xs font-medium text-muted-foreground uppercase tracking-wider">
+                    {phase === "origin" ? "✈ Departing from" : "🎯 Flying to"}
+                  </p>
+                  <h2 className="text-2xl font-bold text-foreground">{info.name}</h2>
+                  <p className="text-xs text-muted-foreground">{info.region} · {info.continent}</p>
+                </div>
+              </div>
 
-          <div className="surface rounded-xl p-3 flex items-start gap-3">
-            <History className="w-4 h-4 text-primary mt-0.5 shrink-0" />
-            <p className="text-sm text-foreground/85 leading-relaxed">{info.history}</p>
-          </div>
+              {/* History */}
+              <div className="surface rounded-xl p-3 flex items-start gap-3">
+                <span className="text-sm mt-0.5">🏛️</span>
+                <p className="text-sm text-foreground/85 leading-relaxed">{info.history}</p>
+              </div>
 
-          <div className="surface rounded-xl p-3 flex items-start gap-3 border-l-2 border-gold">
-            <Lightbulb className="w-4 h-4 text-gold mt-0.5 shrink-0" />
-            <p className="text-sm text-foreground/85 leading-relaxed">{info.funFact}</p>
-          </div>
+              {/* Fun fact */}
+              <div className="surface rounded-xl p-3 flex items-start gap-3 border-l-2 border-gold">
+                <Lightbulb className="w-4 h-4 text-gold mt-0.5 shrink-0" />
+                <p className="text-sm text-foreground/85 leading-relaxed">{info.funFact}</p>
+              </div>
 
-          {phase === "destination" && (
-            <div className="surface rounded-xl p-3 flex items-start gap-3 border-l-2 border-accent">
-              <MapPin className="w-4 h-4 text-accent mt-0.5 shrink-0" />
-              <p className="text-sm text-foreground/85">
-                Must see: <span className="font-semibold text-accent">{dest.attractions[0]}</span>
-                {dest.attractions[1] && <>, <span className="font-semibold text-accent">{dest.attractions[1]}</span></>}
-              </p>
-            </div>
+              {/* Weather (destination only) */}
+              {phase === "destination" && (
+                <div className="surface rounded-xl p-3 flex items-start gap-3 border-l-2 border-primary">
+                  <Thermometer className="w-4 h-4 text-primary mt-0.5 shrink-0" />
+                  <div className="text-sm text-foreground/85">
+                    <span className="font-semibold">{dest.weather.temp}</span> · {dest.weather.climate}
+                    <div className="flex items-center gap-1 mt-1 text-xs text-muted-foreground">
+                      <Clock className="w-3 h-3" />
+                      Best time to visit: {dest.weather.bestTime}
+                    </div>
+                  </div>
+                </div>
+              )}
+
+              {/* Attractions teaser (destination only) */}
+              {phase === "destination" && (
+                <div className="surface rounded-xl p-3 flex items-start gap-3 border-l-2 border-accent">
+                  <MapPin className="w-4 h-4 text-accent mt-0.5 shrink-0" />
+                  <p className="text-sm text-foreground/85">
+                    Must see: <span className="font-semibold text-accent">{dest.attractions[0]}</span>
+                    {dest.attractions[1] && <>, <span className="font-semibold text-accent">{dest.attractions[1]}</span></>}
+                  </p>
+                </div>
+              )}
+            </>
+          )}
+
+          {/* SAFETY phase */}
+          {phase === "safety" && (
+            <>
+              <div className="flex items-center gap-4">
+                <div className="w-14 h-14 rounded-xl bg-warning/15 flex items-center justify-center border border-warning/30">
+                  <Shield className="w-7 h-7 text-warning" />
+                </div>
+                <div>
+                  <p className="text-xs font-medium text-muted-foreground uppercase tracking-wider">✈ Flight Safety</p>
+                  <h2 className="text-xl font-bold text-foreground">Safety Briefing</h2>
+                </div>
+              </div>
+
+              <div className="surface rounded-xl p-4 flex items-start gap-3 border-l-2 border-warning">
+                <span className="text-2xl">{safetyTip.icon}</span>
+                <p className="text-base text-foreground/90 leading-relaxed font-medium">{safetyTip.tip}</p>
+              </div>
+
+              <div className="surface rounded-xl p-3">
+                <p className="text-sm text-muted-foreground text-center italic">
+                  "Your safety is our priority. Have a wonderful flight!" ✈️
+                </p>
+              </div>
+            </>
           )}
         </div>
 
-        {/* Controls — user must manually advance */}
+        {/* Controls */}
         <div className="flex items-center justify-center gap-3">
-          <Button
-            variant="ghost"
-            size="sm"
-            onClick={handleSkip}
-            className="text-muted-foreground hover:text-foreground"
-          >
+          <Button variant="ghost" size="sm" onClick={handleSkip} className="text-muted-foreground hover:text-foreground">
             <SkipForward className="w-3.5 h-3.5 mr-1.5" />
             Skip All
           </Button>
-
-          <Button
-            size="sm"
-            onClick={handleNext}
-            className="px-5"
-          >
-            {phase === "origin" ? "Next" : "Start Flight"}
+          <Button size="sm" onClick={handleNext} className="px-5">
+            {phase === "safety" ? "Start Flight" : "Next"}
             <ArrowRight className="w-3.5 h-3.5 ml-1.5" />
           </Button>
         </div>
 
         {/* Progress dots */}
         <div className="flex items-center justify-center gap-2">
-          <div className={`w-2 h-2 rounded-full transition-colors duration-300 ${phase === "origin" ? "bg-primary" : "bg-muted"}`} />
-          <div className={`w-2 h-2 rounded-full transition-colors duration-300 ${phase === "destination" ? "bg-accent" : "bg-muted"}`} />
+          {[0, 1, 2].map((i) => (
+            <div key={i} className={`w-2 h-2 rounded-full transition-colors duration-300 ${phaseIndex === i ? "bg-primary" : phaseIndex > i ? "bg-primary/40" : "bg-muted"}`} />
+          ))}
         </div>
       </div>
     </div>

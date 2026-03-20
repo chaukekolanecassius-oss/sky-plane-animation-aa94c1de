@@ -3,6 +3,7 @@ import { Send } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { speakQuestion } from "@/lib/plane-audio";
+import { getRandomMotivation } from "@/lib/country-data";
 
 interface MathQuestionProps {
   questionText: string;
@@ -14,6 +15,13 @@ interface MathQuestionProps {
   questionsRequired: number;
 }
 
+const ENCOURAGING_WRONG = [
+  "Not quite — you're so close! Try again! 💪",
+  "Almost there! Give it another go! 🌟",
+  "Keep trying — every attempt makes you stronger! 🧠",
+  "Don't give up! You've got this! ⭐",
+];
+
 export function MathQuestion({
   questionText,
   onSubmit,
@@ -24,11 +32,15 @@ export function MathQuestion({
   questionsRequired,
 }: MathQuestionProps) {
   const [value, setValue] = useState("");
+  const [correctMsg, setCorrectMsg] = useState("");
   const inputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
     if (!feedback) return;
-    const timer = setTimeout(onClearFeedback, 1800);
+    if (feedback.type === "correct") {
+      setCorrectMsg(getRandomMotivation());
+    }
+    const timer = setTimeout(onClearFeedback, 2200);
     return () => clearTimeout(timer);
   }, [feedback, onClearFeedback]);
 
@@ -71,9 +83,15 @@ export function MathQuestion({
           {questionText} = ?
         </p>
 
-        {feedback?.type === "wrong" && feedback.message && (
+        {feedback?.type === "correct" && correctMsg && (
+          <p className="mt-3 text-sm font-semibold text-success animate-fade-in">
+            {correctMsg}
+          </p>
+        )}
+
+        {feedback?.type === "wrong" && (
           <p className="mt-3 text-sm font-mono-game text-destructive animate-fade-in">
-            {feedback.message}
+            {feedback.message || ENCOURAGING_WRONG[Math.floor(Math.random() * ENCOURAGING_WRONG.length)]}
           </p>
         )}
       </div>

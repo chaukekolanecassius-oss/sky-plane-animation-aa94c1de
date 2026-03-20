@@ -1,7 +1,7 @@
-import { useState } from "react";
-import { Plane, Trophy, RotateCcw, ArrowRight, Star, Sparkles, MapPin, Hotel, TreePine, Info, ChevronRight } from "lucide-react";
+import { useState, useEffect } from "react";
+import { Plane, Trophy, ArrowRight, Star, Sparkles, MapPin, Hotel, TreePine, ChevronRight, Thermometer, Clock } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { getCountryInfo } from "@/lib/country-data";
+import { getCountryInfo, getRandomMotivation } from "@/lib/country-data";
 
 interface DestinationReachedProps {
   destination: string;
@@ -24,15 +24,31 @@ export function DestinationReached({
   const isMaxLevel = currentLevel >= MAX_LEVEL;
   const info = getCountryInfo(destination);
   const [activeTab, setActiveTab] = useState<"attractions" | "stay" | "nature">("attractions");
+  const [motivation] = useState(getRandomMotivation);
+
+  // TTS welcome announcement
+  useEffect(() => {
+    if (!("speechSynthesis" in window)) return;
+    const text = `Welcome to ${destination}! ${info.shortDescription}. ${motivation}`;
+    const utterance = new SpeechSynthesisUtterance(text);
+    utterance.rate = 0.92;
+    utterance.pitch = 0.9;
+    utterance.volume = 0.7;
+    const voices = speechSynthesis.getVoices();
+    const eng = voices.find((v) => v.lang.startsWith("en"));
+    if (eng) utterance.voice = eng;
+    speechSynthesis.speak(utterance);
+    return () => speechSynthesis.cancel();
+  }, []);
 
   return (
     <div
       className="fixed inset-0 flex items-center justify-center bg-background/85 backdrop-blur-lg animate-fade-in overflow-y-auto py-6"
       style={{ zIndex: 9999 }}
     >
-      <div className="surface-elevated rounded-2xl p-6 md:p-8 max-w-md w-full mx-4 space-y-5 animate-scale-in">
+      <div className="surface-elevated rounded-2xl p-6 md:p-8 max-w-md w-full mx-4 space-y-4 animate-scale-in">
         {/* Celebration header */}
-        <div className="text-center space-y-3">
+        <div className="text-center space-y-2">
           <div className="relative inline-flex items-center justify-center">
             <div className="absolute -top-2 -left-2 animate-bounce" style={{ animationDelay: "0.1s" }}>
               <Star className="w-5 h-5 text-gold fill-gold" />
@@ -45,11 +61,27 @@ export function DestinationReached({
             </div>
           </div>
 
-          <div>
-            <h2 className="text-2xl font-extrabold tracking-tight bg-gradient-to-r from-gold to-accent bg-clip-text text-transparent">
-              Welcome to {destination}! {info.flag}
-            </h2>
-            <p className="text-sm text-muted-foreground mt-1">{info.shortDescription}</p>
+          <h2 className="text-2xl font-extrabold tracking-tight bg-gradient-to-r from-gold to-accent bg-clip-text text-transparent">
+            Welcome to {destination}! {info.flag}
+          </h2>
+          <p className="text-sm text-muted-foreground">{info.shortDescription}</p>
+        </div>
+
+        {/* Motivational message */}
+        <div className="surface rounded-xl p-3 border border-gold/20 text-center">
+          <p className="text-sm font-medium text-foreground/80 italic">{motivation}</p>
+        </div>
+
+        {/* Weather card */}
+        <div className="surface rounded-xl p-3 flex items-center gap-3">
+          <Thermometer className="w-4 h-4 text-primary shrink-0" />
+          <div className="text-sm">
+            <span className="font-semibold text-foreground">{info.weather.temp}</span>
+            <span className="text-muted-foreground"> · {info.weather.climate}</span>
+          </div>
+          <div className="ml-auto flex items-center gap-1 text-xs text-muted-foreground">
+            <Clock className="w-3 h-3" />
+            {info.weather.bestTime}
           </div>
         </div>
 
@@ -69,7 +101,7 @@ export function DestinationReached({
         </div>
 
         {/* Explore tabs */}
-        <div className="space-y-3">
+        <div className="space-y-2">
           <div className="flex gap-1 p-1 surface rounded-xl">
             {[
               { key: "attractions" as const, icon: MapPin, label: "Visit" },
@@ -91,7 +123,7 @@ export function DestinationReached({
             ))}
           </div>
 
-          <div className="surface rounded-xl p-3 space-y-2 min-h-[80px]">
+          <div className="surface rounded-xl p-3 space-y-2 min-h-[72px]">
             {activeTab === "attractions" && info.attractions.map((item, i) => (
               <div key={i} className="flex items-center gap-2 text-sm">
                 <ChevronRight className="w-3 h-3 text-accent shrink-0" />
@@ -113,17 +145,15 @@ export function DestinationReached({
           </div>
         </div>
 
-        {/* Next level hint */}
         {!isMaxLevel && (
           <div className="surface rounded-xl p-2.5 border border-accent/20">
             <p className="text-xs font-medium text-accent flex items-center justify-center gap-1.5">
               <ArrowRight className="w-3 h-3" />
-              Level {nextLevel} — harder questions ahead!
+              Level {nextLevel} — new challenges ahead! You've got this!
             </p>
           </div>
         )}
 
-        {/* CTA */}
         <Button onClick={onNewJourney} size="lg" className="w-full rounded-xl text-sm font-semibold">
           <Plane className="w-4 h-4 mr-2" />
           {isMaxLevel ? "New Journey" : `Start Level ${nextLevel} Journey`}

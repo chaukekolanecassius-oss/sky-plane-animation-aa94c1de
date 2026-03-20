@@ -130,11 +130,11 @@ export function useGameState(topic: Topic, educationLevel: EducationLevel) {
         const answer = prev.question.answer;
         let hint = "";
         if (userAnswer < answer) {
-          hint = "Too low — try higher";
+          hint = "Try a bigger number — you're close! 📈";
         } else if (userAnswer > answer) {
-          hint = "Too high — try lower";
+          hint = "Try a smaller number — almost there! 📉";
         } else {
-          hint = "Very close — check your decimals";
+          hint = "So close! Check your decimals 🔍";
         }
         return {
           ...prev,
