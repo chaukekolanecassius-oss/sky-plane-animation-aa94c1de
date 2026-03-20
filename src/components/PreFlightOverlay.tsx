@@ -1,6 +1,6 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef, useCallback } from "react";
 import { getCountryInfo } from "@/lib/country-data";
-import { MapPin, Lightbulb, SkipForward, History } from "lucide-react";
+import { MapPin, Lightbulb, SkipForward, History, ArrowRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
 interface PreFlightOverlayProps {
@@ -11,52 +11,65 @@ interface PreFlightOverlayProps {
 
 export function PreFlightOverlay({ originName, destinationName, onComplete }: PreFlightOverlayProps) {
   const [phase, setPhase] = useState<"origin" | "destination" | "out">("origin");
-  const [showReplay, setShowReplay] = useState(false);
   const dest = getCountryInfo(destinationName);
   const origin = getCountryInfo(originName);
   const info = phase === "origin" ? origin : dest;
+  const ttsFinishedRef = useRef(false);
+  const userSkippedRef = useRef(false);
 
+  // Speak and wait for TTS to finish before allowing auto-advance
   useEffect(() => {
-    if (phase === "origin") {
-      const timer = setTimeout(() => setPhase("destination"), 4000);
+    if (phase === "out") return;
+    ttsFinishedRef.current = false;
+
+    if (!("speechSynthesis" in window)) {
+      // No TTS — use a fallback timer (8s reading time)
+      const timer = setTimeout(() => { ttsFinishedRef.current = true; }, 8000);
       return () => clearTimeout(timer);
     }
-    if (phase === "destination") {
-      const timer = setTimeout(() => {
-        setPhase("out");
-        setTimeout(onComplete, 600);
-      }, 4500);
-      return () => clearTimeout(timer);
-    }
-  }, [phase, onComplete]);
 
-  // TTS narration
-  useEffect(() => {
-    if (phase === "out" || !("speechSynthesis" in window)) return;
     speechSynthesis.cancel();
     const label = phase === "origin" ? "Departing from" : "Heading to";
-    const text = `${label} ${info.name}. ${info.history}`;
+    const text = `${label} ${info.name}. ${info.history}. ${info.funFact}`;
     const utterance = new SpeechSynthesisUtterance(text);
-    utterance.rate = 0.92;
+    utterance.rate = 0.9;
     utterance.pitch = 0.85;
-    utterance.volume = 0.7;
+    utterance.volume = 0.75;
+
     const voices = speechSynthesis.getVoices();
     const eng = voices.find((v) => v.lang.startsWith("en"));
     if (eng) utterance.voice = eng;
+
+    utterance.onend = () => {
+      ttsFinishedRef.current = true;
+    };
+
     speechSynthesis.speak(utterance);
-    return () => speechSynthesis.cancel();
+
+    return () => {
+      if (userSkippedRef.current) {
+        speechSynthesis.cancel();
+      }
+    };
   }, [phase, info]);
 
-  const handleSkip = () => {
+  const handleSkip = useCallback(() => {
+    userSkippedRef.current = true;
     speechSynthesis?.cancel();
     setPhase("out");
     setTimeout(onComplete, 300);
-  };
+  }, [onComplete]);
 
-  const handleReplay = () => {
-    setShowReplay(false);
-    setPhase("origin");
-  };
+  const handleNext = useCallback(() => {
+    if (phase === "origin") {
+      speechSynthesis?.cancel();
+      setPhase("destination");
+    } else if (phase === "destination") {
+      speechSynthesis?.cancel();
+      setPhase("out");
+      setTimeout(onComplete, 300);
+    }
+  }, [phase, onComplete]);
 
   if (phase === "out") return null;
 
@@ -86,7 +99,7 @@ export function PreFlightOverlay({ originName, destinationName, onComplete }: Pr
       <div
         className="max-w-md w-full mx-4 space-y-4"
         style={{ animation: "preflight-card-in 0.6s ease-out forwards" }}
-        key={phase} // re-animate on phase change
+        key={phase}
       >
         {/* Phase indicator */}
         <div className="flex items-center justify-center gap-3 text-xs text-muted-foreground">
@@ -101,7 +114,6 @@ export function PreFlightOverlay({ originName, destinationName, onComplete }: Pr
 
         {/* Main card */}
         <div className="surface-elevated rounded-2xl p-6 space-y-4">
-          {/* Flag + Name */}
           <div className="flex items-center gap-4">
             <div
               className="text-5xl"
@@ -118,19 +130,16 @@ export function PreFlightOverlay({ originName, destinationName, onComplete }: Pr
             </div>
           </div>
 
-          {/* History */}
           <div className="surface rounded-xl p-3 flex items-start gap-3">
             <History className="w-4 h-4 text-primary mt-0.5 shrink-0" />
             <p className="text-sm text-foreground/85 leading-relaxed">{info.history}</p>
           </div>
 
-          {/* Fun fact */}
           <div className="surface rounded-xl p-3 flex items-start gap-3 border-l-2 border-gold">
             <Lightbulb className="w-4 h-4 text-gold mt-0.5 shrink-0" />
             <p className="text-sm text-foreground/85 leading-relaxed">{info.funFact}</p>
           </div>
 
-          {/* Top attraction teaser */}
           {phase === "destination" && (
             <div className="surface rounded-xl p-3 flex items-start gap-3 border-l-2 border-accent">
               <MapPin className="w-4 h-4 text-accent mt-0.5 shrink-0" />
@@ -142,7 +151,7 @@ export function PreFlightOverlay({ originName, destinationName, onComplete }: Pr
           )}
         </div>
 
-        {/* Controls */}
+        {/* Controls — user must manually advance */}
         <div className="flex items-center justify-center gap-3">
           <Button
             variant="ghost"
@@ -151,7 +160,16 @@ export function PreFlightOverlay({ originName, destinationName, onComplete }: Pr
             className="text-muted-foreground hover:text-foreground"
           >
             <SkipForward className="w-3.5 h-3.5 mr-1.5" />
-            Skip
+            Skip All
+          </Button>
+
+          <Button
+            size="sm"
+            onClick={handleNext}
+            className="px-5"
+          >
+            {phase === "origin" ? "Next" : "Start Flight"}
+            <ArrowRight className="w-3.5 h-3.5 ml-1.5" />
           </Button>
         </div>
 
