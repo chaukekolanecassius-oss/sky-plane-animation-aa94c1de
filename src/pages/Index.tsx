@@ -20,8 +20,44 @@ function GameScreen() {
   const [showAllComplete, setShowAllComplete] = useState(false);
   const [showPreFlight, setShowPreFlight] = useState(true);
   const [preFlightDone, setPreFlightDone] = useState(false);
+  const narratedFlyoversRef = useRef(new Set<string>());
+  const destFactsNarratedRef = useRef(false);
 
   const TOTAL_COUNTRIES = COUNTRIES.length;
+
+  // Narrate flyover countries as we pass them
+  useEffect(() => {
+    if (!preFlightDone || flight.flightComplete) return;
+    const current = flight.currentFlyoverCountry;
+    if (!current || narratedFlyoversRef.current.has(current.name)) return;
+    
+    narratedFlyoversRef.current.add(current.name);
+    playPilotAnnouncement("flyover", { country: current.name });
+  }, [flight.currentFlyoverCountry, preFlightDone, flight.flightComplete]);
+
+  // Narrate destination facts when approaching (at ~70% progress)
+  useEffect(() => {
+    if (!preFlightDone || flight.flightComplete || destFactsNarratedRef.current) return;
+    if (flight.progress >= 70) {
+      destFactsNarratedRef.current = true;
+      const destInfo = getCountryInfo(flight.destination.name);
+      playPilotAnnouncement("destFacts", {
+        destination: flight.destination.name,
+        temp: destInfo.weather.temp,
+        climate: destInfo.weather.climate,
+        bestTime: destInfo.weather.bestTime,
+        attractions: destInfo.attractions.slice(0, 3).join(", "),
+      });
+    }
+  }, [flight.progress, preFlightDone, flight.flightComplete, flight.destination.name]);
+
+  // Reset narration refs on new journey
+  useEffect(() => {
+    if (!flight.flightComplete && !flight.flightStarted) {
+      narratedFlyoversRef.current.clear();
+      destFactsNarratedRef.current = false;
+    }
+  }, [flight.flightComplete, flight.flightStarted]);
 
   const visitedCountries = useMemo(() => {
     const names = new Set<string>();
