@@ -370,7 +370,6 @@ export function useFlightState() {
     setState(prev => ({
       ...prev,
       score: prev.score + correctCount * 100,
-      showQuiz: false,
       quizPassed: allCorrect,
     }));
   }, []);
