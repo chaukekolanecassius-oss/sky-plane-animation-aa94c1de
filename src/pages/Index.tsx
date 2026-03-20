@@ -104,6 +104,7 @@ function GameScreen({ topic, educationLevel, onBack }: GameScreenProps) {
         progress={game.progress}
         topicLabel={TOPIC_LABELS[topic]}
         tripNumber={game.tripNumber}
+        starsInLevel={game.starsInLevel}
         onBack={onBack}
       />
 
