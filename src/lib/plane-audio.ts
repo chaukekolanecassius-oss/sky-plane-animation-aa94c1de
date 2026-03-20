@@ -238,10 +238,20 @@ const PILOT_MESSAGES = {
 let lastPilotTime = 0;
 const PILOT_COOLDOWN = 5000;
 
-function speakMessage(msg: string) {
+/** Track whether the pilot (high-priority) is currently speaking */
+let pilotSpeaking = false;
+
+function speakMessage(msg: string, isPilot = true) {
   if (!("speechSynthesis" in window)) return;
 
-  speechSynthesis.cancel();
+  // Pilot announcements cancel everything; question reads wait for pilot
+  if (isPilot) {
+    speechSynthesis.cancel();
+    pilotSpeaking = true;
+  } else if (pilotSpeaking || speechSynthesis.speaking) {
+    // Don't interrupt the pilot with answer feedback / question reads
+    return;
+  }
 
   const utterance = new SpeechSynthesisUtterance(msg);
   utterance.rate = 0.88;
@@ -253,6 +263,11 @@ function speakMessage(msg: string) {
   const english = voices.find((v) => v.lang.startsWith("en"));
   if (preferred) utterance.voice = preferred;
   else if (english) utterance.voice = english;
+
+  if (isPilot) {
+    utterance.onend = () => { pilotSpeaking = false; };
+    utterance.onerror = () => { pilotSpeaking = false; };
+  }
 
   speechSynthesis.speak(utterance);
 }
