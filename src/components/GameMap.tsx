@@ -669,17 +669,20 @@ export function GameMap({
           animation: shadow-pulse 3s ease-in-out infinite;
         }
 
-        /* Country flag on the plane body */
+        /* Country flag badge on the plane */
         .game-plane-flag {
           position: absolute;
-          top: 50%;
+          top: 8px;
           left: 50%;
-          transform: translate(-50%, -50%);
-          font-size: 28px;
-          z-index: 10;
+          transform: translateX(-50%);
+          font-size: 32px;
+          z-index: 20;
           pointer-events: none;
-          filter: drop-shadow(0 1px 3px rgba(0,0,0,0.5));
+          filter: drop-shadow(0 2px 4px rgba(0,0,0,0.6));
           line-height: 1;
+          background: rgba(0,0,0,0.45);
+          border-radius: 8px;
+          padding: 2px 6px;
         }
 
         /* Red tail light — blinks behind the plane */
