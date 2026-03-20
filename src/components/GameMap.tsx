@@ -60,7 +60,7 @@ function makePlaneIcon(originCountry: string) {
       <div class="game-plane-glow"></div>
       <div class="game-plane-red-light"></div>
       <div class="game-plane-heartbeat">
-        <svg class="game-plane-svg" viewBox="0 0 512 512" width="58" height="58">
+        <svg class="game-plane-svg" viewBox="0 0 512 512" width="76" height="76">
           <defs>
             <clipPath id="plane-clip">
               <path d="${PLANE_PATH}"/>
