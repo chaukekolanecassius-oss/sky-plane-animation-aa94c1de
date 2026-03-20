@@ -679,9 +679,9 @@ export function GameMap({
           position: absolute;
           top: 0;
           left: 0;
-          width: 270px;
-          height: 270px;
-          font-size: 220px;
+          width: 120px;
+          height: 120px;
+          font-size: 100px;
           line-height: 1;
           z-index: 15;
           pointer-events: none;
