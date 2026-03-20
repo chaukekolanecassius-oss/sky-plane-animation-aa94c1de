@@ -69,7 +69,7 @@ export function useGameState(topic: Topic, educationLevel: EducationLevel) {
   const [state, setState] = useState<GameState>(() => {
     const { origin, destination } = getRandomPair();
     const tripNumber = 1;
-    const level = getLevelForTrip(tripNumber);
+    const level = 1;
     return {
       score: 0,
       level,
@@ -84,6 +84,8 @@ export function useGameState(topic: Topic, educationLevel: EducationLevel) {
       streak: 0,
       answeredThisTrip: 0,
       showLevelUp: false,
+      showLevelComplete: false,
+      starsInLevel: 0,
       topic,
       educationLevel,
       flightTimeSeconds: getFlightTime(tripNumber),
