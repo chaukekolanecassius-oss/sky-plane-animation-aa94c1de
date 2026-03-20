@@ -246,7 +246,7 @@ function speakMessage(msg: string) {
   const utterance = new SpeechSynthesisUtterance(msg);
   utterance.rate = 0.88;
   utterance.pitch = 0.82;
-  utterance.volume = 0.75;
+  utterance.volume = 1.0;
 
   const voices = speechSynthesis.getVoices();
   const preferred = voices.find((v) => v.lang.startsWith("en") && v.name.toLowerCase().includes("male"));
