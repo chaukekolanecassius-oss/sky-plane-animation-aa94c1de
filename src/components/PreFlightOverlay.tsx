@@ -15,7 +15,7 @@ interface PreFlightOverlayProps {
   flyoverCountries?: string[];
 }
 
-export function PreFlightOverlay({ originName, destinationName, onComplete }: PreFlightOverlayProps) {
+export function PreFlightOverlay({ originName, destinationName, onComplete, distanceKm, takeoffTime, landingTime, flightDuration, flyoverCountries }: PreFlightOverlayProps) {
   const [phase, setPhase] = useState<"origin" | "destination" | "safety" | "out">("origin");
   const dest = getCountryInfo(destinationName);
   const origin = getCountryInfo(originName);
