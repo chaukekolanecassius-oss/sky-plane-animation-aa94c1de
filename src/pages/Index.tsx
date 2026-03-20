@@ -1,5 +1,4 @@
 import { useState, useCallback, useEffect, useMemo } from "react";
-import { JourneyStartOverlay } from "@/components/JourneyStartOverlay";
 import { useGameState, COUNTRIES } from "@/hooks/useGameState";
 import { GameHeader } from "@/components/GameHeader";
 import { FloatingClouds } from "@/components/FloatingClouds";
@@ -10,6 +9,8 @@ import { TopicSelect } from "@/components/TopicSelect";
 import { LevelSelect } from "@/components/LevelSelect";
 import { LevelUpOverlay } from "@/components/LevelUpOverlay";
 import { AllCountriesComplete } from "@/components/AllCountriesComplete";
+import { PreFlightOverlay } from "@/components/PreFlightOverlay";
+import { InFlightPopup } from "@/components/InFlightPopup";
 import { TOPIC_LABELS } from "@/lib/education-levels";
 import { loadTripHistory, saveTripToHistory, clearTripHistory, type TripRecord } from "@/lib/trip-history";
 import { Trash2, MapPin } from "lucide-react";
@@ -26,8 +27,9 @@ function GameScreen({ topic, educationLevel, onBack }: GameScreenProps) {
   const game = useGameState(topic, educationLevel);
   const [tripHistory, setTripHistory] = useState<TripRecord[]>(loadTripHistory);
   const [savedThisJourney, setSavedThisJourney] = useState(false);
-  const [showStartOverlay, setShowStartOverlay] = useState(true);
   const [showAllComplete, setShowAllComplete] = useState(false);
+  const [showPreFlight, setShowPreFlight] = useState(true);
+  const [preFlightDone, setPreFlightDone] = useState(false);
 
   const TOTAL_COUNTRIES = COUNTRIES.length;
 
@@ -59,7 +61,6 @@ function GameScreen({ topic, educationLevel, onBack }: GameScreenProps) {
       setTripHistory(updated);
       setSavedThisJourney(true);
 
-      // Check if all countries visited after saving
       const allNames = new Set<string>();
       updated.forEach((t) => {
         allNames.add(t.originName);
@@ -71,13 +72,19 @@ function GameScreen({ topic, educationLevel, onBack }: GameScreenProps) {
     }
   }, [game.journeyComplete, savedThisJourney, game.origin, game.destination, TOTAL_COUNTRIES]);
 
-  // Reset saved flag on new journey
+  // Reset on new journey
   useEffect(() => {
     if (!game.journeyComplete) {
       setSavedThisJourney(false);
-      setShowStartOverlay(true);
+      setShowPreFlight(true);
+      setPreFlightDone(false);
     }
   }, [game.journeyComplete]);
+
+  const handlePreFlightComplete = useCallback(() => {
+    setShowPreFlight(false);
+    setPreFlightDone(true);
+  }, []);
 
   const handleResetHistory = useCallback(() => {
     clearTripHistory();
@@ -102,7 +109,7 @@ function GameScreen({ topic, educationLevel, onBack }: GameScreenProps) {
 
       <div className="relative w-full">
         <GameMap
-          progress={game.progress}
+          progress={preFlightDone ? game.progress : 0}
           originName={game.origin.name}
           destName={game.destination.name}
           originLat={game.origin.lat}
@@ -159,8 +166,22 @@ function GameScreen({ topic, educationLevel, onBack }: GameScreenProps) {
         questionsRequired={game.questionsRequired}
       />
 
-      {showStartOverlay && (
-        <JourneyStartOverlay onComplete={() => setShowStartOverlay(false)} />
+      {/* In-flight educational popups */}
+      {preFlightDone && !game.journeyComplete && (
+        <InFlightPopup
+          progress={game.progress}
+          originName={game.origin.name}
+          destName={game.destination.name}
+        />
+      )}
+
+      {/* Pre-flight country info overlay */}
+      {showPreFlight && (
+        <PreFlightOverlay
+          originName={game.origin.name}
+          destinationName={game.destination.name}
+          onComplete={handlePreFlightComplete}
+        />
       )}
 
       {game.showLevelUp && (

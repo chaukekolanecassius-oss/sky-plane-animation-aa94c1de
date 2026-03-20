@@ -1,5 +1,7 @@
-import { Plane, Trophy, RotateCcw, ArrowRight, Star, Sparkles } from "lucide-react";
+import { useState } from "react";
+import { Plane, Trophy, RotateCcw, ArrowRight, Star, Sparkles, MapPin, Hotel, TreePine, Info, ChevronRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { getCountryInfo } from "@/lib/country-data";
 
 interface DestinationReachedProps {
   destination: string;
@@ -11,14 +13,6 @@ interface DestinationReachedProps {
 
 const MAX_LEVEL = 5;
 
-const MOTIVATIONAL_MESSAGES = [
-  "You're unstoppable! Keep flying high! ✈️",
-  "Amazing work! The sky is your limit! 🌟",
-  "Brilliant mind! Ready for the next adventure? 🧠",
-  "Math champion! Every answer brings you closer to greatness! 💪",
-  "You crushed it! The world awaits your next journey! 🌍",
-];
-
 export function DestinationReached({
   destination,
   score,
@@ -28,71 +22,108 @@ export function DestinationReached({
 }: DestinationReachedProps) {
   const nextLevel = Math.min(currentLevel + 1, MAX_LEVEL);
   const isMaxLevel = currentLevel >= MAX_LEVEL;
-  const motivationalMsg = MOTIVATIONAL_MESSAGES[Math.floor(Math.random() * MOTIVATIONAL_MESSAGES.length)];
+  const info = getCountryInfo(destination);
+  const [activeTab, setActiveTab] = useState<"attractions" | "stay" | "nature">("attractions");
 
   return (
     <div
-      className="fixed inset-0 flex items-center justify-center bg-background/80 backdrop-blur-md animate-fade-in"
+      className="fixed inset-0 flex items-center justify-center bg-background/85 backdrop-blur-lg animate-fade-in overflow-y-auto py-6"
       style={{ zIndex: 9999 }}
     >
-      <div className="surface-elevated rounded-2xl p-8 md:p-10 max-w-sm w-full mx-4 text-center space-y-5 animate-scale-in">
+      <div className="surface-elevated rounded-2xl p-6 md:p-8 max-w-md w-full mx-4 space-y-5 animate-scale-in">
         {/* Celebration header */}
-        <div className="relative inline-flex items-center justify-center">
-          <div className="absolute -top-2 -left-2 animate-bounce" style={{ animationDelay: "0.1s" }}>
-            <Star className="w-5 h-5 text-gold fill-gold" />
-          </div>
-          <div className="absolute -top-3 right-0 animate-bounce" style={{ animationDelay: "0.3s" }}>
-            <Sparkles className="w-5 h-5 text-gold" />
-          </div>
-          <div className="absolute -bottom-1 -right-3 animate-bounce" style={{ animationDelay: "0.5s" }}>
-            <Star className="w-4 h-4 text-gold fill-gold" />
-          </div>
-          <div className="w-20 h-20 rounded-full bg-gold/15 flex items-center justify-center border-2 border-gold/30">
-            <Trophy className="w-10 h-10 text-gold" />
-          </div>
-        </div>
-
-        {/* Congratulations text */}
-        <div className="space-y-1">
-          <h2 className="text-3xl font-extrabold tracking-tight bg-gradient-to-r from-gold to-accent bg-clip-text text-transparent">
-            🏆 Congratulations! 🏆
-          </h2>
-          <p className="text-muted-foreground text-sm">
-            You arrived in <span className="text-accent font-semibold">{destination}</span>!
-          </p>
-        </div>
-
-        {/* Motivational message */}
-        <div className="surface rounded-xl p-3 border border-gold/20">
-          <p className="text-sm font-medium text-foreground/80 italic">
-            {motivationalMsg}
-          </p>
-        </div>
-
-        {/* Stats */}
-        <div className="flex justify-center gap-8">
-          <div className="text-center">
-            <div className="flex items-center justify-center gap-1.5 text-gold">
-              <Trophy className="w-4 h-4" />
-              <span className="text-xl font-bold font-mono-game">{score}</span>
+        <div className="text-center space-y-3">
+          <div className="relative inline-flex items-center justify-center">
+            <div className="absolute -top-2 -left-2 animate-bounce" style={{ animationDelay: "0.1s" }}>
+              <Star className="w-5 h-5 text-gold fill-gold" />
             </div>
-            <span className="text-xs text-muted-foreground">Points</span>
+            <div className="absolute -top-3 right-0 animate-bounce" style={{ animationDelay: "0.3s" }}>
+              <Sparkles className="w-5 h-5 text-gold" />
+            </div>
+            <div className="w-16 h-16 rounded-full bg-gold/15 flex items-center justify-center border-2 border-gold/30">
+              <Trophy className="w-8 h-8 text-gold" />
+            </div>
           </div>
-          <div className="text-center">
-            <span className="text-xl font-bold font-mono-game text-primary">{totalCorrect}</span>
-            <p className="text-xs text-muted-foreground">Correct</p>
+
+          <div>
+            <h2 className="text-2xl font-extrabold tracking-tight bg-gradient-to-r from-gold to-accent bg-clip-text text-transparent">
+              Welcome to {destination}! {info.flag}
+            </h2>
+            <p className="text-sm text-muted-foreground mt-1">{info.shortDescription}</p>
           </div>
         </div>
 
+        {/* Stats row */}
+        <div className="flex justify-center gap-6">
+          <div className="text-center">
+            <div className="flex items-center justify-center gap-1 text-gold">
+              <Trophy className="w-3.5 h-3.5" />
+              <span className="text-lg font-bold font-mono-game">{score}</span>
+            </div>
+            <span className="text-[11px] text-muted-foreground">Points</span>
+          </div>
+          <div className="text-center">
+            <span className="text-lg font-bold font-mono-game text-primary">{totalCorrect}</span>
+            <p className="text-[11px] text-muted-foreground">Correct</p>
+          </div>
+        </div>
+
+        {/* Explore tabs */}
+        <div className="space-y-3">
+          <div className="flex gap-1 p-1 surface rounded-xl">
+            {[
+              { key: "attractions" as const, icon: MapPin, label: "Visit" },
+              { key: "stay" as const, icon: Hotel, label: "Stay" },
+              { key: "nature" as const, icon: TreePine, label: "Nature" },
+            ].map(({ key, icon: Icon, label }) => (
+              <button
+                key={key}
+                onClick={() => setActiveTab(key)}
+                className={`flex-1 flex items-center justify-center gap-1.5 px-2 py-1.5 rounded-lg text-xs font-medium transition-all ${
+                  activeTab === key
+                    ? "bg-primary/20 text-primary border border-primary/30"
+                    : "text-muted-foreground hover:text-foreground"
+                }`}
+              >
+                <Icon className="w-3.5 h-3.5" />
+                {label}
+              </button>
+            ))}
+          </div>
+
+          <div className="surface rounded-xl p-3 space-y-2 min-h-[80px]">
+            {activeTab === "attractions" && info.attractions.map((item, i) => (
+              <div key={i} className="flex items-center gap-2 text-sm">
+                <ChevronRight className="w-3 h-3 text-accent shrink-0" />
+                <span className="text-foreground/90">{item}</span>
+              </div>
+            ))}
+            {activeTab === "stay" && info.accommodation.map((item, i) => (
+              <div key={i} className="flex items-center gap-2 text-sm">
+                <ChevronRight className="w-3 h-3 text-primary shrink-0" />
+                <span className="text-foreground/90">{item}</span>
+              </div>
+            ))}
+            {activeTab === "nature" && info.nature.map((item, i) => (
+              <div key={i} className="flex items-center gap-2 text-sm">
+                <ChevronRight className="w-3 h-3 text-success shrink-0" />
+                <span className="text-foreground/90">{item}</span>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        {/* Next level hint */}
         {!isMaxLevel && (
-          <div className="surface rounded-xl p-3 border border-accent/20">
-            <p className="text-sm font-medium text-accent flex items-center justify-center gap-1.5">
-              <ArrowRight className="w-3.5 h-3.5" />
-              Level {nextLevel} — harder questions ahead. You can do it!
+          <div className="surface rounded-xl p-2.5 border border-accent/20">
+            <p className="text-xs font-medium text-accent flex items-center justify-center gap-1.5">
+              <ArrowRight className="w-3 h-3" />
+              Level {nextLevel} — harder questions ahead!
             </p>
           </div>
         )}
 
+        {/* CTA */}
         <Button onClick={onNewJourney} size="lg" className="w-full rounded-xl text-sm font-semibold">
           <Plane className="w-4 h-4 mr-2" />
           {isMaxLevel ? "New Journey" : `Start Level ${nextLevel} Journey`}
