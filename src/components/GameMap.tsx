@@ -384,7 +384,7 @@ export function GameMap({
     map.fitBounds(L.latLngBounds(start, end).pad(0.15), { maxZoom: 6 });
   }, [start, end, originName, destName, colors]);
 
-  // Continuous idle drift — the plane always moves slowly forward
+  // Smooth plane movement — follows progress from timer
   const idleProgressRef = useRef(0);
   const lastProgressRef = useRef(0);
   const idleFrameRef = useRef<number | null>(null);
