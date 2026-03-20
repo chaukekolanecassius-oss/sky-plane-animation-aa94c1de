@@ -76,7 +76,7 @@ export function useGameState(topic: Topic, educationLevel: EducationLevel) {
       tripNumber,
       origin,
       destination,
-      question: generateQuestion(topic, level, usedKeys.current, availableTopics),
+      question: generateQuestion(topic, Math.min(tripNumber, 5), usedKeys.current, availableTopics),
       feedback: null,
       journeyComplete: false,
       journeyWon: false,
@@ -203,7 +203,7 @@ export function useGameState(topic: Topic, educationLevel: EducationLevel) {
           feedback: { type: "correct", message: "" },
           journeyComplete: won,
           journeyWon: won,
-          question: won ? prev.question : generateQuestion(prev.topic, prev.level, usedKeys.current, topics),
+          question: won ? prev.question : generateQuestion(prev.topic, Math.min(prev.tripNumber, 5), usedKeys.current, topics),
         };
       } else {
         const answer = prev.question.answer;
@@ -253,7 +253,7 @@ export function useGameState(topic: Topic, educationLevel: EducationLevel) {
         tripNumber: nextTrip,
         origin,
         destination,
-        question: generateQuestion(prev.topic, prev.level, usedKeys.current, topics),
+        question: generateQuestion(prev.topic, Math.min(nextTrip, 5), usedKeys.current, topics),
         feedback: null,
         journeyComplete: false,
         journeyWon: false,
