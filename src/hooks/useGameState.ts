@@ -186,9 +186,10 @@ export function useGameState(topic: Topic, educationLevel: EducationLevel) {
         const won = newAnswered >= QUESTIONS_PER_TRIP;
 
         const topics = LEVEL_TOPICS[prev.educationLevel];
-        const newTripNumber = won ? prev.tripNumber + 1 : prev.tripNumber;
-        const newLevel = getLevelForTrip(newTripNumber);
-        const showLevelUp = won && newLevel > prev.level;
+
+        // Star logic: win a trip → +1 star
+        const newStars = won ? Math.min(prev.starsInLevel + 1, TRIPS_PER_LEVEL) : prev.starsInLevel;
+        const levelComplete = won && newStars >= TRIPS_PER_LEVEL;
 
         return {
           ...prev,
@@ -196,8 +197,9 @@ export function useGameState(topic: Topic, educationLevel: EducationLevel) {
           streak: newStreak,
           totalCorrect: prev.totalCorrect + 1,
           answeredThisTrip: newAnswered,
-          level: won ? newLevel : prev.level,
-          showLevelUp,
+          starsInLevel: newStars,
+          showLevelUp: false,
+          showLevelComplete: levelComplete,
           feedback: { type: "correct", message: "" },
           journeyComplete: won,
           journeyWon: won,
