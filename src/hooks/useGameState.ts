@@ -281,7 +281,7 @@ export function useGameState(topic: Topic, educationLevel: EducationLevel) {
     landingComplete,
     submitAnswer,
     clearFeedback,
-    clearLevelUp,
+    clearLevelComplete,
     startNewJourney,
     startFlight,
     correctSinceLevel: state.answeredThisTrip,
