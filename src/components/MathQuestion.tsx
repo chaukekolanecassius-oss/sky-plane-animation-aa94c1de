@@ -1,5 +1,6 @@
 import { useState, useEffect, useRef } from "react";
 import { Send, Clock } from "lucide-react";
+import { StarDisplay } from "@/components/StarDisplay";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { speakQuestion } from "@/lib/plane-audio";
