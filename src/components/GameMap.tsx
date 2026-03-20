@@ -389,8 +389,7 @@ export function GameMap({
         const inner = el.querySelector(".game-plane-wrapper") as HTMLElement | null;
         if (inner) {
           const tilt = feedback?.type === "correct" ? Math.sin(p * Math.PI) * 8 : 0;
-          // rotate so plane faces along the curve direction
-          inner.style.transform = `rotate(${-angle}deg) skewY(${tilt}deg)`;
+          inner.style.transform = `rotate(${90 - angle}deg) skewY(${tilt}deg)`;
         }
       }
 
