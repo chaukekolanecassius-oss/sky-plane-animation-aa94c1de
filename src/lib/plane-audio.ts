@@ -228,10 +228,10 @@ const PILOT_MESSAGES = {
     "This is your captain. We have landed safely at {destination}. Thank you for being a brilliant navigator!",
   ],
   newQuestion: [
-    "We are now flying over {country}. I have another question for you, navigator!",
-    "Attention passengers, we are passing through {country} airspace. Time for the next question!",
-    "This is your captain. We've entered {country}. Let me ask you another math question.",
-    "We're cruising over {country} now. Here comes your next challenge!",
+    "We are now flying over {country}. {funFact} Anyway, I have another question for you, navigator!",
+    "Attention passengers, we are passing through {country} airspace. {funFact} Time for the next question!",
+    "This is your captain. We've entered {country}. {funFact} Now, let me ask you another math question.",
+    "We're cruising over {country} now. {funFact} Here comes your next challenge!",
   ],
 };
 
