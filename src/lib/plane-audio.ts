@@ -204,28 +204,28 @@ export function stopEngineSound() {
 // Pilot announcements using SpeechSynthesis
 const PILOT_MESSAGES = {
   takeoff: [
-    "Ladies and gentlemen, this is your captain speaking. We are now departing from {origin}. Our destination today is {destination}. Pay close attention during our flight — I'll be sharing facts and there will be a quiz when we land!",
-    "Good day passengers. Welcome aboard Sky Explorer Airlines. We are leaving {origin} now, heading to {destination}. Listen carefully to everything I say — you'll need to remember it for the travel quiz at landing!",
-    "Welcome aboard! We're taking off from {origin}, destination: {destination}. I'll be your guide, sharing facts about every country we pass. Remember the details — quiz time at landing!",
+    "Ladies and gentlemen, this is your captain speaking. We are now departing from {origin} at {takeoffTime}. Our destination today is {destination}, approximately {distanceKm} kilometres away. The flight will take about {flightDuration}. We'll be flying over {flyoverCount} countries along the way. Pay close attention — there will be a quiz when we land!",
+    "Good day passengers. Welcome aboard Sky Explorer Airlines. Takeoff time: {takeoffTime}, departing {origin}. We're heading to {destination}, a distance of {distanceKm} kilometres, with an estimated flight time of {flightDuration}. We'll pass over {flyoverCount} countries. Listen carefully — you'll be quizzed at landing!",
+    "Welcome aboard! Departing {origin} at {takeoffTime}. Our destination is {destination}, {distanceKm} kilometres away. Expected landing at {landingTime} after a {flightDuration} flight. We'll cross {flyoverCount} countries. Remember everything I tell you — quiz at landing!",
   ],
   halfway: [
-    "Attention passengers, we are now halfway to {destination}. What a beautiful view from up here! Keep listening — more facts coming your way.",
-    "This is your captain. We are at the midpoint of our journey to {destination}. Stay alert — everything I mention could appear in the quiz!",
+    "Attention passengers, we are now halfway to {destination}. We've covered about {halfDistanceKm} kilometres so far. Keep listening — more facts coming your way.",
+    "This is your captain. We are at the midpoint of our {distanceKm} kilometre journey to {destination}. Estimated landing at {landingTime}. Stay alert — everything I mention could appear in the quiz!",
   ],
   landing: [
-    "Attention passengers, we have arrived at {destination}! Welcome to {destination}. Thank you for flying with Sky Explorer Airlines. Now let's see how much you remember!",
-    "Ladies and gentlemen, we've touched down in {destination}! Time for the travel quiz — let's see if you were paying attention!",
-    "This is your captain. We have landed safely at {destination}. I hope you remembered all those facts — quiz time!",
+    "Attention passengers, we have arrived at {destination} at {landingTime}! That was a {distanceKm} kilometre journey from {origin}, and we flew over {flyoverList}. Thank you for flying with Sky Explorer Airlines. Now let's see how much you remember!",
+    "Ladies and gentlemen, we've touched down in {destination}! Landing time: {landingTime}. We covered {distanceKm} kilometres and passed over {flyoverCount} countries. Time for the travel quiz!",
+    "This is your captain. We have landed safely at {destination} at {landingTime} after flying {distanceKm} kilometres from {origin}. Countries we flew over: {flyoverList}. Quiz time!",
   ],
   flyover: [
-    "We are now flying over {country}. Here's an interesting fact: {funFact} Remember this — it might be in the quiz!",
-    "Attention passengers, we are passing through {country} airspace. Did you know? {funFact} Keep that in mind!",
-    "This is your captain. We've entered {country}. {funFact} Pay attention — you'll need to recall this later!",
-    "We're cruising over {country} now. {funFact} Make sure you remember which countries we fly over!",
+    "We are now flying over {country}. Here's an interesting fact: {funFact} That's country number {flyoverNumber} of {flyoverCount} on our route. Remember this!",
+    "Attention passengers, we are passing through {country} airspace. Did you know? {funFact} Keep that in mind for the quiz!",
+    "This is your captain. We've entered {country}, country number {flyoverNumber} of {flyoverCount} we'll pass today. {funFact} Pay attention!",
+    "We're cruising over {country} now. {funFact} We've passed {flyoverNumber} of {flyoverCount} countries so far. Remember which ones!",
   ],
   destFacts: [
-    "As we approach {destination}, here's what you should know: The temperature there is {temp}, with {climate} weather. The best time to visit is {bestTime}. Must-see attractions include {attractions}.",
-    "Getting closer to {destination}! Quick briefing: expect {temp} temperatures and {climate} conditions. Don't miss {attractions}! Best visiting season: {bestTime}.",
+    "As we approach {destination}, here's what you should know: The temperature there is {temp}, with {climate} weather. The best time to visit is {bestTime}. Must-see attractions include {attractions}. Our estimated landing time is {landingTime}.",
+    "Getting closer to {destination}! Quick briefing: expect {temp} temperatures and {climate} conditions. Don't miss {attractions}! We should land at {landingTime}. Best visiting season: {bestTime}.",
   ],
 };
 
