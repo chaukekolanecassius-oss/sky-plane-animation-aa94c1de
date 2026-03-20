@@ -18,7 +18,7 @@ interface GameMapProps {
   level?: number;
 }
 
-const PLANE_SIZE = 100;
+const PLANE_SIZE = 120;
 
 function makePlaneIcon() {
   return L.divIcon({
