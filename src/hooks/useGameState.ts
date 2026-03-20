@@ -76,7 +76,7 @@ export function useGameState(topic: Topic, educationLevel: EducationLevel) {
       tripNumber,
       origin,
       destination,
-      question: generateQuestion(topic, level, usedKeys.current, availableTopics),
+      question: generateQuestion(topic, Math.min(tripNumber, 5), usedKeys.current, availableTopics),
       feedback: null,
       journeyComplete: false,
       journeyWon: false,
