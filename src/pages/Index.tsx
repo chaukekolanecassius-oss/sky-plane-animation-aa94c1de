@@ -1,4 +1,4 @@
-import { useState, useCallback, useEffect, useMemo } from "react";
+import { useState, useCallback, useEffect, useMemo, useRef } from "react";
 import { useFlightState } from "@/hooks/useFlightState";
 import { COUNTRIES } from "@/hooks/useGameState";
 import { GameHeader } from "@/components/GameHeader";
@@ -8,6 +8,8 @@ import { TravelQuiz } from "@/components/TravelQuiz";
 import { PreFlightOverlay } from "@/components/PreFlightOverlay";
 import { AllCountriesComplete } from "@/components/AllCountriesComplete";
 import { loadTripHistory, saveTripToHistory, clearTripHistory, type TripRecord } from "@/lib/trip-history";
+import { playPilotAnnouncement } from "@/lib/plane-audio";
+import { getCountryInfo } from "@/lib/country-data";
 import { Trash2, MapPin } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
