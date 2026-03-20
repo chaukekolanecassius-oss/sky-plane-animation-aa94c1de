@@ -1,5 +1,6 @@
 import { useState, useEffect, useRef } from "react";
 import { Send, Clock } from "lucide-react";
+import { StarDisplay } from "@/components/StarDisplay";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { speakQuestion } from "@/lib/plane-audio";
@@ -15,6 +16,7 @@ interface MathQuestionProps {
   questionsRequired: number;
   timeRemaining: number;
   totalFlightTime: number;
+  starsInLevel: number;
 }
 
 const ENCOURAGING_WRONG = [
@@ -34,6 +36,7 @@ export function MathQuestion({
   questionsRequired,
   timeRemaining,
   totalFlightTime,
+  starsInLevel,
 }: MathQuestionProps) {
   const [value, setValue] = useState("");
   const [correctMsg, setCorrectMsg] = useState("");
@@ -98,6 +101,7 @@ export function MathQuestion({
           }`}>
             {formatTime(timeRemaining)}
           </span>
+          <StarDisplay filledStars={starsInLevel} totalStars={3} size="md" />
         </div>
 
         {/* Question area */}
