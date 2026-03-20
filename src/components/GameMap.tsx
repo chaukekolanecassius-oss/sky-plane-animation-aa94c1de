@@ -652,8 +652,8 @@ export function GameMap({
         }
 
         .game-plane-img {
-          width: 180px;
-          height: 180px;
+          width: 270px;
+          height: 270px;
           object-fit: contain;
           filter: drop-shadow(0 6px 12px rgba(0,0,0,0.45)) drop-shadow(0 2px 4px rgba(0,0,0,0.3));
           pointer-events: none;
