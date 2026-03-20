@@ -16,7 +16,6 @@ interface GameMapProps {
   destLat: number;
   destLng: number;
   tripHistory?: TripRecord[];
-  feedback?: { type: "correct" | "wrong"; message: string } | null;
   level?: number;
   timeRemaining?: number;
 }
