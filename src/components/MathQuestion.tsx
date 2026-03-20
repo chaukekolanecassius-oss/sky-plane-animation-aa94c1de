@@ -3,7 +3,7 @@ import { Send, Clock } from "lucide-react";
 import { StarDisplay } from "@/components/StarDisplay";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { speakQuestion } from "@/lib/plane-audio";
+// speakQuestion removed — no longer needed
 import { getRandomMotivation } from "@/lib/country-data";
 
 interface MathQuestionProps {
