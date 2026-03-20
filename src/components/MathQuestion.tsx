@@ -101,6 +101,7 @@ export function MathQuestion({
           }`}>
             {formatTime(timeRemaining)}
           </span>
+          <StarDisplay filledStars={starsInLevel} totalStars={3} size="md" />
         </div>
 
         {/* Question area */}

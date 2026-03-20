@@ -58,10 +58,8 @@ export function GameHeader({
             <Trophy className="w-3.5 h-3.5 text-gold" />
             <span>{score}</span>
           </div>
-          <div className="badge-pill hover:scale-105 transition-transform flex items-center gap-1.5">
+          <div className="badge-pill hover:scale-105 transition-transform">
             LVL <span className="text-primary font-semibold">{level}</span>
-            <span className="mx-0.5 text-border">|</span>
-            <StarDisplay filledStars={starsInLevel} totalStars={3} size="md" />
           </div>
           {streak > 1 && (
             <div className="badge-pill flex items-center gap-1 animate-scale-in border-gold/30 hover:scale-105 transition-transform">
