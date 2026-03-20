@@ -8,6 +8,11 @@ interface PreFlightOverlayProps {
   originName: string;
   destinationName: string;
   onComplete: () => void;
+  distanceKm?: number;
+  takeoffTime?: string;
+  landingTime?: string;
+  flightDuration?: string;
+  flyoverCountries?: string[];
 }
 
 export function PreFlightOverlay({ originName, destinationName, onComplete }: PreFlightOverlayProps) {
