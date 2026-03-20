@@ -424,7 +424,7 @@ export function GameMap({
     const startLat = prev.lat;
     const startLng = prev.lng;
     const startAngle = prev.angle;
-    const duration = feedback?.type === "correct" ? 800 : 1800;
+    const duration = feedback?.type === "correct" ? 1400 : 2200;
     const startTime = performance.now();
     const isWrong = feedback?.type === "wrong";
 
@@ -464,10 +464,8 @@ export function GameMap({
           ease = 0.4115 + (1 - Math.pow(1 - finalP, 2)) * 0.5885;
         }
       } else {
-        // Smooth ease-in-out for correct answers and normal movement
-        ease = p < 0.5
-          ? 2 * p * p
-          : 1 - Math.pow(-2 * p + 2, 2) / 2;
+        // Ultra-smooth movement using smootherstep (Ken Perlin)
+        ease = p * p * p * (p * (p * 6 - 15) + 10);
       }
 
       const lat = startLat + (target.lat - startLat) * ease;
