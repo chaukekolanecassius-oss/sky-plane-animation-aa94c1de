@@ -214,19 +214,26 @@ function GameScreen() {
       </div>
 
       {/* In-flight info panel */}
-      {preFlightDone && !flight.flightComplete && flight.currentFlyoverCountry && (
-        <div className="w-full surface rounded-xl p-4 animate-fade-in">
-          <div className="flex items-center gap-3">
-            <span className="text-2xl">✈️</span>
-            <div>
-              <p className="text-sm font-semibold text-foreground">
-                Flying over {flight.currentFlyoverCountry.name}
-              </p>
-              <p className="text-xs text-muted-foreground">
-                {flight.currentFlyoverCountry.fact}
-              </p>
-            </div>
+      {preFlightDone && !flight.flightComplete && (
+        <div className="w-full surface rounded-xl p-4 animate-fade-in space-y-2">
+          <div className="flex items-center justify-between text-xs text-muted-foreground">
+            <span>🛫 Takeoff: <span className="font-semibold text-foreground">{flight.flightLog.takeoffTime}</span></span>
+            <span>📏 Distance: <span className="font-semibold text-foreground">{flight.flightLog.distanceKm.toLocaleString()} km</span></span>
+            <span>🛬 Landing: <span className="font-semibold text-foreground">{flight.flightLog.estimatedLandingTime}</span></span>
           </div>
+          {flight.currentFlyoverCountry && (
+            <div className="flex items-center gap-3">
+              <span className="text-2xl">✈️</span>
+              <div>
+                <p className="text-sm font-semibold text-foreground">
+                  Flying over {flight.currentFlyoverCountry.name} ({narratedFlyoversRef.current.size} of {flight.flightLog.countriesPassed.length} countries)
+                </p>
+                <p className="text-xs text-muted-foreground">
+                  {flight.currentFlyoverCountry.fact}
+                </p>
+              </div>
+            </div>
+          )}
         </div>
       )}
 
