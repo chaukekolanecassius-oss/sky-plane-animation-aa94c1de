@@ -188,15 +188,15 @@ export function GameMap({
     }
   }, [feedback]);
 
-  // Periodic context narration as the plane drifts — every ~20% progress
+  // Periodic context narration — every ~25% progress, announce country + time
   useEffect(() => {
-    const step = Math.floor(progress / 20) * 20;
+    const step = Math.floor(progress / 25) * 25;
     if (step > lastNarrationProgress.current && step > 0 && step < 100) {
       lastNarrationProgress.current = step;
-      const kmLeft = Math.round(((100 - progress) / 100) * 8000);
-      playContextAnnouncement(originName, destName, kmLeft, progress);
+      const country = progress < 50 ? originName : destName;
+      playContextAnnouncement(originName, destName, timeRemaining, progress, country);
     }
-  }, [progress, originName, destName]);
+  }, [progress, originName, destName, timeRemaining]);
 
   // Halfway, landing & context announcements
   useEffect(() => {
