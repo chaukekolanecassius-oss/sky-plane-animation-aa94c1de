@@ -414,9 +414,8 @@ export function GameMap({
 
     if (animFrameRef.current) cancelAnimationFrame(animFrameRef.current);
 
-    const startLat = prev.lat;
-    const startLng = prev.lng;
-    const startAngle = prev.angle;
+    const startT = idleProgressRef.current / 100;
+    const startAngle = getRenderedCurveAngle(mapRef.current, curve, startT);
     const duration = feedback?.type === "correct" ? 1400 : 2200;
     const startTime = performance.now();
     const isWrong = feedback?.type === "wrong";
@@ -452,24 +451,24 @@ export function GameMap({
         ease = p * p * p * (p * (p * 6 - 15) + 10);
       }
 
-      const lat = startLat + (target.lat - startLat) * ease;
-      const lng = startLng + (target.lng - startLng) * ease;
-      const angle = startAngle + (target.angle - startAngle) * ease;
+      const currentT = startT + (targetT - startT) * ease;
+      const currentPoint = interpolatePointAlongCurve(curve, currentT);
+      const angle = getRenderedCurveAngle(mapRef.current, curve, currentT);
 
-      planeMarker.current?.setLatLng([lat, lng]);
+      planeMarker.current?.setLatLng([currentPoint.lat, currentPoint.lng]);
+      currentPos.current = { ...currentPoint, angle };
 
       const el = planeMarker.current?.getElement();
       if (el) {
         const inner = el.querySelector(".game-plane-wrapper") as HTMLElement | null;
         if (inner && !inner.classList.contains("stutter")) {
-          const tilt = feedback?.type === "correct" ? Math.sin(p * Math.PI) * 6 : 0;
           const brightness = isWrong && p < 0.5 ? 0.5 + p : 1;
-          inner.style.transform = `rotate(${getPlaneRotation(angle)}deg) skewY(${tilt}deg)`;
+          inner.style.transform = `rotate(${getPlaneRotation(angle)}deg)`;
           inner.style.filter = `brightness(${brightness})`;
         }
       }
 
-      const curveIndex = Math.round(targetT * (curve.length - 1));
+      const curveIndex = Math.round(currentT * (curve.length - 1));
       const slice = curve.slice(0, curveIndex + 1);
       progressLine.current?.setLatLngs(slice);
       trailLine.current?.setLatLngs(slice);
