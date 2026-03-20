@@ -393,14 +393,14 @@ export function GameMap({
         }
       `}</style>
 
-      <div className="relative">
+      <div className="relative" ref={containerRef}>
         <div className="globe-container">
           <GlobeGL
             ref={globeRef}
             globeImageUrl="//unpkg.com/three-globe/example/img/earth-blue-marble.jpg"
             bumpImageUrl="//unpkg.com/three-globe/example/img/earth-topology.png"
             backgroundImageUrl="//unpkg.com/three-globe/example/img/night-sky.png"
-            width={typeof window !== "undefined" ? Math.min(window.innerWidth - 32, 1100) : 900}
+            width={containerWidth}
             height={480}
             animateIn={true}
             atmosphereColor="#3a82f7"
