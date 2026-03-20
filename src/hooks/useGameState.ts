@@ -203,7 +203,7 @@ export function useGameState(topic: Topic, educationLevel: EducationLevel) {
           feedback: { type: "correct", message: "" },
           journeyComplete: won,
           journeyWon: won,
-          question: won ? prev.question : generateQuestion(prev.topic, prev.level, usedKeys.current, topics),
+          question: won ? prev.question : generateQuestion(prev.topic, Math.min(prev.tripNumber, 5), usedKeys.current, topics),
         };
       } else {
         const answer = prev.question.answer;
