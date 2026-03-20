@@ -1,30 +1,18 @@
 import { useState, useCallback, useEffect, useMemo } from "react";
-import { useGameState, COUNTRIES } from "@/hooks/useGameState";
+import { useFlightState } from "@/hooks/useFlightState";
+import { COUNTRIES } from "@/hooks/useGameState";
 import { GameHeader } from "@/components/GameHeader";
 import { FloatingClouds } from "@/components/FloatingClouds";
 import { GameMap } from "@/components/GameMap";
-import { MathQuestion } from "@/components/MathQuestion";
-import { DestinationReached } from "@/components/DestinationReached";
-import { TopicSelect } from "@/components/TopicSelect";
-import { LevelSelect } from "@/components/LevelSelect";
-import { LevelCompleteOverlay } from "@/components/LevelCompleteOverlay";
-import { AllCountriesComplete } from "@/components/AllCountriesComplete";
+import { TravelQuiz } from "@/components/TravelQuiz";
 import { PreFlightOverlay } from "@/components/PreFlightOverlay";
-import { InFlightPopup } from "@/components/InFlightPopup";
-import { TOPIC_LABELS } from "@/lib/education-levels";
+import { AllCountriesComplete } from "@/components/AllCountriesComplete";
 import { loadTripHistory, saveTripToHistory, clearTripHistory, type TripRecord } from "@/lib/trip-history";
 import { Trash2, MapPin } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import type { Topic, EducationLevel } from "@/lib/education-levels";
 
-interface GameScreenProps {
-  topic: Topic;
-  educationLevel: EducationLevel;
-  onBack: () => void;
-}
-
-function GameScreen({ topic, educationLevel, onBack }: GameScreenProps) {
-  const game = useGameState(topic, educationLevel);
+function GameScreen() {
+  const flight = useFlightState();
   const [tripHistory, setTripHistory] = useState<TripRecord[]>(loadTripHistory);
   const [savedThisJourney, setSavedThisJourney] = useState(false);
   const [showAllComplete, setShowAllComplete] = useState(false);
@@ -45,15 +33,15 @@ function GameScreen({ topic, educationLevel, onBack }: GameScreenProps) {
   const visitedCount = visitedCountries.size;
   const remainingCount = TOTAL_COUNTRIES - visitedCount;
 
-  // Save trip when journey completes
+  // Save trip when flight completes
   useEffect(() => {
-    if (game.journeyComplete && !savedThisJourney) {
+    if (flight.flightComplete && !savedThisJourney) {
       const trip: TripRecord = {
-        start: [game.origin.lat, game.origin.lng],
-        end: [game.destination.lat, game.destination.lng],
-        path: buildCurvePath(game.origin.lat, game.origin.lng, game.destination.lat, game.destination.lng),
-        originName: game.origin.name,
-        destName: game.destination.name,
+        start: [flight.origin.lat, flight.origin.lng],
+        end: [flight.destination.lat, flight.destination.lng],
+        path: buildCurvePath(flight.origin.lat, flight.origin.lng, flight.destination.lat, flight.destination.lng),
+        originName: flight.origin.name,
+        destName: flight.destination.name,
         completedAt: Date.now(),
       };
       saveTripToHistory(trip);
@@ -70,57 +58,58 @@ function GameScreen({ topic, educationLevel, onBack }: GameScreenProps) {
         setShowAllComplete(true);
       }
     }
-  }, [game.journeyComplete, savedThisJourney, game.origin, game.destination, TOTAL_COUNTRIES]);
+  }, [flight.flightComplete, savedThisJourney, flight.origin, flight.destination, TOTAL_COUNTRIES]);
 
   // Reset on new journey
   useEffect(() => {
-    if (!game.journeyComplete) {
+    if (!flight.flightComplete) {
       setSavedThisJourney(false);
       setShowPreFlight(true);
       setPreFlightDone(false);
     }
-  }, [game.journeyComplete]);
+  }, [flight.flightComplete]);
 
   const handlePreFlightComplete = useCallback(() => {
     setShowPreFlight(false);
     setPreFlightDone(true);
-    game.startFlight();
-  }, [game.startFlight]);
+    flight.startFlight();
+  }, [flight.startFlight]);
 
   const handleResetHistory = useCallback(() => {
     clearTripHistory();
     setTripHistory([]);
   }, []);
 
+  const handleNewJourney = useCallback(() => {
+    flight.startNewJourney();
+  }, [flight.startNewJourney]);
+
   return (
     <div className="min-h-screen flex flex-col items-center px-4 py-6 md:py-10 max-w-5xl mx-auto gap-5 relative">
       <FloatingClouds />
       <GameHeader
-        score={game.score}
-        level={game.level}
-        streak={game.streak}
-        origin={game.origin.name}
-        destination={game.destination.name}
-        progress={game.progress}
-        topicLabel={TOPIC_LABELS[topic]}
-        tripNumber={game.tripNumber}
-        starsInLevel={game.starsInLevel}
-        onBack={onBack}
+        score={flight.score}
+        origin={flight.origin.name}
+        destination={flight.destination.name}
+        progress={flight.progress}
+        tripNumber={flight.tripNumber}
+        timeRemaining={flight.timeRemaining}
+        totalFlightTime={flight.flightTimeSeconds}
+        currentFlyover={flight.currentFlyoverCountry?.name}
       />
 
       <div className="relative w-full">
         <GameMap
-          progress={preFlightDone ? game.progress : 0}
-          originName={game.origin.name}
-          destName={game.destination.name}
-          originLat={game.origin.lat}
-          originLng={game.origin.lng}
-          destLat={game.destination.lat}
-          destLng={game.destination.lng}
+          progress={preFlightDone ? flight.progress : 0}
+          originName={flight.origin.name}
+          destName={flight.destination.name}
+          originLat={flight.origin.lat}
+          originLng={flight.origin.lng}
+          destLat={flight.destination.lat}
+          destLng={flight.destination.lng}
           tripHistory={tripHistory}
-          feedback={game.feedback}
-          level={game.level}
-          timeRemaining={game.timeRemaining}
+          level={1}
+          timeRemaining={flight.timeRemaining}
         />
 
         {/* Legend & stats overlay */}
@@ -158,78 +147,42 @@ function GameScreen({ topic, educationLevel, onBack }: GameScreenProps) {
         )}
       </div>
 
-      <MathQuestion
-        questionText={game.question.text}
-        onSubmit={game.submitAnswer}
-        feedback={game.feedback}
-        onClearFeedback={game.clearFeedback}
-        currentLevel={game.level}
-        correctSinceLevel={game.correctSinceLevel}
-        questionsRequired={game.questionsRequired}
-        timeRemaining={game.timeRemaining}
-        totalFlightTime={game.flightTimeSeconds}
-        starsInLevel={game.starsInLevel}
-      />
+      {/* In-flight info panel */}
+      {preFlightDone && !flight.flightComplete && flight.currentFlyoverCountry && (
+        <div className="w-full surface rounded-xl p-4 animate-fade-in">
+          <div className="flex items-center gap-3">
+            <span className="text-2xl">✈️</span>
+            <div>
+              <p className="text-sm font-semibold text-foreground">
+                Flying over {flight.currentFlyoverCountry.name}
+              </p>
+              <p className="text-xs text-muted-foreground">
+                {flight.currentFlyoverCountry.fact}
+              </p>
+            </div>
+          </div>
+        </div>
+      )}
 
-
-      {/* Pre-flight country info overlay */}
+      {/* Pre-flight overlay */}
       {showPreFlight && (
         <PreFlightOverlay
-          originName={game.origin.name}
-          destinationName={game.destination.name}
+          originName={flight.origin.name}
+          destinationName={flight.destination.name}
           onComplete={handlePreFlightComplete}
         />
       )}
 
-      {game.showLevelComplete && game.landingComplete && (
-        <LevelCompleteOverlay
-          level={game.level}
-          onContinue={() => {
-            game.clearLevelComplete();
-            game.startNewJourney();
-          }}
+      {/* Travel Quiz at destination */}
+      {flight.showQuiz && flight.quizQuestions.length > 0 && (
+        <TravelQuiz
+          destination={flight.destination.name}
+          origin={flight.origin.name}
+          questions={flight.quizQuestions}
+          onComplete={flight.submitQuizAnswers}
+          onNewJourney={handleNewJourney}
+          totalScore={flight.score}
         />
-      )}
-
-      {game.journeyComplete && game.journeyWon && game.landingComplete && !game.showLevelComplete && (
-        <DestinationReached
-          destination={game.destination.name}
-          score={game.score}
-          totalCorrect={game.totalCorrect}
-          currentLevel={game.level}
-          onNewJourney={game.startNewJourney}
-        />
-      )}
-
-      {game.journeyComplete && !game.journeyWon && (
-        <div className="fixed inset-0 z-[2000] bg-black/70 backdrop-blur-sm flex items-center justify-center p-4 animate-fade-in">
-          <div className="surface-elevated rounded-2xl p-8 max-w-md w-full text-center space-y-5">
-            {/* Plane flying back animation */}
-            <div className="relative h-16 flex items-center justify-center overflow-hidden">
-              <div className="absolute text-4xl animate-bounce" style={{ animation: 'planeBack 2s ease-in-out infinite' }}>
-                ✈️
-              </div>
-              <style>{`
-                @keyframes planeBack {
-                  0% { transform: translateX(60px) scaleX(-1); }
-                  50% { transform: translateX(-60px) scaleX(-1); }
-                  100% { transform: translateX(60px) scaleX(-1); }
-                }
-              `}</style>
-            </div>
-            <h2 className="text-2xl font-bold text-destructive">Oops! Bad Luck 😔</h2>
-            <p className="text-lg text-muted-foreground font-medium">
-              Try again — you'll get it next time!
-            </p>
-            <p className="text-sm text-muted-foreground">
-              You answered <span className="font-bold text-foreground">{game.answeredThisTrip}</span> of 3 questions.
-              The plane is heading back to <span className="font-bold text-foreground">{game.origin.name}</span>.
-            </p>
-            <Button onClick={game.startNewJourney} size="lg" className="w-full rounded-xl">
-              Try Again ✈️
-            </Button>
-          </div>
-        </div>
       )}
 
       {showAllComplete && (
@@ -261,28 +214,5 @@ function buildCurvePath(
 }
 
 export default function Index() {
-  const [educationLevel, setEducationLevel] = useState<EducationLevel | null>(null);
-  const [topic, setTopic] = useState<Topic | null>(null);
-
-  if (!educationLevel) {
-    return <LevelSelect onSelect={setEducationLevel} />;
-  }
-
-  if (!topic) {
-    return (
-      <TopicSelect
-        educationLevel={educationLevel}
-        onSelect={setTopic}
-        onBack={() => setEducationLevel(null)}
-      />
-    );
-  }
-
-  return (
-    <GameScreen
-      topic={topic}
-      educationLevel={educationLevel}
-      onBack={() => setTopic(null)}
-    />
-  );
+  return <GameScreen />;
 }

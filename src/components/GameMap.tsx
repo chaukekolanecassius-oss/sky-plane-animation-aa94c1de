@@ -16,7 +16,6 @@ interface GameMapProps {
   destLat: number;
   destLng: number;
   tripHistory?: TripRecord[];
-  feedback?: { type: "correct" | "wrong"; message: string } | null;
   level?: number;
   timeRemaining?: number;
 }
@@ -117,7 +116,6 @@ export function GameMap({
   destLat,
   destLng,
   tripHistory = [],
-  feedback,
   level = 1,
   timeRemaining = 0,
 }: GameMapProps) {
@@ -134,7 +132,6 @@ export function GameMap({
   const currentPos = useRef<{ lat: number; lng: number; angle: number } | null>(null);
   const historyLines = useRef<L.Polyline[]>([]);
   const dashAnimRef = useRef<number | null>(null);
-  const [floatingText, setFloatingText] = useState<{ text: string; type: "correct" | "wrong" } | null>(null);
   const [rotation, setRotation] = useState(0);
   const hasPilotedRef = useRef(false);
   const halfwayAnnouncedRef = useRef(false);
@@ -165,67 +162,7 @@ export function GameMap({
     }
   }, []);
 
-  // Track question count for "new question" announcements
-  const questionCountRef = useRef(0);
   const lastNarrationProgress = useRef(0);
-
-  // Pilot announcements on feedback — asks next question after each answer
-  useEffect(() => {
-    if (!feedback) return;
-    if (feedback.type === "correct") {
-      questionCountRef.current += 1;
-      playPilotAnnouncement("correct");
-
-      // After brief celebration, narrate country info then ask next question
-      if (progress < 90) {
-        const country = progress < 50 ? originName : destName;
-        setTimeout(() => {
-          playPilotAnnouncement("newQuestion", { country });
-        }, 2500);
-      }
-    } else {
-      playPilotAnnouncement("wrong");
-    }
-  }, [feedback]);
-
-  // Periodic context narration — every ~25% progress, announce country + time
-  useEffect(() => {
-    const step = Math.floor(progress / 25) * 25;
-    if (step > lastNarrationProgress.current && step > 0 && step < 100) {
-      lastNarrationProgress.current = step;
-      const country = progress < 50 ? originName : destName;
-      playContextAnnouncement(originName, destName, timeRemaining, progress, country);
-    }
-  }, [progress, originName, destName, timeRemaining]);
-
-  // Halfway, landing & context announcements
-  useEffect(() => {
-    if (progress >= 45 && progress < 60 && !halfwayAnnouncedRef.current) {
-      halfwayAnnouncedRef.current = true;
-      playPilotAnnouncement("halfway");
-    }
-    if (progress >= 95) {
-      playPilotAnnouncement("landing", { destination: destName });
-    }
-  }, [progress, originName, destName, start, end]);
-
-  // Reset halfway ref on new route
-  useEffect(() => {
-    halfwayAnnouncedRef.current = false;
-  }, [start, end]);
-
-  // Show floating feedback text
-  useEffect(() => {
-    if (!feedback) return;
-    if (feedback.type === "correct") {
-      const km = Math.round(Math.random() * 300 + 100);
-      setFloatingText({ text: `+${km} km ✈️`, type: "correct" });
-    } else {
-      setFloatingText({ text: "-200 km", type: "wrong" });
-    }
-    const timer = setTimeout(() => setFloatingText(null), 1500);
-    return () => clearTimeout(timer);
-  }, [feedback]);
 
   // Init map
   useEffect(() => {
@@ -724,31 +661,6 @@ export function GameMap({
           )}
         </div>
 
-        {/* Floating feedback text */}
-        {floatingText && (
-          <div className="map-floating-text">
-            <span
-              className="font-mono-game font-bold text-2xl px-4 py-2 rounded-full backdrop-blur-sm"
-              style={{
-                color: floatingText.type === "correct" ? "hsl(152, 65%, 55%)" : "hsl(0, 65%, 60%)",
-                background: floatingText.type === "correct" ? "hsla(152, 65%, 55%, 0.15)" : "hsla(0, 65%, 60%, 0.15)",
-                textShadow: floatingText.type === "correct"
-                  ? "0 0 20px hsla(152, 65%, 55%, 0.5)"
-                  : "0 0 20px hsla(0, 65%, 60%, 0.3)",
-              }}
-            >
-              {floatingText.text}
-            </span>
-          </div>
-        )}
-
-        {/* Burst effect on correct */}
-        {feedback?.type === "correct" && (
-          <div
-            className="map-burst"
-            style={{ background: `radial-gradient(circle, hsla(152, 65%, 55%, 0.3) 0%, transparent 70%)` }}
-          />
-        )}
       </div>
     </>
   );
