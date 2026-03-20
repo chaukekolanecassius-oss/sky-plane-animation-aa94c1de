@@ -7,7 +7,7 @@ import { MathQuestion } from "@/components/MathQuestion";
 import { DestinationReached } from "@/components/DestinationReached";
 import { TopicSelect } from "@/components/TopicSelect";
 import { LevelSelect } from "@/components/LevelSelect";
-import { LevelUpOverlay } from "@/components/LevelUpOverlay";
+import { LevelCompleteOverlay } from "@/components/LevelCompleteOverlay";
 import { AllCountriesComplete } from "@/components/AllCountriesComplete";
 import { PreFlightOverlay } from "@/components/PreFlightOverlay";
 import { InFlightPopup } from "@/components/InFlightPopup";
