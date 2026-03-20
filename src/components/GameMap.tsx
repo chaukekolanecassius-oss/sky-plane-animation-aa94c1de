@@ -132,7 +132,6 @@ export function GameMap({
   const currentPos = useRef<{ lat: number; lng: number; angle: number } | null>(null);
   const historyLines = useRef<L.Polyline[]>([]);
   const dashAnimRef = useRef<number | null>(null);
-  const [floatingText, setFloatingText] = useState<{ text: string; type: "correct" | "wrong" } | null>(null);
   const [rotation, setRotation] = useState(0);
   const hasPilotedRef = useRef(false);
   const halfwayAnnouncedRef = useRef(false);
