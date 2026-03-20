@@ -428,23 +428,7 @@ const QUESTION_INTROS = [
   "Here we go, next question.",
 ];
 
-/** Read a math question aloud — never interrupts the pilot */
-export function speakQuestion(questionText: string) {
-  if (!("speechSynthesis" in window)) return;
-  if (pilotSpeaking) return; // don't interrupt pilot
-
-  const intro = QUESTION_INTROS[Math.floor(Math.random() * QUESTION_INTROS.length)];
-  const spoken = questionText
-    .replace(/×/g, " times ")
-    .replace(/÷/g, " divided by ")
-    .replace(/\+/g, " plus ")
-    .replace(/-/g, " minus ")
-    .replace(/\^/g, " to the power of ")
-    .replace(/√/g, "square root of ")
-    .replace(/π/g, "pi")
-    .replace(/\(/g, ", open bracket, ")
-    .replace(/\)/g, ", close bracket, ");
-
-  const msg = `${intro} What is ${spoken}?`;
-  speakMessage(msg, false);
+/** No longer reads math questions aloud — the pilot stays out of the math */
+export function speakQuestion(_questionText: string) {
+  // Intentionally silent — pilot doesn't help with math
 }
