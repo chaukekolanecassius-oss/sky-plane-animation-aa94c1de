@@ -110,6 +110,18 @@ export function GameMap({
     return interpolateGreatCircle(originLat, originLng, destLat, destLng, t);
   }, [progress, originLat, originLng, destLat, destLng]);
 
+  // Measure container width for responsive globe
+  useEffect(() => {
+    const measure = () => {
+      if (containerRef.current) {
+        setContainerWidth(containerRef.current.clientWidth);
+      }
+    };
+    measure();
+    window.addEventListener("resize", measure);
+    return () => window.removeEventListener("resize", measure);
+  }, []);
+
   // Engine sound lifecycle
   useEffect(() => {
     startEngineSound();
