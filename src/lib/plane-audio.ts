@@ -204,9 +204,9 @@ export function stopEngineSound() {
 // Pilot announcements using SpeechSynthesis
 const PILOT_MESSAGES = {
   takeoff: [
-    "Ladies and gentlemen, this is your captain speaking. Cabin crew, prepare for takeoff. We are now accelerating down the runway. Here we go!",
-    "Good day passengers. Engines are at full thrust. We are lifting off now. Please keep your seatbelts fastened.",
-    "Welcome aboard Math Journey Airlines. Tower has cleared us for departure. Wheels up!",
+    "Ladies and gentlemen, this is your captain speaking. We are now departing from {origin}. Cabin crew, prepare for takeoff. I'll need you to solve some math questions on our journey — here's your first one!",
+    "Good day passengers. Welcome aboard Math Journey Airlines. We are leaving {origin} now. Engines are at full thrust — wheels up! Let's start with a question.",
+    "Welcome aboard! We're taking off from {origin}. Our destination is {destination}. I'm going to ask you some questions along the way. Let's begin!",
   ],
   correct: [
     "Excellent calculation! Climbing to a higher altitude.",
@@ -223,14 +223,20 @@ const PILOT_MESSAGES = {
     "This is your captain. We are at the midpoint of our journey. Sit back and relax.",
   ],
   landing: [
-    "Attention passengers, we are beginning our descent. Cabin crew, prepare for landing. Please return your seats to the upright position.",
-    "Ladies and gentlemen, we are on final approach. Lowering the landing gear now. Brace for touchdown!",
-    "This is your captain. We can see the runway ahead. Reducing speed for landing. Thank you for flying with us today!",
+    "Attention passengers, we have arrived at {destination}! Welcome to {destination}. Thank you for flying with Math Journey Airlines. We hope you enjoyed the flight!",
+    "Ladies and gentlemen, we've touched down in {destination}! Another successful journey. Well done on all your answers!",
+    "This is your captain. We have landed safely at {destination}. Thank you for being a brilliant navigator!",
+  ],
+  newQuestion: [
+    "We are now flying over {country}. I have another question for you, navigator!",
+    "Attention passengers, we are passing through {country} airspace. Time for the next question!",
+    "This is your captain. We've entered {country}. Let me ask you another math question.",
+    "We're cruising over {country} now. Here comes your next challenge!",
   ],
 };
 
 let lastPilotTime = 0;
-const PILOT_COOLDOWN = 8000;
+const PILOT_COOLDOWN = 5000;
 
 function speakMessage(msg: string) {
   if (!("speechSynthesis" in window)) return;
@@ -251,12 +257,21 @@ function speakMessage(msg: string) {
   speechSynthesis.speak(utterance);
 }
 
-export function playPilotAnnouncement(type: keyof typeof PILOT_MESSAGES) {
+export function playPilotAnnouncement(
+  type: keyof typeof PILOT_MESSAGES,
+  context?: { origin?: string; destination?: string; country?: string }
+) {
   const now = Date.now();
-  if (type !== "takeoff" && type !== "landing" && now - lastPilotTime < PILOT_COOLDOWN) return;
+  if (type !== "takeoff" && type !== "landing" && type !== "newQuestion" && now - lastPilotTime < PILOT_COOLDOWN) return;
 
   const messages = PILOT_MESSAGES[type];
-  const msg = messages[Math.floor(Math.random() * messages.length)];
+  let msg = messages[Math.floor(Math.random() * messages.length)];
+  
+  // Replace placeholders
+  if (context?.origin) msg = msg.replace(/\{origin\}/g, context.origin);
+  if (context?.destination) msg = msg.replace(/\{destination\}/g, context.destination);
+  if (context?.country) msg = msg.replace(/\{country\}/g, context.country);
+
   speakMessage(msg);
   lastPilotTime = now;
 }
@@ -275,7 +290,6 @@ export function playContextAnnouncement(
   if (now - lastContextTime < CONTEXT_COOLDOWN) return;
   lastContextTime = now;
 
-  // Extract country names (format is usually "City, Country")
   const originCountry = originName.includes(",") ? originName.split(",").pop()?.trim() : originName;
   const destCountry = destName.includes(",") ? destName.split(",").pop()?.trim() : destName;
 
@@ -284,18 +298,14 @@ export function playContextAnnouncement(
   let msg: string;
   if (progress < 40) {
     const options = [
-      `Attention passengers, we are currently flying over the skies near ${originCountry}. We have approximately ${kmFormatted} kilometres remaining to ${destCountry}.`,
-      `This is your captain. We've departed ${originCountry} airspace. Our destination ${destCountry} is ${kmFormatted} kilometres ahead.`,
-      `Ladies and gentlemen, we are cruising at 35,000 feet after leaving ${originCountry}. Distance to ${destCountry}: ${kmFormatted} kilometres.`,
+      `We are currently flying over the skies near ${originCountry}. We have approximately ${kmFormatted} kilometres remaining to ${destCountry}.`,
     ];
-    msg = options[Math.floor(Math.random() * options.length)];
+    msg = options[0];
   } else {
     const options = [
-      `Passengers, we are now approaching ${destCountry} airspace. Only ${kmFormatted} kilometres to go until we reach ${destName}.`,
-      `This is your captain. We can see ${destCountry} on the horizon. Just ${kmFormatted} kilometres remaining.`,
-      `Ladies and gentlemen, we are entering the region near ${destCountry}. Estimated ${kmFormatted} kilometres to touchdown.`,
+      `Passengers, we are now approaching ${destCountry} airspace. Only ${kmFormatted} kilometres to go.`,
     ];
-    msg = options[Math.floor(Math.random() * options.length)];
+    msg = options[0];
   }
 
   speakMessage(msg);

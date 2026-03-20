@@ -57,21 +57,34 @@ function makePlaneIcon(originCountry: string) {
   const flagBands = buildFlagSVG(originCountry);
   return L.divIcon({
     html: `<div class="game-plane-wrapper">
-      <div class="game-plane-glow"></div>
-      <div class="game-plane-red-light"></div>
-      <div class="game-plane-heartbeat">
-        <svg class="game-plane-svg" viewBox="0 0 512 512" width="76" height="76">
-          <defs>
-            <clipPath id="plane-clip">
-              <path d="${PLANE_PATH}"/>
-            </clipPath>
-          </defs>
-          <g clip-path="url(#plane-clip)">
-            ${flagBands}
-          </g>
-          <path d="${PLANE_PATH}" fill="none" stroke="rgba(255,255,255,0.6)" stroke-width="6"/>
-        </svg>
+      <div class="game-plane-shadow"></div>
+      <div class="game-plane-3d-container">
+        <div class="game-plane-body">
+          <svg class="game-plane-svg" viewBox="0 0 512 512" width="80" height="80">
+            <defs>
+              <clipPath id="plane-clip">
+                <path d="${PLANE_PATH}"/>
+              </clipPath>
+              <linearGradient id="plane-sheen" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="rgba(255,255,255,0.35)"/>
+                <stop offset="40%" stop-color="rgba(255,255,255,0)"/>
+                <stop offset="60%" stop-color="rgba(255,255,255,0.1)"/>
+                <stop offset="100%" stop-color="rgba(255,255,255,0)"/>
+              </linearGradient>
+            </defs>
+            <g clip-path="url(#plane-clip)">
+              ${flagBands}
+            </g>
+            <path d="${PLANE_PATH}" fill="url(#plane-sheen)"/>
+            <path d="${PLANE_PATH}" fill="none" stroke="rgba(255,255,255,0.7)" stroke-width="5"/>
+          </svg>
+        </div>
+        <div class="game-plane-wing-shadow"></div>
+        <div class="game-plane-red-light"></div>
+        <div class="game-plane-white-light-left"></div>
+        <div class="game-plane-white-light-right"></div>
       </div>
+      <div class="game-plane-glow"></div>
     </div>`,
     className: "",
     iconSize: [PLANE_SIZE, PLANE_SIZE],
