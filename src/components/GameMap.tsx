@@ -2,7 +2,7 @@ import { useEffect, useRef, useMemo, useState, useCallback } from "react";
 import L from "leaflet";
 import "leaflet/dist/leaflet.css";
 import { startEngineSound, stopEngineSound, playPilotAnnouncement, playContextAnnouncement, stopPilotAnnouncements } from "@/lib/plane-audio";
-import planeImage from "@/assets/plane.png";
+import planeTopdownImage from "@/assets/plane-topdown.png";
 
 import type { TripRecord } from "@/lib/trip-history";
 
@@ -20,13 +20,14 @@ interface GameMapProps {
 }
 
 const PLANE_SIZE = 100;
+const PLANE_IMAGE_HEADING_OFFSET = 90;
 
 function makePlaneIcon() {
   return L.divIcon({
     html: `<div class="game-plane-wrapper">
       <div class="game-plane-shadow"></div>
       <div class="game-plane-3d-container">
-        <img src="${planeImage}" class="game-plane-img" alt="plane" draggable="false" />
+        <img src="${planeTopdownImage}" class="game-plane-img" alt="plane" draggable="false" />
       </div>
       <div class="game-plane-glow"></div>
     </div>`,
@@ -36,22 +37,16 @@ function makePlaneIcon() {
   });
 }
 
-function interpolateAlongCurve(
+function interpolatePointAlongCurve(
   points: L.LatLng[],
   t: number
-): { lat: number; lng: number; angle: number } {
+): { lat: number; lng: number } {
   if (points.length < 2 || t <= 0) {
-    const next = points.length > 1 ? points[1] : points[0];
-    const angle = points.length > 1
-      ? (Math.atan2(next.lat - points[0].lat, next.lng - points[0].lng) * 180) / Math.PI
-      : 0;
-    return { lat: points[0].lat, lng: points[0].lng, angle };
+    return { lat: points[0].lat, lng: points[0].lng };
   }
   if (t >= 1) {
     const last = points[points.length - 1];
-    const prev = points[points.length - 2];
-    const angle = (Math.atan2(last.lat - prev.lat, last.lng - prev.lng) * 180) / Math.PI;
-    return { lat: last.lat, lng: last.lng, angle };
+    return { lat: last.lat, lng: last.lng };
   }
   const distances: number[] = [0];
   for (let i = 1; i < points.length; i++) {
@@ -64,12 +59,24 @@ function interpolateAlongCurve(
       const segmentProgress = segmentLength > 0 ? (target - distances[i - 1]) / segmentLength : 0;
       const lat = points[i - 1].lat + segmentProgress * (points[i].lat - points[i - 1].lat);
       const lng = points[i - 1].lng + segmentProgress * (points[i].lng - points[i - 1].lng);
-      const angle = (Math.atan2(points[i].lat - points[i - 1].lat, points[i].lng - points[i - 1].lng) * 180) / Math.PI;
-      return { lat, lng, angle };
+      return { lat, lng };
     }
   }
   const last = points[points.length - 1];
-  return { lat: last.lat, lng: last.lng, angle: 0 };
+  return { lat: last.lat, lng: last.lng };
+}
+
+function getRenderedCurveAngle(map: L.Map | null, points: L.LatLng[], t: number): number {
+  if (!map || points.length < 2) return 0;
+  const from = interpolatePointAlongCurve(points, Math.max(0, t - 0.006));
+  const to = interpolatePointAlongCurve(points, Math.min(1, t + 0.006));
+  const p1 = map.latLngToLayerPoint(L.latLng(from.lat, from.lng));
+  const p2 = map.latLngToLayerPoint(L.latLng(to.lat, to.lng));
+  return (Math.atan2(p2.y - p1.y, p2.x - p1.x) * 180) / Math.PI;
+}
+
+function getPlaneRotation(angle: number): number {
+  return angle + PLANE_IMAGE_HEADING_OFFSET;
 }
 
 function buildFlightCurve(start: L.LatLng, end: L.LatLng, steps = 60): L.LatLng[] {
@@ -361,11 +368,11 @@ export function GameMap({
     planeMarker.current = L.marker(start, { icon: makePlaneIcon(), zIndexOffset: 1000 }).addTo(map);
 
     // Set initial plane rotation toward destination
-    const initAngle = interpolateAlongCurve(curve, 0).angle;
+    const initAngle = getRenderedCurveAngle(map, curve, 0);
     const el = planeMarker.current.getElement();
     if (el) {
       const inner = el.querySelector(".game-plane-wrapper") as HTMLElement | null;
-      if (inner) inner.style.transform = `rotate(${135 - initAngle}deg)`;
+      if (inner) inner.style.transform = `rotate(${getPlaneRotation(initAngle)}deg)`;
     }
 
     map.fitBounds(L.latLngBounds(start, end).pad(0.15), { maxZoom: 6 });
@@ -379,11 +386,11 @@ export function GameMap({
   // When actual progress changes (answer submitted), animate a jump
   useEffect(() => {
     const curve = flightCurve.current;
-    if (!curve.length || !planeMarker.current || !progressLine.current || !trailLine.current) return;
+    if (!map || !curve.length || !planeMarker.current || !progressLine.current || !trailLine.current) return;
 
     const targetT = progress / 100;
     const prev = currentPos.current;
-    const target = interpolateAlongCurve(curve, targetT);
+    const target = { ...interpolatePointAlongCurve(curve, targetT), angle: getRenderedCurveAngle(map, curve, targetT) };
 
     updateNextPoint(curve, targetT);
 
@@ -400,7 +407,7 @@ export function GameMap({
       const el = planeMarker.current.getElement();
       if (el) {
         const inner = el.querySelector(".game-plane-wrapper") as HTMLElement | null;
-        if (inner) inner.style.transform = `rotate(${135 - target.angle}deg)`;
+        if (inner) inner.style.transform = `rotate(${getPlaneRotation(target.angle)}deg)`;
       }
       return;
     }
@@ -419,7 +426,7 @@ export function GameMap({
       if (el) {
         const inner = el.querySelector(".game-plane-wrapper") as HTMLElement | null;
         if (inner) {
-          inner.style.setProperty("--plane-rotate", `rotate(${135 - startAngle}deg)`);
+          inner.style.setProperty("--plane-rotate", `rotate(${getPlaneRotation(startAngle)}deg)`);
           inner.classList.add("stutter");
           setTimeout(() => inner.classList.remove("stutter"), 1200);
         }
@@ -457,7 +464,7 @@ export function GameMap({
         if (inner && !inner.classList.contains("stutter")) {
           const tilt = feedback?.type === "correct" ? Math.sin(p * Math.PI) * 6 : 0;
           const brightness = isWrong && p < 0.5 ? 0.5 + p : 1;
-          inner.style.transform = `rotate(${135 - angle}deg) skewY(${tilt}deg)`;
+          inner.style.transform = `rotate(${getPlaneRotation(angle)}deg) skewY(${tilt}deg)`;
           inner.style.filter = `brightness(${brightness})`;
         }
       }
@@ -504,7 +511,7 @@ export function GameMap({
           idleProgressRef.current = Math.min(idleProgressRef.current + DRIFT_SPEED * dt, actualMax);
           
           const driftT = idleProgressRef.current / 100;
-          const pos = interpolateAlongCurve(curve, driftT);
+          const pos = { ...interpolatePointAlongCurve(curve, driftT), angle: getRenderedCurveAngle(mapRef.current, curve, driftT) };
           
           planeMarker.current?.setLatLng([pos.lat, pos.lng]);
           currentPos.current = pos;
@@ -513,7 +520,7 @@ export function GameMap({
           if (el) {
             const inner = el.querySelector(".game-plane-wrapper") as HTMLElement | null;
             if (inner && !inner.classList.contains("stutter")) {
-              inner.style.transform = `rotate(${135 - pos.angle}deg)`;
+              inner.style.transform = `rotate(${getPlaneRotation(pos.angle)}deg)`;
               inner.style.filter = `brightness(1)`;
             }
           }
@@ -540,7 +547,7 @@ export function GameMap({
     if (!map) return;
     nextPointMarker.current?.remove();
     if (targetT >= 1) return;
-    const nextPos = interpolateAlongCurve(curve, targetT);
+    const nextPos = interpolatePointAlongCurve(curve, targetT);
     const beatingIcon = L.divIcon({
       html: `<div class="map-next-point"></div>`,
       className: "",
