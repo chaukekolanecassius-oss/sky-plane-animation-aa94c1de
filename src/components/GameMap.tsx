@@ -18,7 +18,7 @@ interface GameMapProps {
   level?: number;
 }
 
-const PLANE_SIZE = 120;
+const PLANE_SIZE = 160;
 
 // Country flag color bands for plane fill
 const COUNTRY_FLAG_BANDS: Record<string, { colors: string[]; layout: "horizontal" | "vertical" }> = {
@@ -60,7 +60,7 @@ function makePlaneIcon(originCountry: string) {
       <div class="game-plane-glow"></div>
       <div class="game-plane-red-light"></div>
       <div class="game-plane-heartbeat">
-        <svg class="game-plane-svg" viewBox="0 0 512 512" width="58" height="58">
+        <svg class="game-plane-svg" viewBox="0 0 512 512" width="76" height="76">
           <defs>
             <clipPath id="plane-clip">
               <path d="${PLANE_PATH}"/>
@@ -596,7 +596,7 @@ export function GameMap({
           100% { transform: translate(-50%, -50%) scale(2.5); opacity: 0; }
         }
 
-        /* Plane */
+        /* Plane - 3D effect */
         .game-plane-wrapper {
           position: relative;
           width: ${PLANE_SIZE}px;
@@ -606,11 +606,12 @@ export function GameMap({
           justify-content: center;
           transform-origin: center center;
           transition: transform 0.15s ease-out;
+          perspective: 400px;
         }
         .game-plane-glow {
           position: absolute;
-          width: 40px;
-          height: 40px;
+          width: 50px;
+          height: 50px;
           border-radius: 50%;
           background: radial-gradient(circle, hsla(210, 80%, 65%, 0.5) 0%, transparent 70%);
           animation: plane-glow 2s ease-in-out infinite alternate;
@@ -619,11 +620,11 @@ export function GameMap({
         /* Red blinking navigation light at the back (tail) */
         .game-plane-red-light {
           position: absolute;
-          bottom: 12px;
+          bottom: 16px;
           left: 50%;
           transform: translateX(-50%);
-          width: 8px;
-          height: 8px;
+          width: 10px;
+          height: 10px;
           border-radius: 50%;
           background: #ff0000;
           box-shadow: 0 0 6px 3px rgba(255, 0, 0, 0.7), 0 0 14px 6px rgba(255, 0, 0, 0.3);
@@ -649,29 +650,28 @@ export function GameMap({
           100% { filter: brightness(1); }
         }
 
-        /* Heartbeat wrapper around the SVG */
+        /* Heartbeat wrapper around the SVG — 3D tilt */
         .game-plane-heartbeat {
           position: relative;
           z-index: 2;
-          animation: plane-heartbeat 1.2s ease-in-out infinite;
+          transform-style: preserve-3d;
+          animation: plane-heartbeat-3d 1.8s ease-in-out infinite;
         }
 
         .game-plane-svg {
-          /* SVG points UP naturally; wrapper rotation handles direction alignment */
-          filter: drop-shadow(0 0 10px hsla(210, 80%, 65%, 0.6)) drop-shadow(0 2px 4px rgba(0,0,0,0.3));
+          filter: drop-shadow(0 8px 6px rgba(0,0,0,0.45)) drop-shadow(0 0 14px hsla(210, 80%, 65%, 0.5));
         }
 
-        @keyframes plane-heartbeat {
-          0%, 100% { transform: scale(1); }
-          15% { transform: scale(1.12); }
-          30% { transform: scale(0.95); }
-          45% { transform: scale(1.08); }
-          60% { transform: scale(1); }
+        @keyframes plane-heartbeat-3d {
+          0%, 100% { transform: scale(1) rotateX(15deg) rotateY(0deg); }
+          25% { transform: scale(1.06) rotateX(20deg) rotateY(5deg); }
+          50% { transform: scale(0.97) rotateX(12deg) rotateY(-3deg); }
+          75% { transform: scale(1.04) rotateX(18deg) rotateY(4deg); }
         }
 
         @keyframes plane-glow {
           0% { transform: scale(0.8); opacity: 0.5; }
-          100% { transform: scale(1.4); opacity: 0.9; }
+          100% { transform: scale(1.6); opacity: 0.9; }
         }
 
         /* Next point */
