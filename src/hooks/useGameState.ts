@@ -133,13 +133,46 @@ export function useGameState(topic: Topic, educationLevel: EducationLevel) {
     };
   }, [state.flightStarted, state.journeyComplete, state.flightTimeSeconds, state.tripNumber]);
 
+  // Landing animation: smoothly fly to 100% after winning
+  const [landingProgress, setLandingProgress] = useState(0);
+  const [landingComplete, setLandingComplete] = useState(false);
+
+  useEffect(() => {
+    if (!state.journeyComplete || !state.journeyWon) {
+      setLandingProgress(0);
+      setLandingComplete(false);
+      return;
+    }
+    // Animate from current position to 100 over ~2.5s
+    const elapsed = state.flightTimeSeconds - timeRemaining;
+    const currentPct = Math.min((elapsed / state.flightTimeSeconds) * 100, 99);
+    setLandingProgress(currentPct);
+
+    const remaining = 100 - currentPct;
+    const steps = 25;
+    const stepTime = 2500 / steps;
+    let step = 0;
+
+    const interval = setInterval(() => {
+      step++;
+      const pct = currentPct + (remaining * step) / steps;
+      setLandingProgress(Math.min(pct, 100));
+      if (step >= steps) {
+        clearInterval(interval);
+        setLandingComplete(true);
+      }
+    }, stepTime);
+
+    return () => clearInterval(interval);
+  }, [state.journeyComplete, state.journeyWon, state.flightTimeSeconds, timeRemaining]);
+
   // Auto-progress: plane flies based on time elapsed
   const progress = useMemo(() => {
     if (!state.flightStarted) return 0;
-    if (state.journeyComplete && state.journeyWon) return 100;
+    if (state.journeyComplete && state.journeyWon) return landingProgress;
     const elapsed = state.flightTimeSeconds - timeRemaining;
     return Math.min((elapsed / state.flightTimeSeconds) * 100, 100);
-  }, [state.flightStarted, state.flightTimeSeconds, timeRemaining, state.journeyComplete, state.journeyWon]);
+  }, [state.flightStarted, state.flightTimeSeconds, timeRemaining, state.journeyComplete, state.journeyWon, landingProgress]);
 
   const submitAnswer = useCallback((userAnswer: number) => {
     setState((prev) => {
@@ -236,6 +269,7 @@ export function useGameState(topic: Topic, educationLevel: EducationLevel) {
     progress,
     questionsRequired,
     timeRemaining,
+    landingComplete,
     submitAnswer,
     clearFeedback,
     clearLevelUp,
