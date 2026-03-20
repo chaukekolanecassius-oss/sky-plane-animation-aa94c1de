@@ -331,7 +331,7 @@ export function GameMap({
     const el = planeMarker.current.getElement();
     if (el) {
       const inner = el.querySelector(".game-plane-wrapper") as HTMLElement | null;
-      if (inner) inner.style.transform = `rotate(${-initAngle}deg)`;
+      if (inner) inner.style.transform = `rotate(${90 - initAngle}deg)`;
     }
 
     map.fitBounds(L.latLngBounds(start, end).pad(0.15), { maxZoom: 6 });
