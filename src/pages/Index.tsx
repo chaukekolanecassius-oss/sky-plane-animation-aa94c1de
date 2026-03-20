@@ -84,7 +84,8 @@ function GameScreen({ topic, educationLevel, onBack }: GameScreenProps) {
   const handlePreFlightComplete = useCallback(() => {
     setShowPreFlight(false);
     setPreFlightDone(true);
-  }, []);
+    game.startFlight();
+  }, [game.startFlight]);
 
   const handleResetHistory = useCallback(() => {
     clearTripHistory();
@@ -100,10 +101,9 @@ function GameScreen({ topic, educationLevel, onBack }: GameScreenProps) {
         streak={game.streak}
         origin={game.origin.name}
         destination={game.destination.name}
-        distanceTravelled={game.distanceTraveled}
-        totalDistance={game.totalDistance}
         progress={game.progress}
         topicLabel={TOPIC_LABELS[topic]}
+        tripNumber={game.tripNumber}
         onBack={onBack}
       />
 
@@ -164,6 +164,8 @@ function GameScreen({ topic, educationLevel, onBack }: GameScreenProps) {
         currentLevel={game.level}
         correctSinceLevel={game.correctSinceLevel}
         questionsRequired={game.questionsRequired}
+        timeRemaining={game.timeRemaining}
+        totalFlightTime={game.flightTimeSeconds}
       />
 
       {/* In-flight educational popups */}
@@ -188,7 +190,7 @@ function GameScreen({ topic, educationLevel, onBack }: GameScreenProps) {
         <LevelUpOverlay level={game.level} onDismiss={game.clearLevelUp} />
       )}
 
-      {game.journeyComplete && (
+      {game.journeyComplete && game.journeyWon && (
         <DestinationReached
           destination={game.destination.name}
           score={game.score}
@@ -196,6 +198,24 @@ function GameScreen({ topic, educationLevel, onBack }: GameScreenProps) {
           currentLevel={game.level}
           onNewJourney={game.startNewJourney}
         />
+      )}
+
+      {game.journeyComplete && !game.journeyWon && (
+        <div className="fixed inset-0 z-[2000] bg-black/70 backdrop-blur-sm flex items-center justify-center p-4 animate-fade-in">
+          <div className="surface-elevated rounded-2xl p-8 max-w-md w-full text-center space-y-5">
+            <div className="text-6xl">⏱️</div>
+            <h2 className="text-2xl font-bold text-destructive">Time's Up!</h2>
+            <p className="text-muted-foreground">
+              The plane landed before you could answer all 3 questions. Don't give up — try again!
+            </p>
+            <p className="text-sm text-muted-foreground">
+              You answered <span className="font-bold text-foreground">{game.answeredThisTrip}</span> of 3 questions
+            </p>
+            <Button onClick={game.startNewJourney} size="lg" className="w-full rounded-xl">
+              Try Again ✈️
+            </Button>
+          </div>
+        </div>
       )}
 
       {showAllComplete && (

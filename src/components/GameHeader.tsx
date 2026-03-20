@@ -6,10 +6,9 @@ interface GameHeaderProps {
   streak: number;
   origin: string;
   destination: string;
-  distanceTravelled: number;
-  totalDistance: number;
   progress: number;
   topicLabel: string;
+  tripNumber: number;
   onBack: () => void;
 }
 
@@ -28,10 +27,9 @@ export function GameHeader({
   streak,
   origin,
   destination,
-  distanceTravelled,
-  totalDistance,
   progress,
   topicLabel,
+  tripNumber,
   onBack,
 }: GameHeaderProps) {
   const gradient = LEVEL_GRADIENTS[Math.min(level - 1, LEVEL_GRADIENTS.length - 1)];
@@ -61,6 +59,9 @@ export function GameHeader({
           <div className="badge-pill hover:scale-105 transition-transform">
             LVL <span className="text-primary font-semibold">{level}</span>
           </div>
+          <div className="badge-pill hover:scale-105 transition-transform">
+            Trip <span className="text-primary font-semibold">{tripNumber}</span>
+          </div>
           {streak > 1 && (
             <div className="badge-pill flex items-center gap-1 animate-scale-in border-gold/30 hover:scale-105 transition-transform">
               <Zap className="w-3.5 h-3.5 text-gold" />
@@ -77,7 +78,7 @@ export function GameHeader({
         </span>
       </div>
 
-      {/* Progress bar */}
+      {/* Progress bar — shows plane flight progress */}
       <div className="surface rounded-xl p-3 space-y-2">
         <div className="flex items-center justify-between text-xs font-medium">
           <div className="flex items-center gap-1.5">
@@ -95,7 +96,6 @@ export function GameHeader({
             className={`h-full rounded-full bg-gradient-to-r ${gradient} transition-all duration-700 ease-out relative`}
             style={{ width: `${Math.max(progress, 2)}%` }}
           >
-            {/* Shimmer effect */}
             <div
               className="absolute inset-0 rounded-full"
               style={{
@@ -108,7 +108,7 @@ export function GameHeader({
         </div>
 
         <p className="text-[11px] text-muted-foreground text-center font-mono-game tabular-nums">
-          {distanceTravelled.toLocaleString()} / {totalDistance.toLocaleString()} km
+          ✈️ Plane is flying — answer 3 questions before it lands!
         </p>
       </div>
     </div>
