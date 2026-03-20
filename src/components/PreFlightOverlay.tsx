@@ -26,11 +26,11 @@ export function PreFlightOverlay({ originName, destinationName, onComplete }: Pr
 
     let text = "";
     if (phase === "origin") {
-      text = `Departing from ${origin.name}. ${origin.history}. Fun fact: ${origin.funFact}`;
+      text = `Departing from ${origin.name}. ${origin.history}. Fun fact: ${origin.funFact}. Remember these details — they might appear in the travel quiz when we land!`;
     } else if (phase === "destination") {
-      text = `Heading to ${dest.name}. ${dest.history}. The weather there is ${dest.weather.temp}, ${dest.weather.climate}. Best time to visit: ${dest.weather.bestTime}.`;
+      text = `Our destination is ${dest.name}. ${dest.history}. The temperature there is ${dest.weather.temp}, with ${dest.weather.climate} weather. Best time to visit: ${dest.weather.bestTime}. Must-see attractions include ${dest.attractions.slice(0, 3).join(", ")}. Pay attention — you'll be quizzed on this!`;
     } else if (phase === "safety") {
-      text = `Safety reminder: ${safetyTip.tip}. Have a safe and enjoyable flight!`;
+      text = `Safety reminder: ${safetyTip.tip}. Have a safe and enjoyable flight! Remember everything the pilot tells you during the flight — there's a quiz at landing!`;
     }
 
     const utterance = new SpeechSynthesisUtterance(text);
