@@ -57,21 +57,34 @@ function makePlaneIcon(originCountry: string) {
   const flagBands = buildFlagSVG(originCountry);
   return L.divIcon({
     html: `<div class="game-plane-wrapper">
-      <div class="game-plane-glow"></div>
-      <div class="game-plane-red-light"></div>
-      <div class="game-plane-heartbeat">
-        <svg class="game-plane-svg" viewBox="0 0 512 512" width="76" height="76">
-          <defs>
-            <clipPath id="plane-clip">
-              <path d="${PLANE_PATH}"/>
-            </clipPath>
-          </defs>
-          <g clip-path="url(#plane-clip)">
-            ${flagBands}
-          </g>
-          <path d="${PLANE_PATH}" fill="none" stroke="rgba(255,255,255,0.6)" stroke-width="6"/>
-        </svg>
+      <div class="game-plane-shadow"></div>
+      <div class="game-plane-3d-container">
+        <div class="game-plane-body">
+          <svg class="game-plane-svg" viewBox="0 0 512 512" width="80" height="80">
+            <defs>
+              <clipPath id="plane-clip">
+                <path d="${PLANE_PATH}"/>
+              </clipPath>
+              <linearGradient id="plane-sheen" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="rgba(255,255,255,0.35)"/>
+                <stop offset="40%" stop-color="rgba(255,255,255,0)"/>
+                <stop offset="60%" stop-color="rgba(255,255,255,0.1)"/>
+                <stop offset="100%" stop-color="rgba(255,255,255,0)"/>
+              </linearGradient>
+            </defs>
+            <g clip-path="url(#plane-clip)">
+              ${flagBands}
+            </g>
+            <path d="${PLANE_PATH}" fill="url(#plane-sheen)"/>
+            <path d="${PLANE_PATH}" fill="none" stroke="rgba(255,255,255,0.7)" stroke-width="5"/>
+          </svg>
+        </div>
+        <div class="game-plane-wing-shadow"></div>
+        <div class="game-plane-red-light"></div>
+        <div class="game-plane-white-light-left"></div>
+        <div class="game-plane-white-light-right"></div>
       </div>
+      <div class="game-plane-glow"></div>
     </div>`,
     className: "",
     iconSize: [PLANE_SIZE, PLANE_SIZE],
@@ -185,14 +198,27 @@ export function GameMap({
   useEffect(() => {
     if (!hasPilotedRef.current) {
       hasPilotedRef.current = true;
-      setTimeout(() => playPilotAnnouncement("takeoff"), 1500);
+      setTimeout(() => playPilotAnnouncement("takeoff", { origin: originName, destination: destName }), 1500);
     }
   }, []);
+
+  // Track question count for "new question" announcements
+  const questionCountRef = useRef(0);
 
   // Pilot announcements on feedback
   useEffect(() => {
     if (!feedback) return;
     if (feedback.type === "correct") {
+      questionCountRef.current += 1;
+      // After the first correct answer, announce new question with country context
+      if (questionCountRef.current > 0 && progress < 90) {
+        // Pick a nearby country based on progress
+        const nearbyCountries = [originName, destName];
+        const country = progress < 50 ? originName : destName;
+        setTimeout(() => {
+          playPilotAnnouncement("newQuestion", { country });
+        }, 2000);
+      }
       playPilotAnnouncement("correct");
     } else {
       playPilotAnnouncement("wrong");
@@ -206,18 +232,7 @@ export function GameMap({
       playPilotAnnouncement("halfway");
     }
     if (progress >= 95) {
-      playPilotAnnouncement("landing");
-    }
-    // Contextual country/distance announcements at ~25% and ~65%
-    if (progress >= 20 && progress < 35) {
-      const totalKm = start.distanceTo(end) / 1000;
-      const kmLeft = Math.round(totalKm * (1 - progress / 100));
-      playContextAnnouncement(originName, destName, kmLeft, progress);
-    }
-    if (progress >= 60 && progress < 75) {
-      const totalKm = start.distanceTo(end) / 1000;
-      const kmLeft = Math.round(totalKm * (1 - progress / 100));
-      playContextAnnouncement(originName, destName, kmLeft, progress);
+      playPilotAnnouncement("landing", { destination: destName });
     }
   }, [progress, originName, destName, start, end]);
 
@@ -596,7 +611,7 @@ export function GameMap({
           100% { transform: translate(-50%, -50%) scale(2.5); opacity: 0; }
         }
 
-        /* Plane - 3D effect */
+        /* Plane - TRUE 3D effect */
         .game-plane-wrapper {
           position: relative;
           width: ${PLANE_SIZE}px;
@@ -606,34 +621,133 @@ export function GameMap({
           justify-content: center;
           transform-origin: center center;
           transition: transform 0.15s ease-out;
-          perspective: 400px;
-        }
-        .game-plane-glow {
-          position: absolute;
-          width: 50px;
-          height: 50px;
-          border-radius: 50%;
-          background: radial-gradient(circle, hsla(210, 80%, 65%, 0.5) 0%, transparent 70%);
-          animation: plane-glow 2s ease-in-out infinite alternate;
+          perspective: 600px;
         }
 
-        /* Red blinking navigation light at the back (tail) */
+        .game-plane-3d-container {
+          position: relative;
+          transform-style: preserve-3d;
+          animation: plane-fly-3d 2.5s ease-in-out infinite;
+        }
+
+        /* Main plane body with 3D depth */
+        .game-plane-body {
+          position: relative;
+          transform-style: preserve-3d;
+          z-index: 3;
+        }
+
+        .game-plane-svg {
+          filter: drop-shadow(0 2px 1px rgba(0,0,0,0.3));
+          transform: translateZ(8px);
+        }
+
+        /* Fake underside darkened layer for 3D depth */
+        .game-plane-wing-shadow {
+          position: absolute;
+          top: 2px;
+          left: 2px;
+          right: -2px;
+          bottom: -2px;
+          background: rgba(0,0,0,0.35);
+          clip-path: polygon(
+            45% 0%, 55% 0%,
+            55% 38%, 100% 55%,
+            100% 65%, 55% 60%,
+            55% 78%, 65% 88%,
+            65% 95%, 50% 100%,
+            35% 95%, 35% 88%,
+            45% 78%, 45% 60%,
+            0% 65%, 0% 55%,
+            45% 38%
+          );
+          transform: translateZ(-2px);
+          z-index: 1;
+        }
+
+        /* Ground shadow beneath the plane */
+        .game-plane-shadow {
+          position: absolute;
+          bottom: -12px;
+          left: 50%;
+          transform: translateX(-50%) scaleY(0.3) translateZ(-20px);
+          width: 70px;
+          height: 40px;
+          background: radial-gradient(ellipse, rgba(0,0,0,0.35) 0%, transparent 70%);
+          border-radius: 50%;
+          z-index: 0;
+          animation: shadow-pulse 2.5s ease-in-out infinite;
+        }
+
+        /* Engine glow underneath */
+        .game-plane-glow {
+          position: absolute;
+          width: 55px;
+          height: 55px;
+          border-radius: 50%;
+          background: radial-gradient(circle, hsla(210, 80%, 65%, 0.45) 0%, transparent 70%);
+          animation: plane-glow 2s ease-in-out infinite alternate;
+          z-index: 1;
+        }
+
+        /* Red blinking tail light */
         .game-plane-red-light {
           position: absolute;
-          bottom: 16px;
+          bottom: 8px;
           left: 50%;
-          transform: translateX(-50%);
-          width: 10px;
-          height: 10px;
+          transform: translateX(-50%) translateZ(10px);
+          width: 8px;
+          height: 8px;
           border-radius: 50%;
           background: #ff0000;
           box-shadow: 0 0 6px 3px rgba(255, 0, 0, 0.7), 0 0 14px 6px rgba(255, 0, 0, 0.3);
           z-index: 10;
           animation: red-blink 1s ease-in-out infinite;
         }
+
+        /* Wing tip lights */
+        .game-plane-white-light-left,
+        .game-plane-white-light-right {
+          position: absolute;
+          top: 52%;
+          width: 5px;
+          height: 5px;
+          border-radius: 50%;
+          background: #ffffff;
+          z-index: 10;
+          animation: wing-blink 1.5s ease-in-out infinite;
+        }
+        .game-plane-white-light-left {
+          left: 2px;
+          box-shadow: 0 0 4px 2px rgba(255, 255, 255, 0.6), 0 0 10px 4px rgba(0, 255, 0, 0.3);
+        }
+        .game-plane-white-light-right {
+          right: 2px;
+          box-shadow: 0 0 4px 2px rgba(255, 255, 255, 0.6), 0 0 10px 4px rgba(255, 0, 0, 0.3);
+        }
+
+        @keyframes wing-blink {
+          0%, 100% { opacity: 1; }
+          50% { opacity: 0.3; }
+        }
+
         @keyframes red-blink {
           0%, 100% { opacity: 1; box-shadow: 0 0 6px 3px rgba(255,0,0,0.8), 0 0 16px 8px rgba(255,0,0,0.4); }
           50% { opacity: 0.15; box-shadow: 0 0 2px 1px rgba(255,0,0,0.3); }
+        }
+
+        /* 3D flying animation — tilt, bob, and subtle banking */
+        @keyframes plane-fly-3d {
+          0%   { transform: rotateX(25deg) rotateZ(0deg) translateY(0px) translateZ(0px); }
+          25%  { transform: rotateX(30deg) rotateZ(-2deg) translateY(-4px) translateZ(3px); }
+          50%  { transform: rotateX(22deg) rotateZ(1deg) translateY(0px) translateZ(0px); }
+          75%  { transform: rotateX(28deg) rotateZ(-1deg) translateY(-3px) translateZ(2px); }
+          100% { transform: rotateX(25deg) rotateZ(0deg) translateY(0px) translateZ(0px); }
+        }
+
+        @keyframes shadow-pulse {
+          0%, 100% { opacity: 0.5; transform: translateX(-50%) scaleY(0.3) scaleX(1) translateZ(-20px); }
+          50% { opacity: 0.3; transform: translateX(-50%) scaleY(0.25) scaleX(0.9) translateZ(-20px); }
         }
 
         /* Speed decrease stutter on wrong answer */
@@ -650,28 +764,9 @@ export function GameMap({
           100% { filter: brightness(1); }
         }
 
-        /* Heartbeat wrapper around the SVG — 3D tilt */
-        .game-plane-heartbeat {
-          position: relative;
-          z-index: 2;
-          transform-style: preserve-3d;
-          animation: plane-heartbeat-3d 1.8s ease-in-out infinite;
-        }
-
-        .game-plane-svg {
-          filter: drop-shadow(0 8px 6px rgba(0,0,0,0.45)) drop-shadow(0 0 14px hsla(210, 80%, 65%, 0.5));
-        }
-
-        @keyframes plane-heartbeat-3d {
-          0%, 100% { transform: scale(1) rotateX(15deg) rotateY(0deg); }
-          25% { transform: scale(1.06) rotateX(20deg) rotateY(5deg); }
-          50% { transform: scale(0.97) rotateX(12deg) rotateY(-3deg); }
-          75% { transform: scale(1.04) rotateX(18deg) rotateY(4deg); }
-        }
-
         @keyframes plane-glow {
-          0% { transform: scale(0.8); opacity: 0.5; }
-          100% { transform: scale(1.6); opacity: 0.9; }
+          0% { transform: scale(0.8); opacity: 0.4; }
+          100% { transform: scale(1.5); opacity: 0.8; }
         }
 
         /* Next point */
