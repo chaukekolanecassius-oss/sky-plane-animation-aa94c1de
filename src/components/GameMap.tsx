@@ -331,7 +331,7 @@ export function GameMap({
     const el = planeMarker.current.getElement();
     if (el) {
       const inner = el.querySelector(".game-plane-wrapper") as HTMLElement | null;
-      if (inner) inner.style.transform = `rotate(${-initAngle}deg)`;
+      if (inner) inner.style.transform = `rotate(${90 - initAngle}deg)`;
     }
 
     map.fitBounds(L.latLngBounds(start, end).pad(0.15), { maxZoom: 6 });
@@ -360,7 +360,7 @@ export function GameMap({
       const el = planeMarker.current.getElement();
       if (el) {
         const inner = el.querySelector(".game-plane-wrapper") as HTMLElement | null;
-        if (inner) inner.style.transform = `rotate(${-target.angle}deg)`;
+        if (inner) inner.style.transform = `rotate(${90 - target.angle}deg)`;
       }
       return;
     }
@@ -389,8 +389,7 @@ export function GameMap({
         const inner = el.querySelector(".game-plane-wrapper") as HTMLElement | null;
         if (inner) {
           const tilt = feedback?.type === "correct" ? Math.sin(p * Math.PI) * 8 : 0;
-          // rotate so plane faces along the curve direction
-          inner.style.transform = `rotate(${-angle}deg) skewY(${tilt}deg)`;
+          inner.style.transform = `rotate(${90 - angle}deg) skewY(${tilt}deg)`;
         }
       }
 
@@ -526,10 +525,8 @@ export function GameMap({
         }
 
         .game-plane-svg {
+          /* SVG points UP naturally; wrapper rotation handles direction alignment */
           filter: drop-shadow(0 0 10px hsla(210, 80%, 65%, 0.6)) drop-shadow(0 2px 4px rgba(0,0,0,0.3));
-          /* Point UP: the SVG path points up naturally, rotate -45 so it faces top-right,
-             then the wrapper rotation aligns it to the curve direction */
-          transform: rotate(-45deg);
         }
 
         @keyframes plane-heartbeat {
