@@ -606,19 +606,7 @@ export function GameMap({
           50% { opacity: 0.3; transform: translateX(-50%) scaleY(0.25) scaleX(0.9); }
         }
 
-        /* Speed decrease stutter on wrong answer */
-        .game-plane-wrapper.stutter {
-          animation: plane-stutter 0.8s ease-out forwards;
-        }
-        @keyframes plane-stutter {
-          0% { filter: brightness(1); }
-          10% { transform: var(--plane-rotate) translateX(-3px); filter: brightness(0.7); }
-          20% { transform: var(--plane-rotate) translateX(2px); filter: brightness(0.85); }
-          35% { transform: var(--plane-rotate) translateX(-2px); filter: brightness(0.75); }
-          50% { transform: var(--plane-rotate) translateX(1px); filter: brightness(0.9); }
-          70% { transform: var(--plane-rotate); filter: brightness(0.95); }
-          100% { filter: brightness(1); }
-        }
+        /* Stutter removed — plane flies smoothly */
 
         @keyframes plane-glow {
           0% { transform: scale(0.8); opacity: 0.3; }
