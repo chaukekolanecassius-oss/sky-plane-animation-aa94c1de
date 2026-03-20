@@ -228,10 +228,10 @@ const PILOT_MESSAGES = {
     "This is your captain. We have landed safely at {destination}. Thank you for being a brilliant navigator!",
   ],
   newQuestion: [
-    "We are now flying over {country}. I have another question for you, navigator!",
-    "Attention passengers, we are passing through {country} airspace. Time for the next question!",
-    "This is your captain. We've entered {country}. Let me ask you another math question.",
-    "We're cruising over {country} now. Here comes your next challenge!",
+    "We are now flying over {country}. {funFact} Anyway, I have another question for you, navigator!",
+    "Attention passengers, we are passing through {country} airspace. {funFact} Time for the next question!",
+    "This is your captain. We've entered {country}. {funFact} Now, let me ask you another math question.",
+    "We're cruising over {country} now. {funFact} Here comes your next challenge!",
   ],
 };
 
@@ -257,6 +257,90 @@ function speakMessage(msg: string) {
   speechSynthesis.speak(utterance);
 }
 
+// Fun facts / mini stories about each country
+const COUNTRY_FACTS: Record<string, string[]> = {
+  "South Africa": [
+    "Did you know South Africa has three capital cities? Pretoria, Cape Town, and Bloemfontein!",
+    "South Africa is home to the oldest meteor scar in the world, the Vredefort Crater, which is over 2 billion years old.",
+    "The world's first heart transplant was performed in Cape Town in 1967 by Dr. Christiaan Barnard.",
+    "South Africa is called the Rainbow Nation because of its diverse cultures and 11 official languages.",
+  ],
+  "Egypt": [
+    "The Great Pyramid of Giza was the tallest structure in the world for over 3,800 years!",
+    "Ancient Egyptians invented toothpaste, paper, and even the 365-day calendar we still use today.",
+    "Cleopatra, the famous Egyptian queen, actually lived closer in time to the Moon landing than to the building of the pyramids.",
+    "The Nile River is the longest river in the world, stretching over 6,600 kilometres.",
+  ],
+  "France": [
+    "The Eiffel Tower was originally meant to be temporary and was almost torn down in 1909!",
+    "France is the most visited country in the world, welcoming nearly 90 million tourists every year.",
+    "The French invented hot air balloons in 1783. The first passengers were a sheep, a duck, and a rooster!",
+    "The Louvre Museum in Paris has over 380,000 artworks, and it would take 100 days to see them all.",
+  ],
+  "Japan": [
+    "Japan has over 6,800 islands, but most people live on just four of them.",
+    "Japan's bullet trains are so punctual that the average delay is just 18 seconds per year!",
+    "Vending machines in Japan sell everything from hot soup to umbrellas. There are over 5 million of them!",
+    "The Japanese art of folding paper, called origami, dates back over 1,000 years.",
+  ],
+  "Brazil": [
+    "Brazil is home to the Amazon Rainforest, which produces about 20 percent of the world's oxygen.",
+    "Football is almost a religion in Brazil. They've won the FIFA World Cup a record five times!",
+    "The Amazon River carries more water than the next seven largest rivers combined.",
+    "Brazil is so large that it borders every South American country except Chile and Ecuador.",
+  ],
+  "India": [
+    "India invented the number zero, which changed mathematics forever!",
+    "The game of chess was invented in India over 1,500 years ago. It was called Chaturanga.",
+    "India has the largest postal system in the world, with over 155,000 post offices.",
+    "The Taj Mahal took 22 years and 20,000 workers to build. It changes color throughout the day!",
+  ],
+  "Australia": [
+    "Australia is both a country and a continent — the only nation to hold that title!",
+    "The Great Barrier Reef is so big it can be seen from space. It stretches over 2,300 kilometres.",
+    "Kangaroos can't walk backwards, which is why they appear on the Australian coat of arms — always moving forward!",
+    "Australia has more than 10,000 beaches. You could visit a new one every day for 27 years!",
+  ],
+  "Canada": [
+    "Canada has more lakes than all other countries combined — over 3 million lakes!",
+    "The Trans-Canada Highway is one of the longest highways in the world at nearly 8,000 kilometres.",
+    "Canada produces about 71 percent of the world's maple syrup, mostly from Quebec.",
+    "The sport of ice hockey was invented in Canada in the 1800s and is now the national winter sport.",
+  ],
+  "Kenya": [
+    "Kenya is named after Mount Kenya, Africa's second-highest mountain at 5,199 metres.",
+    "The Great Wildebeest Migration in Kenya's Masai Mara involves over 1.5 million animals every year!",
+    "Kenya is famous for its long-distance runners, who have won more Olympic marathon medals than any other country.",
+    "Lake Nakuru in Kenya is home to millions of flamingos, turning the lake pink!",
+  ],
+  "Germany": [
+    "Germany has over 1,500 different types of beer and more than 300 varieties of bread!",
+    "The printing press was invented by Johannes Gutenberg in Germany around 1440, changing the world forever.",
+    "Germany's Autobahn highway has sections with no speed limit at all!",
+    "The first magazine ever published was launched in Germany in 1663.",
+  ],
+  "Mexico": [
+    "Mexico gave the world chocolate! The ancient Aztecs drank it as a bitter, spicy beverage.",
+    "Mexico City was built on top of the ancient Aztec capital of Tenochtitlán, which was on an island in a lake.",
+    "Mexico is home to the world's smallest volcano, Cuexcomate, which is only 13 metres tall.",
+    "The ancient Maya of Mexico invented the concept of zero independently, just like India!",
+  ],
+  "Thailand": [
+    "Thailand is the only Southeast Asian country that was never colonised by a European power.",
+    "Bangkok's full ceremonial name is 168 letters long, making it the longest city name in the world!",
+    "Thailand was known as Siam until 1939. The name Thailand means Land of the Free.",
+    "Thai cuisine is famous worldwide. The balance of sweet, sour, salty, and spicy flavours is considered an art form.",
+  ],
+};
+
+function getCountryFact(country: string): string {
+  const facts = COUNTRY_FACTS[country];
+  if (!facts || facts.length === 0) {
+    return `It's a beautiful view from up here over ${country}.`;
+  }
+  return facts[Math.floor(Math.random() * facts.length)];
+}
+
 export function playPilotAnnouncement(
   type: keyof typeof PILOT_MESSAGES,
   context?: { origin?: string; destination?: string; country?: string }
@@ -270,7 +354,10 @@ export function playPilotAnnouncement(
   // Replace placeholders
   if (context?.origin) msg = msg.replace(/\{origin\}/g, context.origin);
   if (context?.destination) msg = msg.replace(/\{destination\}/g, context.destination);
-  if (context?.country) msg = msg.replace(/\{country\}/g, context.country);
+  if (context?.country) {
+    msg = msg.replace(/\{country\}/g, context.country);
+    msg = msg.replace(/\{funFact\}/g, getCountryFact(context.country));
+  }
 
   speakMessage(msg);
   lastPilotTime = now;
