@@ -103,6 +103,12 @@ export default {
           "60%": { transform: "scale(1.05)" },
           "100%": { transform: "scale(1)", opacity: "1" },
         },
+        "star-dance": {
+          "0%, 100%": { transform: "scale(1) rotate(0deg)" },
+          "25%": { transform: "scale(1.3) rotate(-15deg)" },
+          "50%": { transform: "scale(1) rotate(10deg)" },
+          "75%": { transform: "scale(1.2) rotate(-5deg)" },
+        },
       },
       animation: {
         "accordion-down": "accordion-down 0.2s ease-out",
@@ -112,6 +118,7 @@ export default {
         "plane-bob": "plane-bob 2.5s ease-in-out infinite",
         "pulse-soft": "pulse-soft 2.5s ease-in-out infinite",
         "success-pop": "success-pop 0.4s ease-out",
+        "star-dance": "star-dance 0.8s ease-in-out infinite",
       },
     },
   },

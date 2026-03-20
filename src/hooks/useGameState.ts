@@ -25,6 +25,8 @@ interface GameState {
   streak: number;
   answeredThisTrip: number;
   showLevelUp: boolean;
+  showLevelComplete: boolean;
+  starsInLevel: number;
   topic: Topic;
   educationLevel: EducationLevel;
   flightTimeSeconds: number;
@@ -47,17 +49,12 @@ export const COUNTRIES: Country[] = [
 ];
 
 const QUESTIONS_PER_TRIP = 3;
+const TRIPS_PER_LEVEL = 3;
 const MAX_LEVEL = 5;
 
 /** Flight time increases by 5s each trip — rewarding progress */
 function getFlightTime(tripNumber: number): number {
-  // Trip 1: 35s, Trip 2: 40s, Trip 3: 45s, Trip 4: 50s, etc.
   return 30 + tripNumber * 5;
-}
-
-/** Difficulty level increases every 2 trips */
-function getLevelForTrip(tripNumber: number): number {
-  return Math.min(Math.ceil(tripNumber / 2), MAX_LEVEL);
 }
 
 function getRandomPair(): { origin: Country; destination: Country } {
@@ -72,7 +69,7 @@ export function useGameState(topic: Topic, educationLevel: EducationLevel) {
   const [state, setState] = useState<GameState>(() => {
     const { origin, destination } = getRandomPair();
     const tripNumber = 1;
-    const level = getLevelForTrip(tripNumber);
+    const level = 1;
     return {
       score: 0,
       level,
@@ -87,6 +84,8 @@ export function useGameState(topic: Topic, educationLevel: EducationLevel) {
       streak: 0,
       answeredThisTrip: 0,
       showLevelUp: false,
+      showLevelComplete: false,
+      starsInLevel: 0,
       topic,
       educationLevel,
       flightTimeSeconds: getFlightTime(tripNumber),
@@ -187,9 +186,10 @@ export function useGameState(topic: Topic, educationLevel: EducationLevel) {
         const won = newAnswered >= QUESTIONS_PER_TRIP;
 
         const topics = LEVEL_TOPICS[prev.educationLevel];
-        const newTripNumber = won ? prev.tripNumber + 1 : prev.tripNumber;
-        const newLevel = getLevelForTrip(newTripNumber);
-        const showLevelUp = won && newLevel > prev.level;
+
+        // Star logic: win a trip → +1 star
+        const newStars = won ? Math.min(prev.starsInLevel + 1, TRIPS_PER_LEVEL) : prev.starsInLevel;
+        const levelComplete = won && newStars >= TRIPS_PER_LEVEL;
 
         return {
           ...prev,
@@ -197,8 +197,9 @@ export function useGameState(topic: Topic, educationLevel: EducationLevel) {
           streak: newStreak,
           totalCorrect: prev.totalCorrect + 1,
           answeredThisTrip: newAnswered,
-          level: won ? newLevel : prev.level,
-          showLevelUp,
+          starsInLevel: newStars,
+          showLevelUp: false,
+          showLevelComplete: levelComplete,
           feedback: { type: "correct", message: "" },
           journeyComplete: won,
           journeyWon: won,
@@ -228,25 +229,31 @@ export function useGameState(topic: Topic, educationLevel: EducationLevel) {
     setState((prev) => ({ ...prev, feedback: null }));
   }, []);
 
-  const clearLevelUp = useCallback(() => {
-    setState((prev) => ({ ...prev, showLevelUp: false }));
+  const clearLevelComplete = useCallback(() => {
+    setState((prev) => ({
+      ...prev,
+      showLevelComplete: false,
+      level: Math.min(prev.level + 1, MAX_LEVEL),
+      starsInLevel: 0,
+    }));
   }, []);
 
   const startNewJourney = useCallback(() => {
     usedKeys.current.clear();
     const { origin, destination } = getRandomPair();
     setState((prev) => {
-      const nextTrip = prev.journeyWon ? prev.tripNumber + 1 : prev.tripNumber;
-      const nextLevel = getLevelForTrip(nextTrip);
+      const nextTrip = prev.tripNumber + 1;
+      // On loss: lose a star (min 0)
+      const newStars = prev.journeyWon ? prev.starsInLevel : Math.max(prev.starsInLevel - 1, 0);
       const topics = LEVEL_TOPICS[prev.educationLevel];
       const flightTime = getFlightTime(nextTrip);
       return {
         score: prev.score,
-        level: nextLevel,
+        level: prev.level,
         tripNumber: nextTrip,
         origin,
         destination,
-        question: generateQuestion(prev.topic, nextLevel, usedKeys.current, topics),
+        question: generateQuestion(prev.topic, prev.level, usedKeys.current, topics),
         feedback: null,
         journeyComplete: false,
         journeyWon: false,
@@ -254,6 +261,8 @@ export function useGameState(topic: Topic, educationLevel: EducationLevel) {
         streak: 0,
         answeredThisTrip: 0,
         showLevelUp: false,
+        showLevelComplete: false,
+        starsInLevel: newStars,
         topic: prev.topic,
         educationLevel: prev.educationLevel,
         flightTimeSeconds: flightTime,
@@ -272,7 +281,7 @@ export function useGameState(topic: Topic, educationLevel: EducationLevel) {
     landingComplete,
     submitAnswer,
     clearFeedback,
-    clearLevelUp,
+    clearLevelComplete,
     startNewJourney,
     startFlight,
     correctSinceLevel: state.answeredThisTrip,

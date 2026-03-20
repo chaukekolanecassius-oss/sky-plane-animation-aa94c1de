@@ -7,7 +7,7 @@ import { MathQuestion } from "@/components/MathQuestion";
 import { DestinationReached } from "@/components/DestinationReached";
 import { TopicSelect } from "@/components/TopicSelect";
 import { LevelSelect } from "@/components/LevelSelect";
-import { LevelUpOverlay } from "@/components/LevelUpOverlay";
+import { LevelCompleteOverlay } from "@/components/LevelCompleteOverlay";
 import { AllCountriesComplete } from "@/components/AllCountriesComplete";
 import { PreFlightOverlay } from "@/components/PreFlightOverlay";
 import { InFlightPopup } from "@/components/InFlightPopup";
@@ -104,6 +104,7 @@ function GameScreen({ topic, educationLevel, onBack }: GameScreenProps) {
         progress={game.progress}
         topicLabel={TOPIC_LABELS[topic]}
         tripNumber={game.tripNumber}
+        starsInLevel={game.starsInLevel}
         onBack={onBack}
       />
 
@@ -179,11 +180,17 @@ function GameScreen({ topic, educationLevel, onBack }: GameScreenProps) {
         />
       )}
 
-      {game.showLevelUp && (
-        <LevelUpOverlay level={game.level} onDismiss={game.clearLevelUp} />
+      {game.showLevelComplete && game.landingComplete && (
+        <LevelCompleteOverlay
+          level={game.level}
+          onContinue={() => {
+            game.clearLevelComplete();
+            game.startNewJourney();
+          }}
+        />
       )}
 
-      {game.journeyComplete && game.journeyWon && game.landingComplete && (
+      {game.journeyComplete && game.journeyWon && game.landingComplete && !game.showLevelComplete && (
         <DestinationReached
           destination={game.destination.name}
           score={game.score}
