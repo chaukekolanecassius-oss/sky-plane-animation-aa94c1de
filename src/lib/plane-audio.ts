@@ -26,7 +26,6 @@ function createBrownNoise(ctx: AudioContext, duration: number): AudioBuffer {
   let lastOut = 0;
   for (let i = 0; i < bufferSize; i++) {
     const white = Math.random() * 2 - 1;
-    // Brown noise: integrate white noise
     lastOut = (lastOut + 0.02 * white) / 1.02;
     data[i] = lastOut * 3.5;
   }
@@ -59,7 +58,6 @@ export function startEngineSound() {
 
   const masterGain = ctx.createGain();
   masterGain.gain.setValueAtTime(0, ctx.currentTime);
-  // Slow fade-in like a real engine spooling up
   masterGain.gain.linearRampToValueAtTime(0.02, ctx.currentTime + 0.5);
   masterGain.gain.linearRampToValueAtTime(0.055, ctx.currentTime + 3);
   masterGain.connect(ctx.destination);
@@ -67,11 +65,10 @@ export function startEngineSound() {
   const oscillators: OscillatorNode[] = [];
   const noiseSources: AudioBufferSourceNode[] = [];
 
-  // === LAYER 1: Deep engine rumble (low frequency) ===
+  // === LAYER 1: Deep engine rumble ===
   const rumble = ctx.createOscillator();
   rumble.type = "sawtooth";
   rumble.frequency.setValueAtTime(55, ctx.currentTime);
-  // Subtle frequency drift for realism
   const rumbleLfo = ctx.createOscillator();
   rumbleLfo.frequency.setValueAtTime(0.15, ctx.currentTime);
   const rumbleLfoGain = ctx.createGain();
@@ -82,7 +79,6 @@ export function startEngineSound() {
 
   const rumbleGain = ctx.createGain();
   rumbleGain.gain.setValueAtTime(0.35, ctx.currentTime);
-  // Low-pass to keep it rumbly
   const rumbleLP = ctx.createBiquadFilter();
   rumbleLP.type = "lowpass";
   rumbleLP.frequency.setValueAtTime(120, ctx.currentTime);
@@ -91,11 +87,10 @@ export function startEngineSound() {
   rumble.start();
   oscillators.push(rumble);
 
-  // === LAYER 2: Turbine whine (mid-high frequency) ===
+  // === LAYER 2: Turbine whine ===
   const turbine = ctx.createOscillator();
   turbine.type = "sine";
   turbine.frequency.setValueAtTime(320, ctx.currentTime);
-  // Slow spool-up effect
   turbine.frequency.linearRampToValueAtTime(380, ctx.currentTime + 4);
   const turbineLfo = ctx.createOscillator();
   turbineLfo.frequency.setValueAtTime(0.5, ctx.currentTime);
@@ -107,7 +102,6 @@ export function startEngineSound() {
 
   const turbineGain = ctx.createGain();
   turbineGain.gain.setValueAtTime(0.06, ctx.currentTime);
-  // Band-pass for that characteristic turbine tone
   const turbineBP = ctx.createBiquadFilter();
   turbineBP.type = "bandpass";
   turbineBP.frequency.setValueAtTime(350, ctx.currentTime);
@@ -134,7 +128,6 @@ export function startEngineSound() {
   brownNoise.loop = true;
   const brownGain = ctx.createGain();
   brownGain.gain.setValueAtTime(0.6, ctx.currentTime);
-  // Shape with band-pass to sound like cabin vibration
   const brownBP = ctx.createBiquadFilter();
   brownBP.type = "bandpass";
   brownBP.frequency.setValueAtTime(200, ctx.currentTime);
@@ -143,19 +136,17 @@ export function startEngineSound() {
   brownNoise.start();
   noiseSources.push(brownNoise);
 
-  // === LAYER 5: Pink noise for high-frequency cabin air/wind ===
+  // === LAYER 5: Pink noise for wind ===
   const pinkBuffer = createPinkNoise(ctx, 4);
   const pinkNoise = ctx.createBufferSource();
   pinkNoise.buffer = pinkBuffer;
   pinkNoise.loop = true;
   const pinkGain = ctx.createGain();
   pinkGain.gain.setValueAtTime(0.25, ctx.currentTime);
-  // High-pass to simulate air rushing
   const pinkHP = ctx.createBiquadFilter();
   pinkHP.type = "highpass";
   pinkHP.frequency.setValueAtTime(800, ctx.currentTime);
   pinkHP.Q.setValueAtTime(0.5, ctx.currentTime);
-  // Slight low-pass to avoid harshness
   const pinkLP = ctx.createBiquadFilter();
   pinkLP.type = "lowpass";
   pinkLP.frequency.setValueAtTime(4000, ctx.currentTime);
@@ -163,13 +154,12 @@ export function startEngineSound() {
   pinkNoise.start();
   noiseSources.push(pinkNoise);
 
-  // === LAYER 6: Very low sub-bass vibration ===
+  // === LAYER 6: Sub-bass vibration ===
   const sub = ctx.createOscillator();
   sub.type = "sine";
   sub.frequency.setValueAtTime(30, ctx.currentTime);
   const subGain = ctx.createGain();
   subGain.gain.setValueAtTime(0.15, ctx.currentTime);
-  // Slow amplitude modulation for that seat-vibration feel
   const subLfo = ctx.createOscillator();
   subLfo.frequency.setValueAtTime(0.08, ctx.currentTime);
   const subLfoGain = ctx.createGain();
@@ -181,7 +171,7 @@ export function startEngineSound() {
   sub.start();
   oscillators.push(sub);
 
-  // === Master compressor for cohesion ===
+  // === Master compressor ===
   const compressor = ctx.createDynamicsCompressor();
   compressor.threshold.setValueAtTime(-24, ctx.currentTime);
   compressor.knee.setValueAtTime(12, ctx.currentTime);
@@ -200,7 +190,6 @@ export function stopEngineSound() {
   const ctx = audioCtx;
   const { gainNode, oscillators, noiseSources } = engineNodes;
 
-  // Realistic engine wind-down
   gainNode.gain.linearRampToValueAtTime(0.03, ctx.currentTime + 1);
   gainNode.gain.linearRampToValueAtTime(0, ctx.currentTime + 3);
 
@@ -215,47 +204,43 @@ export function stopEngineSound() {
 // Pilot announcements using SpeechSynthesis
 const PILOT_MESSAGES = {
   takeoff: [
-    "Ladies and gentlemen, welcome aboard Math Journey Airlines. Please fasten your seatbelts.",
-    "This is your captain speaking. We are cleared for takeoff. Enjoy the flight!",
-    "Good day passengers. Our math adventure begins now!",
+    "Ladies and gentlemen, this is your captain speaking. Cabin crew, prepare for takeoff. We are now accelerating down the runway. Here we go!",
+    "Good day passengers. Engines are at full thrust. We are lifting off now. Please keep your seatbelts fastened.",
+    "Welcome aboard Math Journey Airlines. Tower has cleared us for departure. Wheels up!",
   ],
   correct: [
-    "Excellent work! We're making great progress.",
-    "Well done! Increasing altitude.",
-    "Outstanding! Full speed ahead!",
-    "Perfect calculation! Smooth sailing!",
+    "Excellent calculation! Climbing to a higher altitude.",
+    "Well done, navigator! Increasing speed.",
+    "Outstanding answer! Boosting our engines.",
+    "Perfect! That puts us ahead of schedule.",
   ],
   wrong: [
-    "Minor turbulence. Let's try again.",
-    "We hit a bump. Stay focused!",
+    "Minor turbulence ahead. Let's recalculate and try again.",
+    "We hit a crosswind. Stay focused, navigator!",
   ],
   halfway: [
-    "We've reached cruising altitude. Halfway to our destination!",
+    "Attention passengers, we have reached cruising altitude. We are now halfway to our destination.",
+    "This is your captain. We are at the midpoint of our journey. Sit back and relax.",
   ],
   landing: [
-    "Prepare for landing. We're approaching our destination!",
-    "Ladies and gentlemen, we will be landing shortly. Thank you for flying with us!",
+    "Attention passengers, we are beginning our descent. Cabin crew, prepare for landing. Please return your seats to the upright position.",
+    "Ladies and gentlemen, we are on final approach. Lowering the landing gear now. Brace for touchdown!",
+    "This is your captain. We can see the runway ahead. Reducing speed for landing. Thank you for flying with us today!",
   ],
 };
 
 let lastPilotTime = 0;
 const PILOT_COOLDOWN = 8000;
 
-export function playPilotAnnouncement(type: keyof typeof PILOT_MESSAGES) {
-  const now = Date.now();
-  if (type !== "takeoff" && type !== "landing" && now - lastPilotTime < PILOT_COOLDOWN) return;
-
+function speakMessage(msg: string) {
   if (!("speechSynthesis" in window)) return;
-
-  const messages = PILOT_MESSAGES[type];
-  const msg = messages[Math.floor(Math.random() * messages.length)];
 
   speechSynthesis.cancel();
 
   const utterance = new SpeechSynthesisUtterance(msg);
-  utterance.rate = 0.9;
-  utterance.pitch = 0.85;
-  utterance.volume = 0.7;
+  utterance.rate = 0.88;
+  utterance.pitch = 0.82;
+  utterance.volume = 0.75;
 
   const voices = speechSynthesis.getVoices();
   const preferred = voices.find((v) => v.lang.startsWith("en") && v.name.toLowerCase().includes("male"));
@@ -264,7 +249,56 @@ export function playPilotAnnouncement(type: keyof typeof PILOT_MESSAGES) {
   else if (english) utterance.voice = english;
 
   speechSynthesis.speak(utterance);
+}
+
+export function playPilotAnnouncement(type: keyof typeof PILOT_MESSAGES) {
+  const now = Date.now();
+  if (type !== "takeoff" && type !== "landing" && now - lastPilotTime < PILOT_COOLDOWN) return;
+
+  const messages = PILOT_MESSAGES[type];
+  const msg = messages[Math.floor(Math.random() * messages.length)];
+  speakMessage(msg);
   lastPilotTime = now;
+}
+
+// Context-aware announcements: country info & distance remaining
+let lastContextTime = 0;
+const CONTEXT_COOLDOWN = 20000;
+
+export function playContextAnnouncement(
+  originName: string,
+  destName: string,
+  kmLeft: number,
+  progress: number
+) {
+  const now = Date.now();
+  if (now - lastContextTime < CONTEXT_COOLDOWN) return;
+  lastContextTime = now;
+
+  // Extract country names (format is usually "City, Country")
+  const originCountry = originName.includes(",") ? originName.split(",").pop()?.trim() : originName;
+  const destCountry = destName.includes(",") ? destName.split(",").pop()?.trim() : destName;
+
+  const kmFormatted = kmLeft.toLocaleString();
+
+  let msg: string;
+  if (progress < 40) {
+    const options = [
+      `Attention passengers, we are currently flying over the skies near ${originCountry}. We have approximately ${kmFormatted} kilometres remaining to ${destCountry}.`,
+      `This is your captain. We've departed ${originCountry} airspace. Our destination ${destCountry} is ${kmFormatted} kilometres ahead.`,
+      `Ladies and gentlemen, we are cruising at 35,000 feet after leaving ${originCountry}. Distance to ${destCountry}: ${kmFormatted} kilometres.`,
+    ];
+    msg = options[Math.floor(Math.random() * options.length)];
+  } else {
+    const options = [
+      `Passengers, we are now approaching ${destCountry} airspace. Only ${kmFormatted} kilometres to go until we reach ${destName}.`,
+      `This is your captain. We can see ${destCountry} on the horizon. Just ${kmFormatted} kilometres remaining.`,
+      `Ladies and gentlemen, we are entering the region near ${destCountry}. Estimated ${kmFormatted} kilometres to touchdown.`,
+    ];
+    msg = options[Math.floor(Math.random() * options.length)];
+  }
+
+  speakMessage(msg);
 }
 
 export function stopPilotAnnouncements() {
