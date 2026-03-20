@@ -496,7 +496,7 @@ export function GameMap({
     if (!curve.length || !planeMarker.current) return;
 
     let lastTime = performance.now();
-    const DRIFT_SPEED = 0.35; // percent per second — slow, gentle drift
+    const DRIFT_SPEED = 0.8; // percent per second — steady normal pace
 
     const idleDrift = (now: number) => {
       const dt = (now - lastTime) / 1000;
