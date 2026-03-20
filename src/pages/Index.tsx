@@ -25,15 +25,41 @@ function GameScreen() {
 
   const TOTAL_COUNTRIES = COUNTRIES.length;
 
+  // Helper to build flight context for pilot
+  const flightContext = useMemo(() => {
+    const log = flight.flightLog;
+    const durationH = Math.floor(log.flightDurationMinutes / 60);
+    const durationM = log.flightDurationMinutes % 60;
+    const flightDuration = durationH > 0
+      ? `${durationH} hour${durationH !== 1 ? "s" : ""} and ${durationM} minutes`
+      : `${durationM} minutes`;
+    return {
+      origin: flight.origin.name,
+      destination: flight.destination.name,
+      takeoffTime: log.takeoffTime,
+      landingTime: log.estimatedLandingTime,
+      distanceKm: log.distanceKm.toLocaleString(),
+      halfDistanceKm: Math.round(log.distanceKm / 2).toLocaleString(),
+      flightDuration,
+      flyoverCount: String(log.countriesPassed.length),
+      flyoverList: log.countriesPassed.map(c => c.name).join(", "),
+    };
+  }, [flight.flightLog, flight.origin.name, flight.destination.name]);
+
   // Narrate flyover countries as we pass them
   useEffect(() => {
     if (!preFlightDone || flight.flightComplete) return;
     const current = flight.currentFlyoverCountry;
     if (!current || narratedFlyoversRef.current.has(current.name)) return;
     
+    const flyoverIndex = flight.flightLog.countriesPassed.findIndex(c => c.name === current.name);
     narratedFlyoversRef.current.add(current.name);
-    playPilotAnnouncement("flyover", { country: current.name });
-  }, [flight.currentFlyoverCountry, preFlightDone, flight.flightComplete]);
+    playPilotAnnouncement("flyover", {
+      country: current.name,
+      flyoverNumber: String(flyoverIndex + 1),
+      flyoverCount: flightContext.flyoverCount,
+    });
+  }, [flight.currentFlyoverCountry, preFlightDone, flight.flightComplete, flight.flightLog.countriesPassed, flightContext.flyoverCount]);
 
   // Narrate destination facts when approaching (at ~70% progress)
   useEffect(() => {
@@ -47,9 +73,10 @@ function GameScreen() {
         climate: destInfo.weather.climate,
         bestTime: destInfo.weather.bestTime,
         attractions: destInfo.attractions.slice(0, 3).join(", "),
+        landingTime: flightContext.landingTime,
       });
     }
-  }, [flight.progress, preFlightDone, flight.flightComplete, flight.destination.name]);
+  }, [flight.progress, preFlightDone, flight.flightComplete, flight.destination.name, flightContext.landingTime]);
 
   // Reset narration refs on new journey
   useEffect(() => {
