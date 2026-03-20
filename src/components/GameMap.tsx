@@ -571,10 +571,10 @@ export function GameMap({
           animation: plane-glow 2s ease-in-out infinite alternate;
         }
 
-        /* Red blinking navigation light on top */
+        /* Red blinking navigation light at the back (tail) */
         .game-plane-red-light {
           position: absolute;
-          top: 8px;
+          bottom: 12px;
           left: 50%;
           transform: translateX(-50%);
           width: 8px;
@@ -588,6 +588,20 @@ export function GameMap({
         @keyframes red-blink {
           0%, 100% { opacity: 1; box-shadow: 0 0 6px 3px rgba(255,0,0,0.8), 0 0 16px 8px rgba(255,0,0,0.4); }
           50% { opacity: 0.15; box-shadow: 0 0 2px 1px rgba(255,0,0,0.3); }
+        }
+
+        /* Speed decrease stutter on wrong answer */
+        .game-plane-wrapper.stutter {
+          animation: plane-stutter 0.8s ease-out forwards;
+        }
+        @keyframes plane-stutter {
+          0% { filter: brightness(1); }
+          10% { transform: var(--plane-rotate) translateX(-3px); filter: brightness(0.7); }
+          20% { transform: var(--plane-rotate) translateX(2px); filter: brightness(0.85); }
+          35% { transform: var(--plane-rotate) translateX(-2px); filter: brightness(0.75); }
+          50% { transform: var(--plane-rotate) translateX(1px); filter: brightness(0.9); }
+          70% { transform: var(--plane-rotate); filter: brightness(0.95); }
+          100% { filter: brightness(1); }
         }
 
         /* Heartbeat wrapper around the SVG */
