@@ -73,8 +73,9 @@ function interpolatePointAlongCurve(
 
 function getRenderedCurveAngle(map: L.Map | null, points: L.LatLng[], t: number): number {
   if (!map || points.length < 2) return 0;
-  const from = interpolatePointAlongCurve(points, Math.max(0, t - 0.006));
-  const to = interpolatePointAlongCurve(points, Math.min(1, t + 0.006));
+  // Use a wider sampling window for smoother angle calculation
+  const from = interpolatePointAlongCurve(points, Math.max(0, t - 0.03));
+  const to = interpolatePointAlongCurve(points, Math.min(1, t + 0.03));
   const p1 = map.latLngToLayerPoint(L.latLng(from.lat, from.lng));
   const p2 = map.latLngToLayerPoint(L.latLng(to.lat, to.lng));
   return (Math.atan2(p2.y - p1.y, p2.x - p1.x) * 180) / Math.PI;
@@ -82,6 +83,15 @@ function getRenderedCurveAngle(map: L.Map | null, points: L.LatLng[], t: number)
 
 function getPlaneRotation(angle: number): number {
   return angle + PLANE_IMAGE_HEADING_OFFSET;
+}
+
+/** Smooth angle interpolation to prevent spinning */
+function lerpAngle(from: number, to: number, factor: number): number {
+  let diff = to - from;
+  // Normalize to [-180, 180]
+  while (diff > 180) diff -= 360;
+  while (diff < -180) diff += 360;
+  return from + diff * factor;
 }
 
 function buildFlightCurve(start: L.LatLng, end: L.LatLng, steps = 200): L.LatLng[] {
