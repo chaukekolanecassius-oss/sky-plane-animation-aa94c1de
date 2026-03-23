@@ -397,15 +397,23 @@ export function GameMap({
     let running = true;
     let lastMapPanTime = 0;
     let hasZoomedOut = false;
+    let lastTrailIndex = -1;
+    let prevTime = 0;
+
+    // Cache the plane inner element to avoid querySelector every frame
+    const planeEl = planeMarker.current.getElement();
+    const planeInner = planeEl?.querySelector(".game-plane-wrapper") as HTMLElement | null;
 
     const animate = (timestamp: number) => {
       if (!running) return;
 
-      // Smooth lerp toward target progress
+      // Frame-rate independent lerp
+      const dt = prevTime ? Math.min((timestamp - prevTime) / 16.67, 3) : 1;
+      prevTime = timestamp;
+
       const diff = targetT.current - animatedT.current;
       if (Math.abs(diff) > 0.00005) {
-        // Use a frame-rate independent lerp for consistent smoothness
-        animatedT.current += diff * 0.06;
+        animatedT.current += diff * 0.06 * dt;
       } else {
         animatedT.current = targetT.current;
       }
@@ -414,46 +422,39 @@ export function GameMap({
       const point = interpolatePointAlongCurve(curve, t);
       const rawAngle = getRenderedCurveAngle(mapRef.current!, curve, t);
 
-      // Very smooth angle interpolation
-      smoothAngle.current = lerpAngle(smoothAngle.current, rawAngle, 0.15);
+      smoothAngle.current = lerpAngle(smoothAngle.current, rawAngle, 0.15 * dt);
       const angle = smoothAngle.current;
 
-      // Move plane marker — use setLatLng (Leaflet handles efficiently)
+      // Move plane
       planeMarker.current!.setLatLng([point.lat, point.lng]);
       currentPos.current = { ...point, angle };
 
-      // Rotate plane via CSS — no transition, pure JS-driven
-      const el = planeMarker.current!.getElement();
-      if (el) {
-        const inner = el.querySelector(".game-plane-wrapper") as HTMLElement | null;
-        if (inner) {
-          inner.style.transform = `rotate(${getPlaneRotation(angle)}deg)`;
-        }
+      // Rotate via cached element
+      if (planeInner) {
+        planeInner.style.transform = `rotate(${getPlaneRotation(angle)}deg)`;
       }
 
-      // Update trail lines
+      // Only update trail lines when the index actually changes (not every frame)
       const curveIndex = Math.round(t * (curve.length - 1));
-      const slice = curve.slice(0, curveIndex + 1);
-      progressLine.current!.setLatLngs(slice);
-      trailLine.current!.setLatLngs(slice);
+      if (curveIndex !== lastTrailIndex) {
+        lastTrailIndex = curveIndex;
+        const slice = curve.slice(0, curveIndex + 1);
+        progressLine.current!.setLatLngs(slice);
+        trailLine.current!.setLatLngs(slice);
+      }
 
-      updateNextPoint(curve, t);
-
-      // Pan map to follow the plane — throttled to avoid jank
+      // Pan map — throttled
       if (mapRef.current && t > 0.01 && t < 0.98) {
-        const now = timestamp || performance.now();
-        if (now - lastMapPanTime > 200) {
-          lastMapPanTime = now;
+        if (timestamp - lastMapPanTime > 300) {
+          lastMapPanTime = timestamp;
           mapRef.current.panTo([point.lat, point.lng], {
-            animate: true,
-            duration: 0.4,
-            easeLinearity: 0.5,
+            animate: false,
             noMoveStart: true,
           });
         }
       }
 
-      // Zoom out smoothly near destination — trigger once
+      // Zoom out near destination — once
       if (mapRef.current && t >= 0.85 && !hasZoomedOut) {
         hasZoomedOut = true;
         const currentZoom = mapRef.current.getZoom();
