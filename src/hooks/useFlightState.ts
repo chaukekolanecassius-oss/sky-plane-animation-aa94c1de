@@ -400,7 +400,7 @@ export function useFlightState() {
     const { origin, destination } = getRandomPair();
     setState(prev => {
       const nextTrip = prev.tripNumber + 1;
-      const flyovers = pickFlyoverCountries(origin.name, destination.name);
+      const flyovers = pickFlyoverCountries(origin.name, destination.name, origin.lat, origin.lng, destination.lat, destination.lng);
       return {
         origin,
         destination,
