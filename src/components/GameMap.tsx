@@ -145,6 +145,7 @@ export function GameMap({
   const [rotation, setRotation] = useState(0);
   const hasPilotedRef = useRef(false);
   const halfwayAnnouncedRef = useRef(false);
+  const landingAnnouncedRef = useRef(false);
   const fixedHeadingRef = useRef<number>(0);
 
   const handleRotateLeft = useCallback(() => setRotation(r => r - 45), []);
