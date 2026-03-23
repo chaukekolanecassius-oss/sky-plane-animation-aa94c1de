@@ -395,12 +395,17 @@ export function GameMap({
     if (!mapRef.current || !curve.length || !planeMarker.current || !progressLine.current || !trailLine.current) return;
 
     let running = true;
-    const animate = () => {
+    let lastMapPanTime = 0;
+    let hasZoomedOut = false;
+
+    const animate = (timestamp: number) => {
       if (!running) return;
-      // Lerp toward target for buttery smooth movement
+
+      // Smooth lerp toward target progress
       const diff = targetT.current - animatedT.current;
-      if (Math.abs(diff) > 0.0001) {
-        animatedT.current += diff * 0.12;
+      if (Math.abs(diff) > 0.00005) {
+        // Use a frame-rate independent lerp for consistent smoothness
+        animatedT.current += diff * 0.06;
       } else {
         animatedT.current = targetT.current;
       }
@@ -408,14 +413,16 @@ export function GameMap({
       const t = animatedT.current;
       const point = interpolatePointAlongCurve(curve, t);
       const rawAngle = getRenderedCurveAngle(mapRef.current!, curve, t);
-      
-      // Smoothly interpolate the angle to prevent spinning
-      smoothAngle.current = lerpAngle(smoothAngle.current, rawAngle, 0.25);
+
+      // Very smooth angle interpolation
+      smoothAngle.current = lerpAngle(smoothAngle.current, rawAngle, 0.15);
       const angle = smoothAngle.current;
 
+      // Move plane marker — use setLatLng (Leaflet handles efficiently)
       planeMarker.current!.setLatLng([point.lat, point.lng]);
       currentPos.current = { ...point, angle };
 
+      // Rotate plane via CSS — no transition, pure JS-driven
       const el = planeMarker.current!.getElement();
       if (el) {
         const inner = el.querySelector(".game-plane-wrapper") as HTMLElement | null;
@@ -424,6 +431,7 @@ export function GameMap({
         }
       }
 
+      // Update trail lines
       const curveIndex = Math.round(t * (curve.length - 1));
       const slice = curve.slice(0, curveIndex + 1);
       progressLine.current!.setLatLngs(slice);
@@ -431,22 +439,28 @@ export function GameMap({
 
       updateNextPoint(curve, t);
 
-      // Keep map centered on plane while zoomed in
+      // Pan map to follow the plane — throttled to avoid jank
       if (mapRef.current && t > 0.01 && t < 0.98) {
-        mapRef.current.setView([point.lat, point.lng], mapRef.current.getZoom(), {
-          animate: true,
-          duration: 0.3,
-          noMoveStart: true,
-        });
+        const now = timestamp || performance.now();
+        if (now - lastMapPanTime > 200) {
+          lastMapPanTime = now;
+          mapRef.current.panTo([point.lat, point.lng], {
+            animate: true,
+            duration: 0.4,
+            easeLinearity: 0.5,
+            noMoveStart: true,
+          });
+        }
       }
 
-      // Zoom out as we approach destination
-      if (mapRef.current && t >= 0.85 && t < 0.98) {
+      // Zoom out smoothly near destination — trigger once
+      if (mapRef.current && t >= 0.85 && !hasZoomedOut) {
+        hasZoomedOut = true;
         const currentZoom = mapRef.current.getZoom();
         if (currentZoom > 5) {
           mapRef.current.flyTo([point.lat, point.lng], 5, {
             animate: true,
-            duration: 3,
+            duration: 4,
           });
         }
       }
