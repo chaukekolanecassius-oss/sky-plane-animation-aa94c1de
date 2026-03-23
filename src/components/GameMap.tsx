@@ -367,15 +367,15 @@ export function GameMap({
   useEffect(() => {
     targetT.current = progress / 100;
 
-    // Auto zoom in close when flight starts
+    // Auto zoom in when flight starts — zoom level 4 to see countries clearly
     if (progress > 0 && !hasZoomedIn.current && mapRef.current) {
       hasZoomedIn.current = true;
       const curve = flightCurve.current;
       if (curve.length > 0) {
         const startPoint = curve[0];
-        mapRef.current.flyTo([startPoint.lat, startPoint.lng], 6, {
+        mapRef.current.flyTo([startPoint.lat, startPoint.lng], 4, {
           animate: true,
-          duration: 2.5,
+          duration: 3,
         });
       }
     }

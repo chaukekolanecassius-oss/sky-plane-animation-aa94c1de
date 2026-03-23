@@ -41,7 +41,7 @@ function getRandomPair() {
   return { origin: shuffled[0], destination: shuffled[1] };
 }
 
-function pickFlyoverCountries(originName: string, destName: string, count = 3): string[] {
+function pickFlyoverCountries(originName: string, destName: string, count = 5): string[] {
   const others = COUNTRIES.filter(c => c.name !== originName && c.name !== destName);
   const shuffled = others.sort(() => Math.random() - 0.5);
   return shuffled.slice(0, count).map(c => c.name);
