@@ -94,17 +94,13 @@ function lerpAngle(from: number, to: number, factor: number): number {
   return from + diff * factor;
 }
 
-function buildFlightCurve(start: L.LatLng, end: L.LatLng, steps = 200): L.LatLng[] {
-  const midLat = (start.lat + end.lat) / 2;
-  const midLng = (start.lng + end.lng) / 2;
-  // Much gentler arc — just a slight curve, not a big swoop
-  const arcHeight = Math.abs(end.lng - start.lng) * 0.05 + 2;
-  const controlLat = midLat + arcHeight;
+function buildFlightCurve(start: L.LatLng, end: L.LatLng, steps = 300): L.LatLng[] {
+  // Straight line with a very subtle great-circle-like arc
   const points: L.LatLng[] = [];
   for (let i = 0; i <= steps; i++) {
     const t = i / steps;
-    const lat = (1 - t) ** 2 * start.lat + 2 * (1 - t) * t * controlLat + t ** 2 * end.lat;
-    const lng = (1 - t) ** 2 * start.lng + 2 * (1 - t) * t * midLng + t ** 2 * end.lng;
+    const lat = start.lat + t * (end.lat - start.lat);
+    const lng = start.lng + t * (end.lng - start.lng);
     points.push(L.latLng(lat, lng));
   }
   return points;
@@ -404,7 +400,7 @@ export function GameMap({
       // Lerp toward target for buttery smooth movement
       const diff = targetT.current - animatedT.current;
       if (Math.abs(diff) > 0.0001) {
-        animatedT.current += diff * 0.05;
+        animatedT.current += diff * 0.12;
       } else {
         animatedT.current = targetT.current;
       }
@@ -414,7 +410,7 @@ export function GameMap({
       const rawAngle = getRenderedCurveAngle(mapRef.current!, curve, t);
       
       // Smoothly interpolate the angle to prevent spinning
-      smoothAngle.current = lerpAngle(smoothAngle.current, rawAngle, 0.08);
+      smoothAngle.current = lerpAngle(smoothAngle.current, rawAngle, 0.25);
       const angle = smoothAngle.current;
 
       planeMarker.current!.setLatLng([point.lat, point.lng]);
@@ -559,7 +555,7 @@ export function GameMap({
           align-items: center;
           justify-content: center;
           transform-origin: center center;
-          transition: transform 3s ease-in-out;
+          /* no CSS transition — rotation handled by JS lerp */
         }
 
         .game-plane-3d-container {
