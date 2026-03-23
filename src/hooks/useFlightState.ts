@@ -419,7 +419,7 @@ export function useFlightState() {
 
   const restartLevel = useCallback(() => {
     setState(prev => {
-      const flyovers = pickFlyoverCountries(prev.origin.name, prev.destination.name);
+      const flyovers = pickFlyoverCountries(prev.origin.name, prev.destination.name, prev.origin.lat, prev.origin.lng, prev.destination.lat, prev.destination.lng);
       return {
         ...prev,
         flightStarted: false,
