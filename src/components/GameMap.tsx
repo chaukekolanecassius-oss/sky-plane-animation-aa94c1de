@@ -349,7 +349,7 @@ export function GameMap({
       if (inner) inner.style.transform = `rotate(${getPlaneRotation(initAngle)}deg)`;
     }
 
-    map.fitBounds(L.latLngBounds(start, end).pad(0.15), { maxZoom: 6 });
+    map.fitBounds(L.latLngBounds(start, end).pad(0.35), { maxZoom: 5 });
   }, [start, end, originName, destName, colors]);
 
   // Smooth plane movement — simply follows timer-based progress
