@@ -318,7 +318,7 @@ function buildFlightLog(
 export function useFlightState() {
   const [state, setState] = useState<FlightState>(() => {
     const { origin, destination } = getRandomPair();
-    const flyovers = pickFlyoverCountries(origin.name, destination.name);
+    const flyovers = pickFlyoverCountries(origin.name, destination.name, origin.lat, origin.lng, destination.lat, destination.lng);
     return {
       origin,
       destination,
