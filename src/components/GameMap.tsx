@@ -208,10 +208,14 @@ export function GameMap({
       center: [10, 20],
       zoom: 2,
       minZoom: 1,
-      maxZoom: 8,
+      maxZoom: 12,
       zoomControl: true,
       attributionControl: false,
       worldCopyJump: true,
+      preferCanvas: true,
+      zoomAnimation: true,
+      markerZoomAnimation: true,
+      fadeAnimation: true,
     });
 
     L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}", {
@@ -262,11 +266,16 @@ export function GameMap({
     if (!line) return;
 
     let offset = 0;
+    let frameCount = 0;
     const animateDashes = () => {
-      offset = (offset + 0.5) % 28; // 8+6+8+6 = 28 total dash pattern
-      const el = (line as any)._path as SVGPathElement | undefined;
-      if (el) {
-        el.style.strokeDashoffset = `${offset}`;
+      frameCount++;
+      // Only update every 3rd frame to save performance
+      if (frameCount % 3 === 0) {
+        offset = (offset + 1) % 28;
+        const el = (line as any)._path as SVGPathElement | undefined;
+        if (el) {
+          el.style.strokeDashoffset = `${offset}`;
+        }
       }
       dashAnimRef.current = requestAnimationFrame(animateDashes);
     };
@@ -443,12 +452,14 @@ export function GameMap({
         trailLine.current!.setLatLngs(slice);
       }
 
-      // Pan map — throttled
+      // Smoothly pan map to follow the plane
       if (mapRef.current && t > 0.01 && t < 0.98) {
-        if (timestamp - lastMapPanTime > 300) {
+        if (timestamp - lastMapPanTime > 150) {
           lastMapPanTime = timestamp;
           mapRef.current.panTo([point.lat, point.lng], {
-            animate: false,
+            animate: true,
+            duration: 0.25,
+            easeLinearity: 1,
             noMoveStart: true,
           });
         }
