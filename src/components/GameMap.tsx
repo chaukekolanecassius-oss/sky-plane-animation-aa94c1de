@@ -400,7 +400,7 @@ export function GameMap({
       // Lerp toward target for buttery smooth movement
       const diff = targetT.current - animatedT.current;
       if (Math.abs(diff) > 0.0001) {
-        animatedT.current += diff * 0.05;
+        animatedT.current += diff * 0.12;
       } else {
         animatedT.current = targetT.current;
       }
