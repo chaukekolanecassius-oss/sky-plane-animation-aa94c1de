@@ -145,6 +145,7 @@ export function GameMap({
   const [rotation, setRotation] = useState(0);
   const hasPilotedRef = useRef(false);
   const halfwayAnnouncedRef = useRef(false);
+  const landingAnnouncedRef = useRef(false);
   const fixedHeadingRef = useRef<number>(0);
 
   const handleRotateLeft = useCallback(() => setRotation(r => r - 45), []);
@@ -176,7 +177,7 @@ export function GameMap({
     }
   }, []);
 
-  // Halfway & landing announcements with flight stats
+  // Halfway & landing announcements — each fires ONCE
   useEffect(() => {
     if (progress >= 45 && progress < 60 && !halfwayAnnouncedRef.current) {
       halfwayAnnouncedRef.current = true;
@@ -185,7 +186,8 @@ export function GameMap({
         ...flightContext,
       });
     }
-    if (progress >= 95) {
+    if (progress >= 95 && !landingAnnouncedRef.current) {
+      landingAnnouncedRef.current = true;
       playPilotAnnouncement("landing", {
         origin: originName,
         destination: destName,
@@ -194,9 +196,10 @@ export function GameMap({
     }
   }, [progress, originName, destName, flightContext]);
 
-  // Reset halfway ref on new route
+  // Reset refs on new route
   useEffect(() => {
     halfwayAnnouncedRef.current = false;
+    landingAnnouncedRef.current = false;
   }, [start, end]);
 
   const lastNarrationProgress = useRef(0);
