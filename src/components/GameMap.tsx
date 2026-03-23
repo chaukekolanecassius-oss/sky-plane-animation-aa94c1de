@@ -355,9 +355,30 @@ export function GameMap({
   // Smooth plane movement with requestAnimationFrame interpolation
   const animatedT = useRef(0);
   const targetT = useRef(0);
+  const hasZoomedIn = useRef(false);
+
+  // Reset zoom flag on new route
+  useEffect(() => {
+    hasZoomedIn.current = false;
+    animatedT.current = 0;
+    targetT.current = 0;
+  }, [start, end]);
 
   useEffect(() => {
     targetT.current = progress / 100;
+
+    // Auto zoom in close when flight starts
+    if (progress > 0 && !hasZoomedIn.current && mapRef.current) {
+      hasZoomedIn.current = true;
+      const curve = flightCurve.current;
+      if (curve.length > 0) {
+        const startPoint = curve[0];
+        mapRef.current.flyTo([startPoint.lat, startPoint.lng], 6, {
+          animate: true,
+          duration: 2.5,
+        });
+      }
+    }
   }, [progress]);
 
   useEffect(() => {
@@ -370,7 +391,7 @@ export function GameMap({
       // Lerp toward target for buttery smooth movement
       const diff = targetT.current - animatedT.current;
       if (Math.abs(diff) > 0.0001) {
-        animatedT.current += diff * 0.08;
+        animatedT.current += diff * 0.05;
       } else {
         animatedT.current = targetT.current;
       }
@@ -397,9 +418,24 @@ export function GameMap({
 
       updateNextPoint(curve, t);
 
-      // Pan map to follow plane smoothly
-      if (mapRef.current && t > 0 && t < 1) {
-        mapRef.current.panTo([point.lat, point.lng], { animate: true, duration: 1.5, noMoveStart: true });
+      // Keep map centered on plane while zoomed in
+      if (mapRef.current && t > 0.01 && t < 0.98) {
+        mapRef.current.setView([point.lat, point.lng], mapRef.current.getZoom(), {
+          animate: true,
+          duration: 0.3,
+          noMoveStart: true,
+        });
+      }
+
+      // Zoom out slightly as we approach destination
+      if (mapRef.current && t >= 0.85 && t < 0.98) {
+        const currentZoom = mapRef.current.getZoom();
+        if (currentZoom > 4) {
+          mapRef.current.flyTo([point.lat, point.lng], 4, {
+            animate: true,
+            duration: 3,
+          });
+        }
       }
 
       animFrameRef.current = requestAnimationFrame(animate);
