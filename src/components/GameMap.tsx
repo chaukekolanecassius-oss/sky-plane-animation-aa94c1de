@@ -266,11 +266,16 @@ export function GameMap({
     if (!line) return;
 
     let offset = 0;
+    let frameCount = 0;
     const animateDashes = () => {
-      offset = (offset + 0.5) % 28; // 8+6+8+6 = 28 total dash pattern
-      const el = (line as any)._path as SVGPathElement | undefined;
-      if (el) {
-        el.style.strokeDashoffset = `${offset}`;
+      frameCount++;
+      // Only update every 3rd frame to save performance
+      if (frameCount % 3 === 0) {
+        offset = (offset + 1) % 28;
+        const el = (line as any)._path as SVGPathElement | undefined;
+        if (el) {
+          el.style.strokeDashoffset = `${offset}`;
+        }
       }
       dashAnimRef.current = requestAnimationFrame(animateDashes);
     };
