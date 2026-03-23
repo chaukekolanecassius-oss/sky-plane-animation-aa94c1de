@@ -218,10 +218,10 @@ const PILOT_MESSAGES = {
     "This is your captain. We have landed safely at {destination} at {landingTime} after flying {distanceKm} kilometres from {origin}. Countries we flew over: {flyoverList}. Quiz time!",
   ],
   flyover: [
-    "Attention all passengers! We are now entering the airspace of {country}! Look out your windows — that's {country} below us! {funFact} The weather down in {country} is {countryWeather}. That's country number {flyoverNumber} of {flyoverCount} on our route. Remember the name: {country}!",
-    "Ladies and gentlemen, look below! We are flying over {country} right now! {country} — remember that name! {funFact} Current weather in {country}: {countryWeather}. We've now passed {flyoverNumber} of {flyoverCount} countries. Pay attention!",
-    "This is your captain. We have just entered {country} airspace! {country} is right beneath us. {funFact} Weather conditions in {country}: {countryWeather}. That's {flyoverNumber} of {flyoverCount} countries on today's journey. Keep {country} in your memory!",
-    "Passengers, we're now cruising over {country}! Take a good look — {country} is a fascinating place. {funFact} The weather in {country} right now is {countryWeather}. Country number {flyoverNumber} of {flyoverCount}. Don't forget: {country}!",
+    "Attention all passengers! We are now entering the airspace of {country}! Look out your windows — that's {country} below us! The weather down in {country} is {countryWeather}. That's country number {flyoverNumber} of {flyoverCount} on our route. Remember the name: {country}!",
+    "Ladies and gentlemen, look below! We are flying over {country} right now! {country} — remember that name! Current weather in {country}: {countryWeather}. We've now passed {flyoverNumber} of {flyoverCount} countries. Pay attention!",
+    "This is your captain. We have just entered {country} airspace! {country} is right beneath us. Weather conditions in {country}: {countryWeather}. That's {flyoverNumber} of {flyoverCount} countries on today's journey. Keep {country} in your memory!",
+    "Passengers, we're now cruising over {country}! Take a good look at {country}. The weather in {country} right now is {countryWeather}. Country number {flyoverNumber} of {flyoverCount}. Don't forget: {country}!",
   ],
   destFacts: [
     "As we approach {destination}, here's what you should know: The temperature there is {temp}, with {climate} weather. The best time to visit is {bestTime}. Must-see attractions include {attractions}. Our estimated landing time is {landingTime}.",
@@ -251,13 +251,15 @@ function speakMessage(msg: string, isPilot = true) {
 
   const utterance = new SpeechSynthesisUtterance(msg);
   utterance.rate = 0.88;
-  utterance.pitch = 0.82;
+  utterance.pitch = 1.1;
   utterance.volume = 1.0;
 
   const voices = speechSynthesis.getVoices();
-  const preferred = voices.find((v) => v.lang.startsWith("en") && v.name.toLowerCase().includes("male"));
+  const preferredFemale = voices.find((v) => v.lang.startsWith("en") && v.name.toLowerCase().includes("female"));
+  const anyFemale = voices.find((v) => v.lang.startsWith("en") && (v.name.toLowerCase().includes("samantha") || v.name.toLowerCase().includes("victoria") || v.name.toLowerCase().includes("karen") || v.name.toLowerCase().includes("fiona") || v.name.toLowerCase().includes("zira") || v.name.toLowerCase().includes("hazel") || v.name.toLowerCase().includes("susan") || v.name.toLowerCase().includes("female")));
   const english = voices.find((v) => v.lang.startsWith("en"));
-  if (preferred) utterance.voice = preferred;
+  if (preferredFemale) utterance.voice = preferredFemale;
+  else if (anyFemale) utterance.voice = anyFemale;
   else if (english) utterance.voice = english;
 
   if (isPilot) {
