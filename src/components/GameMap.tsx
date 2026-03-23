@@ -84,7 +84,7 @@ function getPlaneRotation(angle: number): number {
   return angle + PLANE_IMAGE_HEADING_OFFSET;
 }
 
-function buildFlightCurve(start: L.LatLng, end: L.LatLng, steps = 60): L.LatLng[] {
+function buildFlightCurve(start: L.LatLng, end: L.LatLng, steps = 200): L.LatLng[] {
   const midLat = (start.lat + end.lat) / 2;
   const midLng = (start.lng + end.lng) / 2;
   const arcHeight = Math.abs(end.lng - start.lng) * 0.15 + 5;
