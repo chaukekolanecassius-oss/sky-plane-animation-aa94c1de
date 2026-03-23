@@ -555,7 +555,7 @@ export function GameMap({
           align-items: center;
           justify-content: center;
           transform-origin: center center;
-          transition: transform 3s ease-in-out;
+          /* no CSS transition — rotation handled by JS lerp */
         }
 
         .game-plane-3d-container {
