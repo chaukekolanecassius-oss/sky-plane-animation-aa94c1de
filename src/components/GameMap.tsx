@@ -73,8 +73,9 @@ function interpolatePointAlongCurve(
 
 function getRenderedCurveAngle(map: L.Map | null, points: L.LatLng[], t: number): number {
   if (!map || points.length < 2) return 0;
-  const from = interpolatePointAlongCurve(points, Math.max(0, t - 0.006));
-  const to = interpolatePointAlongCurve(points, Math.min(1, t + 0.006));
+  // Use a wider sampling window for smoother angle calculation
+  const from = interpolatePointAlongCurve(points, Math.max(0, t - 0.03));
+  const to = interpolatePointAlongCurve(points, Math.min(1, t + 0.03));
   const p1 = map.latLngToLayerPoint(L.latLng(from.lat, from.lng));
   const p2 = map.latLngToLayerPoint(L.latLng(to.lat, to.lng));
   return (Math.atan2(p2.y - p1.y, p2.x - p1.x) * 180) / Math.PI;
@@ -84,10 +85,20 @@ function getPlaneRotation(angle: number): number {
   return angle + PLANE_IMAGE_HEADING_OFFSET;
 }
 
+/** Smooth angle interpolation to prevent spinning */
+function lerpAngle(from: number, to: number, factor: number): number {
+  let diff = to - from;
+  // Normalize to [-180, 180]
+  while (diff > 180) diff -= 360;
+  while (diff < -180) diff += 360;
+  return from + diff * factor;
+}
+
 function buildFlightCurve(start: L.LatLng, end: L.LatLng, steps = 200): L.LatLng[] {
   const midLat = (start.lat + end.lat) / 2;
   const midLng = (start.lng + end.lng) / 2;
-  const arcHeight = Math.abs(end.lng - start.lng) * 0.15 + 5;
+  // Much gentler arc — just a slight curve, not a big swoop
+  const arcHeight = Math.abs(end.lng - start.lng) * 0.05 + 2;
   const controlLat = midLat + arcHeight;
   const points: L.LatLng[] = [];
   for (let i = 0; i <= steps; i++) {
@@ -132,6 +143,7 @@ export function GameMap({
   const nextPointMarker = useRef<L.Marker | null>(null);
   const animFrameRef = useRef<number | null>(null);
   const currentPos = useRef<{ lat: number; lng: number; angle: number } | null>(null);
+  const smoothAngle = useRef<number>(0);
   const historyLines = useRef<L.Polyline[]>([]);
   const dashAnimRef = useRef<number | null>(null);
   const [rotation, setRotation] = useState(0);
@@ -340,9 +352,10 @@ export function GameMap({
     locationMarkers.current = [originM, destM];
     planeMarker.current = L.marker(start, { icon: makePlaneIcon(originName), zIndexOffset: 1000 }).addTo(map);
 
-    // Set fixed plane heading toward destination (locked for entire flight)
+    // Set initial plane heading toward destination
     const initAngle = getRenderedCurveAngle(mapRef.current, curve, 0);
     fixedHeadingRef.current = initAngle;
+    smoothAngle.current = initAngle;
     const el = planeMarker.current.getElement();
     if (el) {
       const inner = el.querySelector(".game-plane-wrapper") as HTMLElement | null;
@@ -398,7 +411,11 @@ export function GameMap({
 
       const t = animatedT.current;
       const point = interpolatePointAlongCurve(curve, t);
-      const angle = getRenderedCurveAngle(mapRef.current!, curve, t);
+      const rawAngle = getRenderedCurveAngle(mapRef.current!, curve, t);
+      
+      // Smoothly interpolate the angle to prevent spinning
+      smoothAngle.current = lerpAngle(smoothAngle.current, rawAngle, 0.08);
+      const angle = smoothAngle.current;
 
       planeMarker.current!.setLatLng([point.lat, point.lng]);
       currentPos.current = { ...point, angle };
