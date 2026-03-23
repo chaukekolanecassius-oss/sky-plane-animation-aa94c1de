@@ -41,10 +41,32 @@ function getRandomPair() {
   return { origin: shuffled[0], destination: shuffled[1] };
 }
 
-function pickFlyoverCountries(originName: string, destName: string, count = 5): string[] {
+/** Pick flyover countries that are geographically near the flight path */
+function pickFlyoverCountries(originName: string, destName: string, originLat: number, originLng: number, destLat: number, destLng: number): string[] {
   const others = COUNTRIES.filter(c => c.name !== originName && c.name !== destName);
-  const shuffled = others.sort(() => Math.random() - 0.5);
-  return shuffled.slice(0, count).map(c => c.name);
+  
+  // Calculate distance from each country to the midpoint of the flight path
+  const midLat = (originLat + destLat) / 2;
+  const midLng = (originLng + destLng) / 2;
+  
+  // Score countries by proximity to the flight path (midpoint + line distance)
+  const scored = others.map(c => {
+    // Distance to midpoint
+    const dMid = calcDistanceKm(c.lat, c.lng, midLat, midLng);
+    // Distance to line between origin and dest (approximate using closest point)
+    const t = Math.max(0, Math.min(1, 
+      ((c.lat - originLat) * (destLat - originLat) + (c.lng - originLng) * (destLng - originLng)) /
+      ((destLat - originLat) ** 2 + (destLng - originLng) ** 2 + 0.0001)
+    ));
+    const closestLat = originLat + t * (destLat - originLat);
+    const closestLng = originLng + t * (destLng - originLng);
+    const dLine = calcDistanceKm(c.lat, c.lng, closestLat, closestLng);
+    return { name: c.name, score: dLine + dMid * 0.3 };
+  });
+  
+  // Sort by proximity and take the closest 3
+  scored.sort((a, b) => a.score - b.score);
+  return scored.slice(0, 3).map(c => c.name);
 }
 
 function getFlightTime(tripNumber: number): number {
