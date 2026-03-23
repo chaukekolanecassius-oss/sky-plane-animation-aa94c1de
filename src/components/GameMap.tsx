@@ -452,12 +452,14 @@ export function GameMap({
         trailLine.current!.setLatLngs(slice);
       }
 
-      // Pan map — throttled
+      // Smoothly pan map to follow the plane
       if (mapRef.current && t > 0.01 && t < 0.98) {
-        if (timestamp - lastMapPanTime > 300) {
+        if (timestamp - lastMapPanTime > 150) {
           lastMapPanTime = timestamp;
           mapRef.current.panTo([point.lat, point.lng], {
-            animate: false,
+            animate: true,
+            duration: 0.25,
+            easeLinearity: 1,
             noMoveStart: true,
           });
         }
