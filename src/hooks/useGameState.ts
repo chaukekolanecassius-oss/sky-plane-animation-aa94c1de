@@ -52,9 +52,9 @@ const QUESTIONS_PER_TRIP = 3;
 const TRIPS_PER_LEVEL = 3;
 const MAX_LEVEL = 5;
 
-/** Flight time increases by 5s each trip — rewarding progress */
+/** Flight time increases by 3s each trip — rewarding progress */
 function getFlightTime(tripNumber: number): number {
-  return 30 + tripNumber * 5;
+  return 20 + tripNumber * 3;
 }
 
 function getRandomPair(): { origin: Country; destination: Country } {

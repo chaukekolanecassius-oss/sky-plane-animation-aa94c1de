@@ -70,7 +70,7 @@ function pickFlyoverCountries(originName: string, destName: string, originLat: n
 }
 
 function getFlightTime(tripNumber: number): number {
-  return 60 + tripNumber * 10;
+  return 40 + tripNumber * 7;
 }
 
 /** Calculate distance between two lat/lng points in km (Haversine) */
