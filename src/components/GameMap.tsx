@@ -143,6 +143,7 @@ export function GameMap({
   const nextPointMarker = useRef<L.Marker | null>(null);
   const animFrameRef = useRef<number | null>(null);
   const currentPos = useRef<{ lat: number; lng: number; angle: number } | null>(null);
+  const smoothAngle = useRef<number>(0);
   const historyLines = useRef<L.Polyline[]>([]);
   const dashAnimRef = useRef<number | null>(null);
   const [rotation, setRotation] = useState(0);
