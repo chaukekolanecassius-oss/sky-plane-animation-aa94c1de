@@ -251,13 +251,15 @@ function speakMessage(msg: string, isPilot = true) {
 
   const utterance = new SpeechSynthesisUtterance(msg);
   utterance.rate = 0.88;
-  utterance.pitch = 0.82;
+  utterance.pitch = 1.1;
   utterance.volume = 1.0;
 
   const voices = speechSynthesis.getVoices();
-  const preferred = voices.find((v) => v.lang.startsWith("en") && v.name.toLowerCase().includes("male"));
+  const preferredFemale = voices.find((v) => v.lang.startsWith("en") && v.name.toLowerCase().includes("female"));
+  const anyFemale = voices.find((v) => v.lang.startsWith("en") && (v.name.toLowerCase().includes("samantha") || v.name.toLowerCase().includes("victoria") || v.name.toLowerCase().includes("karen") || v.name.toLowerCase().includes("fiona") || v.name.toLowerCase().includes("zira") || v.name.toLowerCase().includes("hazel") || v.name.toLowerCase().includes("susan") || v.name.toLowerCase().includes("female")));
   const english = voices.find((v) => v.lang.startsWith("en"));
-  if (preferred) utterance.voice = preferred;
+  if (preferredFemale) utterance.voice = preferredFemale;
+  else if (anyFemale) utterance.voice = anyFemale;
   else if (english) utterance.voice = english;
 
   if (isPilot) {

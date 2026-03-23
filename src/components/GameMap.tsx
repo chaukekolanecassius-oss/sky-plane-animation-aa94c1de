@@ -373,7 +373,7 @@ export function GameMap({
       const curve = flightCurve.current;
       if (curve.length > 0) {
         const startPoint = curve[0];
-        mapRef.current.flyTo([startPoint.lat, startPoint.lng], 4, {
+        mapRef.current.flyTo([startPoint.lat, startPoint.lng], 8, {
           animate: true,
           duration: 3,
         });
