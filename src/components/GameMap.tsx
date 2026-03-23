@@ -208,10 +208,14 @@ export function GameMap({
       center: [10, 20],
       zoom: 2,
       minZoom: 1,
-      maxZoom: 8,
+      maxZoom: 12,
       zoomControl: true,
       attributionControl: false,
       worldCopyJump: true,
+      preferCanvas: true,
+      zoomAnimation: true,
+      markerZoomAnimation: true,
+      fadeAnimation: true,
     });
 
     L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}", {
