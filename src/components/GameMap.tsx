@@ -97,7 +97,8 @@ function lerpAngle(from: number, to: number, factor: number): number {
 function buildFlightCurve(start: L.LatLng, end: L.LatLng, steps = 200): L.LatLng[] {
   const midLat = (start.lat + end.lat) / 2;
   const midLng = (start.lng + end.lng) / 2;
-  const arcHeight = Math.abs(end.lng - start.lng) * 0.15 + 5;
+  // Much gentler arc — just a slight curve, not a big swoop
+  const arcHeight = Math.abs(end.lng - start.lng) * 0.05 + 2;
   const controlLat = midLat + arcHeight;
   const points: L.LatLng[] = [];
   for (let i = 0; i <= steps; i++) {
