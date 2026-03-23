@@ -218,10 +218,10 @@ const PILOT_MESSAGES = {
     "This is your captain. We have landed safely at {destination} at {landingTime} after flying {distanceKm} kilometres from {origin}. Countries we flew over: {flyoverList}. Quiz time!",
   ],
   flyover: [
-    "We are now flying over {country}. Here's an interesting fact: {funFact} That's country number {flyoverNumber} of {flyoverCount} on our route. Remember this!",
-    "Attention passengers, we are passing through {country} airspace. Did you know? {funFact} Keep that in mind for the quiz!",
-    "This is your captain. We've entered {country}, country number {flyoverNumber} of {flyoverCount} we'll pass today. {funFact} Pay attention!",
-    "We're cruising over {country} now. {funFact} We've passed {flyoverNumber} of {flyoverCount} countries so far. Remember which ones!",
+    "Attention all passengers! We are now entering the airspace of {country}! Look out your windows — that's {country} below us! {funFact} The weather down in {country} is {countryWeather}. That's country number {flyoverNumber} of {flyoverCount} on our route. Remember the name: {country}!",
+    "Ladies and gentlemen, look below! We are flying over {country} right now! {country} — remember that name! {funFact} Current weather in {country}: {countryWeather}. We've now passed {flyoverNumber} of {flyoverCount} countries. Pay attention!",
+    "This is your captain. We have just entered {country} airspace! {country} is right beneath us. {funFact} Weather conditions in {country}: {countryWeather}. That's {flyoverNumber} of {flyoverCount} countries on today's journey. Keep {country} in your memory!",
+    "Passengers, we're now cruising over {country}! Take a good look — {country} is a fascinating place. {funFact} The weather in {country} right now is {countryWeather}. Country number {flyoverNumber} of {flyoverCount}. Don't forget: {country}!",
   ],
   destFacts: [
     "As we approach {destination}, here's what you should know: The temperature there is {temp}, with {climate} weather. The best time to visit is {bestTime}. Must-see attractions include {attractions}. Our estimated landing time is {landingTime}.",

@@ -54,10 +54,16 @@ function GameScreen() {
     
     const flyoverIndex = flight.flightLog.countriesPassed.findIndex(c => c.name === current.name);
     narratedFlyoversRef.current.add(current.name);
+    
+    // Get weather info for the flyover country
+    const countryInfo = getCountryInfo(current.name);
+    const countryWeather = `${countryInfo.weather.temp}, ${countryInfo.weather.climate}`;
+    
     playPilotAnnouncement("flyover", {
       country: current.name,
       flyoverNumber: String(flyoverIndex + 1),
       flyoverCount: flightContext.flyoverCount,
+      countryWeather,
     });
   }, [flight.currentFlyoverCountry, preFlightDone, flight.flightComplete, flight.flightLog.countriesPassed, flightContext.flyoverCount]);
 
