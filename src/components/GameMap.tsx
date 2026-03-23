@@ -773,17 +773,18 @@ export function GameMap({
           font-family: var(--font-mono);
         }
       `}</style>
-      <div className="relative rounded-2xl overflow-hidden">
+      <div className="fixed inset-0 z-0 overflow-hidden">
         <div
           style={{
+            width: "100%",
+            height: "100%",
             transform: `rotate(${rotation}deg) scale(${rotation % 360 !== 0 ? 1.45 : 1})`,
             transition: "transform 0.5s cubic-bezier(0.4, 0, 0.2, 1)",
           }}
         >
           <div
             ref={containerRef}
-            className="relative isolate z-0 w-full border border-border shadow-lg"
-            style={{ height: "calc(100vh - 120px)", minHeight: 400 }}
+            className="w-full h-full"
           />
         </div>
 
