@@ -427,11 +427,11 @@ export function GameMap({
         });
       }
 
-      // Zoom out slightly as we approach destination
+      // Zoom out as we approach destination
       if (mapRef.current && t >= 0.85 && t < 0.98) {
         const currentZoom = mapRef.current.getZoom();
-        if (currentZoom > 4) {
-          mapRef.current.flyTo([point.lat, point.lng], 4, {
+        if (currentZoom > 5) {
+          mapRef.current.flyTo([point.lat, point.lng], 5, {
             animate: true,
             duration: 3,
           });
