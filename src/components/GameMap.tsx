@@ -410,7 +410,7 @@ export function GameMap({
       const rawAngle = getRenderedCurveAngle(mapRef.current!, curve, t);
       
       // Smoothly interpolate the angle to prevent spinning
-      smoothAngle.current = lerpAngle(smoothAngle.current, rawAngle, 0.08);
+      smoothAngle.current = lerpAngle(smoothAngle.current, rawAngle, 0.25);
       const angle = smoothAngle.current;
 
       planeMarker.current!.setLatLng([point.lat, point.lng]);
