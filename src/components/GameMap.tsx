@@ -352,33 +352,65 @@ export function GameMap({
     map.fitBounds(L.latLngBounds(start, end).pad(0.35), { maxZoom: 5 });
   }, [start, end, originName, destName, colors]);
 
-  // Smooth plane movement — simply follows timer-based progress
+  // Smooth plane movement with requestAnimationFrame interpolation
+  const animatedT = useRef(0);
+  const targetT = useRef(0);
+
+  useEffect(() => {
+    targetT.current = progress / 100;
+  }, [progress]);
+
   useEffect(() => {
     const curve = flightCurve.current;
     if (!mapRef.current || !curve.length || !planeMarker.current || !progressLine.current || !trailLine.current) return;
 
-    const targetT = progress / 100;
-    const point = interpolatePointAlongCurve(curve, targetT);
-    const angle = getRenderedCurveAngle(mapRef.current, curve, targetT);
-
-    planeMarker.current.setLatLng([point.lat, point.lng]);
-    currentPos.current = { ...point, angle };
-
-    const el = planeMarker.current.getElement();
-    if (el) {
-      const inner = el.querySelector(".game-plane-wrapper") as HTMLElement | null;
-      if (inner) {
-        inner.style.transform = `rotate(${getPlaneRotation(angle)}deg)`;
+    let running = true;
+    const animate = () => {
+      if (!running) return;
+      // Lerp toward target for buttery smooth movement
+      const diff = targetT.current - animatedT.current;
+      if (Math.abs(diff) > 0.0001) {
+        animatedT.current += diff * 0.08;
+      } else {
+        animatedT.current = targetT.current;
       }
-    }
 
-    const curveIndex = Math.round(targetT * (curve.length - 1));
-    const slice = curve.slice(0, curveIndex + 1);
-    progressLine.current.setLatLngs(slice);
-    trailLine.current.setLatLngs(slice);
+      const t = animatedT.current;
+      const point = interpolatePointAlongCurve(curve, t);
+      const angle = getRenderedCurveAngle(mapRef.current!, curve, t);
 
-    updateNextPoint(curve, targetT);
-  }, [progress]);
+      planeMarker.current!.setLatLng([point.lat, point.lng]);
+      currentPos.current = { ...point, angle };
+
+      const el = planeMarker.current!.getElement();
+      if (el) {
+        const inner = el.querySelector(".game-plane-wrapper") as HTMLElement | null;
+        if (inner) {
+          inner.style.transform = `rotate(${getPlaneRotation(angle)}deg)`;
+        }
+      }
+
+      const curveIndex = Math.round(t * (curve.length - 1));
+      const slice = curve.slice(0, curveIndex + 1);
+      progressLine.current!.setLatLngs(slice);
+      trailLine.current!.setLatLngs(slice);
+
+      updateNextPoint(curve, t);
+
+      // Pan map to follow plane smoothly
+      if (mapRef.current && t > 0 && t < 1) {
+        mapRef.current.panTo([point.lat, point.lng], { animate: true, duration: 1.5, noMoveStart: true });
+      }
+
+      animFrameRef.current = requestAnimationFrame(animate);
+    };
+
+    animFrameRef.current = requestAnimationFrame(animate);
+    return () => {
+      running = false;
+      if (animFrameRef.current) cancelAnimationFrame(animFrameRef.current);
+    };
+  }, [start, end]);
 
   function updateNextPoint(curve: L.LatLng[], targetT: number) {
     const map = mapRef.current;
