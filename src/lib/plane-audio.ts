@@ -5,11 +5,36 @@ let isPlaying = false;
 
 export function startEngineSound() {
   if (isPlaying) return;
-  engineAudio = new Audio("/sounds/plane-engine.mp3");
-  engineAudio.loop = true;
-  engineAudio.volume = 0.3;
-  engineAudio.play().catch(() => {});
-  isPlaying = true;
+  
+  try {
+    engineAudio = new Audio("/sounds/plane-engine.mp3");
+    engineAudio.loop = true;
+    engineAudio.volume = 0.3;
+    
+    const playPromise = engineAudio.play();
+    if (playPromise) {
+      playPromise
+        .then(() => {
+          isPlaying = true;
+        })
+        .catch(() => {
+          // Autoplay blocked — retry on next user interaction
+          const resumeAudio = () => {
+            if (engineAudio && !isPlaying) {
+              engineAudio.play().then(() => {
+                isPlaying = true;
+              }).catch(() => {});
+            }
+            document.removeEventListener("click", resumeAudio);
+            document.removeEventListener("touchstart", resumeAudio);
+          };
+          document.addEventListener("click", resumeAudio, { once: true });
+          document.addEventListener("touchstart", resumeAudio, { once: true });
+        });
+    }
+  } catch {
+    // Browser doesn't support Audio
+  }
 }
 
 export function stopEngineSound() {
